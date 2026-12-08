@@ -1,112 +1,315 @@
-import { Minus, Plus, LockSimple, HandCoins } from '@phosphor-icons/react';
-import { formatRupiah } from '../../utils/formatters.js';
 import {
+  Minus,
+  Plus,
+  LockSimple,
+  HandCoins,
+  Coins,
+  Package,
+  WarningCircle,
+} from '@phosphor-icons/react';
+import { formatRupiah, STATUS_META } from '../../utils/formatters.js';
+import {
+  QUICK_WAKAF_AMOUNTS,
   calculateMaxPackages,
   clampPackageQty,
   calculateTotalAmount,
+  getEffectiveMinAmount,
+  parseRupiahInput,
+  formatNumberID,
+  validateCustomAmount,
+  calculateUnitEquivalence,
 } from '../../utils/calculator.js';
 
 export function UnitCalculator({
   campaign,
+  mode = 'CUSTOM',
+  onChangeMode,
   qty,
   onChangeQty,
+  customAmount,
+  onChangeCustomAmount,
   onProceed,
   isAuthenticated,
 }) {
   const sisaTarget =
     campaign.sisa_target !== undefined
-      ? campaign.sisa_target
+      ? Number(campaign.sisa_target)
       : Math.max(0, Number(campaign.target_amount) - Number(campaign.collected_amount));
-  const maxPackages = calculateMaxPackages(sisaTarget, campaign.unit_price);
-  const isOpen = campaign.status === 'PENGGALANGAN' && maxPackages > 0;
-  const safeQty = isOpen ? clampPackageQty(qty, maxPackages) : 0;
-  const totalAmount = calculateTotalAmount(safeQty, campaign.unit_price);
+  const unitPrice = Number(campaign.unit_price || 0);
+  const maxPackages = calculateMaxPackages(sisaTarget, unitPrice);
+  const isOpen = campaign.status === 'PENGGALANGAN' && sisaTarget > 0;
+
+  const safeQty = isOpen && maxPackages > 0 ? clampPackageQty(qty, maxPackages) : 0;
+  const packageTotal = calculateTotalAmount(safeQty, unitPrice);
+
+  const effectiveMin = getEffectiveMinAmount(sisaTarget);
+  const customCheck = validateCustomAmount(customAmount, sisaTarget);
+  const activeTotal = mode === 'PACKAGE' ? packageTotal : Number(customAmount || 0);
+  const equivalence = calculateUnitEquivalence(activeTotal, unitPrice);
+
+  const canProceed =
+    isOpen && (mode === 'PACKAGE' ? maxPackages > 0 && safeQty >= 1 : customCheck.valid);
+
+  const availableChips = QUICK_WAKAF_AMOUNTS.filter((val) => val <= sisaTarget && val >= effectiveMin);
+  const showFillRemainingChip =
+    sisaTarget > 0 &&
+    sisaTarget <= 500000 &&
+    !availableChips.includes(sisaTarget);
 
   const handleStep = (delta) => {
-    if (!isOpen) return;
+    if (!isOpen || maxPackages <= 0) return;
     onChangeQty(clampPackageQty(safeQty + delta, maxPackages));
+  };
+
+  const handleProceedClick = () => {
+    if (!canProceed) return;
+    if (mode === 'PACKAGE') {
+      onProceed({
+        mode: 'PACKAGE',
+        packageQty: safeQty,
+        totalAmount: packageTotal,
+      });
+    } else {
+      onProceed({
+        mode: 'CUSTOM',
+        packageQty: null,
+        totalAmount: Number(customAmount),
+      });
+    }
   };
 
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-ink">Kalkulator Paket Wakaf</h2>
-        <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
-          Maks. {maxPackages} paket
-        </span>
+        <h2 className="text-base font-bold text-ink">Kalkulator Wakaf</h2>
+        {isOpen && (
+          <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
+            {mode === 'PACKAGE'
+              ? `Maks. ${maxPackages} paket`
+              : `Min. ${formatRupiah(effectiveMin)}`}
+          </span>
+        )}
       </div>
 
       <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
         1 paket senilai{' '}
         <strong className="font-mono text-brand tabular-nums">
-          {formatRupiah(campaign.unit_price)}
+          {formatRupiah(unitPrice)}
         </strong>{' '}
-        setara <strong>{campaign.unit_name}</strong>.
+        setara <strong>{campaign.unit_name}</strong> — patungan mulai{' '}
+        <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
       </p>
 
       {!isOpen ? (
         <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary">
           <LockSimple size={16} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
           <span>
-            Penggalangan dana telah ditutup ({campaign.status}). Transaksi baru tidak dibuka untuk
-            mencegah kelebihan target.
+            Penggalangan dana telah ditutup ({STATUS_META[campaign.status]?.label || campaign.status}),
+            transaksi baru tidak dibuka untuk menjaga ketepatan target aset
           </span>
         </div>
       ) : (
         <>
-          <div className="mt-4">
-            <label htmlFor="wakaf-qty-input" className="block text-xs font-semibold text-ink">
-              Jumlah Paket Aset
-            </label>
-            <div className="mt-2 flex items-center gap-2">
+          <div
+            className="mt-4 grid grid-cols-2 gap-1.5 rounded-md border border-border bg-surface-subtle p-1"
+            role="tablist"
+            aria-label="Mode Kalkulator Wakaf"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'CUSTOM'}
+              onClick={() => onChangeMode?.('CUSTOM')}
+              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'CUSTOM'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <Coins size={15} weight="bold" aria-hidden="true" />
+              Nominal Bebas
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'PACKAGE'}
+              onClick={() => onChangeMode?.('PACKAGE')}
+              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                mode === 'PACKAGE'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <Package size={15} weight="bold" aria-hidden="true" />
+              Paket Aset
+            </button>
+          </div>
+
+          {mode === 'CUSTOM' ? (
+            <div className="mt-4 space-y-3">
+              {availableChips.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-ink">Pilih Nominal Cepat</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {availableChips.map((preset) => {
+                      const isSelected = Number(customAmount) === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => onChangeCustomAmount?.(preset)}
+                          className={`min-h-11 rounded-md border px-3 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'border-brand bg-brand-soft text-brand'
+                              : 'border-border bg-surface text-ink hover:bg-surface-subtle'
+                          }`}
+                        >
+                          {formatRupiah(preset)}
+                        </button>
+                      );
+                    })}
+                    {showFillRemainingChip && (
+                      <button
+                        type="button"
+                        onClick={() => onChangeCustomAmount?.(sisaTarget)}
+                        className={`col-span-2 min-h-11 rounded-md border px-3 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                          Number(customAmount) === sisaTarget
+                            ? 'border-brand bg-brand-soft text-brand'
+                            : 'border-brand-border bg-brand-soft/40 text-brand hover:bg-brand-soft'
+                        }`}
+                      >
+                        Genapkan Sisa Target ({formatRupiah(sisaTarget)})
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="wakaf-custom-amount" className="block text-xs font-semibold text-ink">
+                  Atau Masukkan Nominal Wakaf
+                </label>
+                <div className="mt-1.5 flex items-center rounded-md border border-border bg-surface focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                  <span className="pl-3.5 pr-2 font-mono text-sm font-semibold text-ink-muted select-none">
+                    Rp
+                  </span>
+                  <input
+                    id="wakaf-custom-amount"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder={formatNumberID(effectiveMin)}
+                    value={formatNumberID(customAmount)}
+                    onChange={(e) => onChangeCustomAmount?.(parseRupiahInput(e.target.value))}
+                    aria-invalid={!customCheck.valid}
+                    aria-describedby="wakaf-custom-help"
+                    className="min-h-11 w-full bg-transparent pr-3.5 font-mono text-base font-semibold text-ink tabular-nums focus:outline-none"
+                  />
+                </div>
+                {!customCheck.valid ? (
+                  <p
+                    id="wakaf-custom-help"
+                    role="alert"
+                    className="mt-1.5 flex items-center gap-1.5 text-xs text-danger"
+                  >
+                    <WarningCircle size={14} weight="fill" className="shrink-0" aria-hidden="true" />
+                    <span>{customCheck.error}</span>
+                  </p>
+                ) : (
+                  <p id="wakaf-custom-help" className="mt-1.5 text-[11px] text-ink-muted">
+                    Rentang tersedia: {formatRupiah(effectiveMin)} – {formatRupiah(sisaTarget)}
+                  </p>
+                )}
+              </div>
+            </div>
+          ) : maxPackages <= 0 ? (
+            <div className="mt-4 rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-2.5">
+              <p>
+                Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) saat ini di bawah harga 1 paket
+                penuh ({formatRupiah(unitPrice)})
+              </p>
               <button
                 type="button"
-                onClick={() => handleStep(-1)}
-                disabled={safeQty <= 1}
-                aria-label="Kurangi jumlah paket"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                onClick={() => {
+                  onChangeCustomAmount?.(sisaTarget);
+                  onChangeMode?.('CUSTOM');
+                }}
+                className="inline-flex min-h-10 items-center justify-center rounded-md border border-brand bg-surface px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
               >
-                <Minus size={16} weight="bold" aria-hidden="true" />
-              </button>
-
-              <input
-                id="wakaf-qty-input"
-                type="number"
-                min={1}
-                max={maxPackages}
-                value={safeQty}
-                onChange={(e) => onChangeQty(clampPackageQty(e.target.value, maxPackages))}
-                className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-center font-mono text-base font-semibold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-              />
-
-              <button
-                type="button"
-                onClick={() => handleStep(1)}
-                disabled={safeQty >= maxPackages}
-                aria-label="Tambah jumlah paket"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
-              >
-                <Plus size={16} weight="bold" aria-hidden="true" />
+                Gunakan Mode Nominal Bebas
               </button>
             </div>
-          </div>
+          ) : (
+            <div className="mt-4">
+              <label htmlFor="wakaf-qty-input" className="block text-xs font-semibold text-ink">
+                Jumlah Paket Aset
+              </label>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleStep(-1)}
+                  disabled={safeQty <= 1}
+                  aria-label="Kurangi jumlah paket"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                >
+                  <Minus size={16} weight="bold" aria-hidden="true" />
+                </button>
+
+                <input
+                  id="wakaf-qty-input"
+                  type="number"
+                  min={1}
+                  max={maxPackages}
+                  value={safeQty}
+                  onChange={(e) => onChangeQty(clampPackageQty(e.target.value, maxPackages))}
+                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-center font-mono text-base font-semibold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => handleStep(1)}
+                  disabled={safeQty >= maxPackages}
+                  aria-label="Tambah jumlah paket"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                >
+                  <Plus size={16} weight="bold" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="mt-4 rounded-md border border-border bg-surface-subtle px-4 py-3">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-ink-muted">Total Wakaf Anda</span>
               <span className="font-mono text-xl font-bold text-brand tabular-nums">
-                {formatRupiah(totalAmount)}
+                {formatRupiah(activeTotal)}
               </span>
             </div>
             <p className="mt-1 text-xs text-ink-secondary">
-              Setara <strong>{safeQty} × {campaign.unit_name}</strong>
+              {mode === 'PACKAGE' ? (
+                <>
+                  Setara <strong>{safeQty} × {campaign.unit_name}</strong>
+                </>
+              ) : activeTotal > 0 && unitPrice > 0 ? (
+                <>
+                  Patungan setara{' '}
+                  <strong className="font-mono tabular-nums">
+                    {equivalence.formattedRatio} paket
+                  </strong>{' '}
+                  ({equivalence.formattedPercent} dari <strong>{campaign.unit_name}</strong>)
+                </>
+              ) : (
+                <>Kontribusi patungan untuk <strong>{campaign.unit_name}</strong></>
+              )}
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => onProceed({ packageQty: safeQty, totalAmount })}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer"
+            disabled={!canProceed}
+            onClick={handleProceedClick}
+            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
           >
             <HandCoins size={18} weight="bold" aria-hidden="true" />
             {isAuthenticated ? 'Lanjut ke Ikrar Wakaf' : 'Masuk untuk Berwakaf'}

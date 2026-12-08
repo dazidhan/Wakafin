@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { List, X, ShieldCheck, SignOut, UserCircle } from '@phosphor-icons/react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { ROLE_LABEL } from '../../utils/formatters.js';
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,9 +16,11 @@ export function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors ${
+    `text-sm font-medium transition-colors whitespace-nowrap ${
       isActive ? 'text-brand' : 'text-ink-secondary hover:text-ink'
     }`;
+
+  const roleText = ROLE_LABEL[user?.role] || user?.role;
 
   return (
     <header className="no-print sticky top-0 z-40 h-16 border-b border-border bg-surface/95 backdrop-blur-sm">
@@ -32,13 +35,19 @@ export function Navbar() {
           <span className="text-lg font-bold tracking-tight">Wakafin</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7" aria-label="Navigasi Utama">
+        <nav className="hidden md:flex items-center gap-6" aria-label="Navigasi Utama">
           <NavLink to="/" end className={navLinkClass}>
             Program Wakaf
           </NavLink>
-          <a href="/#cara-kerja" className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors">
+          <a
+            href="/#cara-kerja"
+            className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
+          >
             Cara Kerja
           </a>
+          <NavLink to="/verify" className={navLinkClass}>
+            Verifikasi Sertifikat
+          </NavLink>
           {isAuthenticated && user?.role === 'NAZHIR' && (
             <NavLink to="/nazhir" className={navLinkClass}>
               Panel Nazhir
@@ -60,7 +69,7 @@ export function Navbar() {
                   {user?.name}
                 </span>
                 <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
-                  {user?.role}
+                  {roleText}
                 </span>
               </div>
               <button
@@ -119,6 +128,13 @@ export function Navbar() {
             >
               Cara Kerja
             </a>
+            <NavLink
+              to="/verify"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Verifikasi Sertifikat
+            </NavLink>
             {isAuthenticated && user?.role === 'NAZHIR' && (
               <NavLink
                 to="/nazhir"

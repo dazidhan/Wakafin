@@ -8,6 +8,7 @@ import {
   DEMO_EXPENSES,
   DEMO_MILESTONES,
 } from './seedData.js';
+import { formatWakafLedgerDescription } from '../src/utils/wakafFormat.js';
 
 const prisma = new PrismaClient();
 
@@ -105,7 +106,12 @@ async function main() {
           donationId: d.id,
           type: 'MASUK',
           amount: BigInt(d.amount),
-          description: `Wakaf dari ${publicLabel} (${d.packageQty} paket ${campaign.unitName})`,
+          description: formatWakafLedgerDescription({
+            publicWakifLabel: publicLabel,
+            packageQty: d.packageQty,
+            amount: d.amount,
+            unitName: campaign.unitName,
+          }),
           receiptUrl: null,
           createdAt: new Date(d.paidAt),
         };
@@ -136,6 +142,24 @@ async function main() {
       createdAt: new Date(ms.createdAt),
     })),
   });
+
+  // 7. Re-sync collectedAmount from actual SETTLEMENT donations for each demo campaign
+  //    (ensures incremental seeds like micro-wakaf additions stay 100% consistent in accounting)
+  const settledAgg = await prisma.donation.groupBy({
+    by: ['campaignId'],
+    where: {
+      campaignId: { in: DEMO_CAMPAIGNS.map((c) => c.id) },
+      paymentStatus: 'SETTLEMENT',
+    },
+    _sum: { amount: true },
+  });
+  for (const row of settledAgg) {
+    const sumAmount = row._sum.amount ?? BigInt(0);
+    await prisma.campaign.update({
+      where: { id: row.campaignId },
+      data: { collectedAmount: sumAmount },
+    });
+  }
 
   const counts = {
     users: await prisma.user.count(),

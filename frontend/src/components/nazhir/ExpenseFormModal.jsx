@@ -19,11 +19,11 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
       return;
     }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
-      setLocalError('Format nota harus JPG, PNG, atau WEBP.');
+      setLocalError('Format nota harus JPG, PNG, atau WEBP');
       return;
     }
     if (selected.size > MAX_BYTES) {
-      setLocalError('Ukuran foto nota maksimal 3 MB.');
+      setLocalError('Ukuran foto nota maksimal 3 MB');
       return;
     }
     setFile(selected);
@@ -33,7 +33,7 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
     e.preventDefault();
     setLocalError('');
     if (!file) {
-      setLocalError('Foto nota/kuitansi wajib dilampirkan.');
+      setLocalError('Foto nota/kuitansi wajib dilampirkan');
       return;
     }
 

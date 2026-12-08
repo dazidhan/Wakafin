@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { AppError } from '../../src/utils/response.js';
+import { formatWakafLedgerDescription } from '../../src/utils/wakafFormat.js';
 
 /**
  * In-memory repositories for fast, deterministic Vitest + Supertest verification
@@ -198,7 +199,7 @@ export function createInMemoryRepositories() {
         certificateCode: `WKF-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
         wakifName: user?.name || 'Wakif',
         amount: BigInt(donation.amount),
-        packageQty: donation.packageQty,
+        packageQty: donation.packageQty ?? null,
         issuedAt: paidAt,
       };
       certificates.set(cert.id, cert);
@@ -210,7 +211,12 @@ export function createInMemoryRepositories() {
         donationId: donation.id,
         type: 'MASUK',
         amount: BigInt(donation.amount),
-        description: `Wakaf dari ${publicWakifLabel} (${donation.packageQty} paket ${campaign.unitName})`,
+        description: formatWakafLedgerDescription({
+          publicWakifLabel,
+          packageQty: donation.packageQty ?? null,
+          amount: donation.amount,
+          unitName: campaign.unitName,
+        }),
         receiptUrl: null,
         createdAt: paidAt,
       };
@@ -355,10 +361,50 @@ export function createInMemoryRepositories() {
           const u = users.get(d.userId);
           return {
             id: d.id,
+            userId: d.userId,
+            campaignId: d.campaignId,
             amount: d.amount,
             paidAt: d.paidAt,
             createdAt: d.createdAt,
             user: u ? { province: u.province, city: u.city } : null,
+          };
+        });
+    },
+    async findSettledDonationsByCampaignForAnalytics(campaignId) {
+      return Array.from(donations.values())
+        .filter((d) => d.campaignId === campaignId && d.paymentStatus === 'SETTLEMENT')
+        .sort((a, b) => (a.paidAt ?? a.createdAt) - (b.paidAt ?? b.createdAt))
+        .map((d) => {
+          const u = users.get(d.userId);
+          return {
+            id: d.id,
+            userId: d.userId,
+            campaignId: d.campaignId,
+            amount: d.amount,
+            paidAt: d.paidAt,
+            createdAt: d.createdAt,
+            user: u ? { province: u.province, city: u.city } : null,
+          };
+        });
+    },
+    async findAnalyticsCampaignOverview() {
+      return Array.from(campaigns.values())
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((c) => {
+          let disbursedAmount = 0;
+          for (const e of ledgerEntries.values()) {
+            if (e.campaignId === c.id && e.type === 'KELUAR') {
+              disbursedAmount += Number(e.amount);
+            }
+          }
+          return {
+            id: c.id,
+            title: c.title,
+            slug: c.slug,
+            status: c.status,
+            targetAmount: Number(c.targetAmount),
+            collectedAmount: Number(c.collectedAmount),
+            disbursedAmount,
           };
         });
     },

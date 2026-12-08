@@ -1,6 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { LockKey } from '@phosphor-icons/react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { ROLE_LABEL } from '../../utils/formatters.js';
 
 export function ProtectedRoute({ children, allowedRoles }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -25,10 +26,12 @@ export function ProtectedRoute({ children, allowedRoles }) {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
           <LockKey size={24} weight="bold" aria-hidden="true" />
         </div>
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">Akses Ditolak (403)</h1>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">
+          Halaman Khusus Pengelola Nazhir
+        </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Halaman ini khusus untuk pengelola <strong>Nazhir</strong>. Akun Anda saat ini masuk
-          sebagai <strong>{user.role}</strong>.
+          Halaman ini hanya dapat diakses oleh pengelola <strong>Nazhir</strong>, sedangkan akun
+          Anda saat ini masuk sebagai <strong>{ROLE_LABEL[user.role] || user.role}</strong>
         </p>
         <Link
           to="/dashboard"

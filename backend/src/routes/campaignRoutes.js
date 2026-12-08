@@ -65,6 +65,11 @@ export function createCampaignRoutes(campaignController, transparencyController)
   );
 
   router.get(
+    '/:id/analytics',
+    asyncHandler((req, res) => transparencyController.getCampaignAnalytics(req, res))
+  );
+
+  router.get(
     '/:id/ledger',
     validate(ledgerQuerySchema, 'query'),
     asyncHandler((req, res) => transparencyController.getLedger(req, res))

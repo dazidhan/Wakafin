@@ -15,23 +15,23 @@ const STATUS_FILTERS = [
 const WORKFLOW_STEPS = [
   {
     step: '01',
-    title: 'Pilih Unit Aset',
-    desc: 'Hitung kontribusi wakaf Anda dalam satuan fisik yang jelas, seperti sak semen atau meter pengeboran.',
+    title: 'Pilih Nominal atau Paket Aset',
+    desc: 'Patungan bebas mulai Rp 10.000 atau pilih kelipatan paket fisik seperti sak semen dan meter pengeboran',
   },
   {
     step: '02',
     title: 'Ikrar Wakaf Digital',
-    desc: 'Setujui lafaz ikrar wakaf secara sadar saat checkout, lalu selesaikan pembayaran melalui Midtrans.',
+    desc: 'Setujui lafaz ikrar wakaf secara sadar saat checkout, lalu selesaikan pembayaran melalui QRIS, Virtual Account, atau e-Wallet',
   },
   {
     step: '03',
     title: 'Sertifikat & Verifikasi QR',
-    desc: 'Sistem menerbitkan Sertifikat Ikrar Wakaf Digital otomatis yang dapat diverifikasi publik lewat QR Code.',
+    desc: 'Sistem menerbitkan Sertifikat Ikrar Wakaf Digital otomatis yang dapat diverifikasi publik lewat QR Code',
   },
   {
     step: '04',
     title: 'Pantau Kas & Fisik Aset',
-    desc: 'Ikuti Buku Kas masuk-keluar beserta nota belanja dan foto progres aset hingga resmi beroperasi.',
+    desc: 'Ikuti Buku Kas masuk-keluar beserta nota belanja dan foto progres aset hingga resmi beroperasi',
   },
 ];
 
@@ -85,11 +85,11 @@ export function HomePage() {
               Wakaf Melalui Uang · Khusus Nazhir Lokal
             </p>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-5xl leading-[1.12]">
-              Wakaf terukur, akad jelas, aset terpantau.
+              Wakaf terukur, akad jelas, aset terpantau
             </h1>
             <p className="mt-4 max-w-[54ch] text-base leading-relaxed text-ink-secondary">
               Salurkan patungan pengadaan aset fisik kekal dengan Sertifikat Ikrar QR dan Buku Kas
-              transparan hingga aset beroperasi.
+              transparan hingga aset beroperasi
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
@@ -117,9 +117,7 @@ export function HomePage() {
               />
               <div className="grid grid-cols-2 divide-x divide-border border-t border-border bg-surface px-4 py-3.5">
                 <div className="pr-4">
-                  <p className="text-xs text-ink-muted">
-                    Dana Wakaf Terhimpun {usingMock ? '(Preview)' : ''}
-                  </p>
+                  <p className="text-xs text-ink-muted">Dana Wakaf Terhimpun</p>
                   <p className="mt-0.5 font-mono text-base font-bold text-ink tabular-nums sm:text-lg">
                     {formatRupiah(totalTerkumpul)}
                   </p>
@@ -145,7 +143,7 @@ export function HomePage() {
                 Program Wakaf Aset Fisik
               </h2>
               <p className="mt-1.5 text-sm text-ink-secondary">
-                Pilih program yang sedang menghimpun dana atau pantau aset yang sudah berjalan.
+                Pilih program yang sedang menghimpun dana atau pantau aset yang sudah berjalan
               </p>
             </div>
 
@@ -176,8 +174,8 @@ export function HomePage() {
             <div className="mt-5 flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-xs text-ink-secondary">
               <Info size={16} className="shrink-0 text-brand" aria-hidden="true" />
               <span>
-                Menampilkan data contoh lokal karena server Backend API belum dijalankan di{' '}
-                <code className="font-mono">localhost:5000</code>.
+                Koneksi ke server sedang terganggu, menampilkan arsip program sementara hingga
+                koneksi kembali pulih
               </span>
             </div>
           )}
@@ -195,7 +193,7 @@ export function HomePage() {
                 Belum ada program pada fase ini
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                Silakan pilih filter status lain untuk melihat seluruh program wakaf.
+                Silakan pilih filter status lain untuk melihat seluruh program wakaf
               </p>
             </div>
           ) : (
@@ -216,7 +214,7 @@ export function HomePage() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
               Berbeda dari donasi biasa yang berhenti di 100%, setiap rupiah di Wakafin dilacak
-              hingga menjadi aset fisik yang utuh dan bermanfaat bagi masyarakat.
+              hingga menjadi aset fisik yang utuh dan bermanfaat bagi masyarakat
             </p>
           </div>
 

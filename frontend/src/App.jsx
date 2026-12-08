@@ -5,14 +5,18 @@ import { Navbar } from './components/layout/Navbar.jsx';
 import { Footer } from './components/layout/Footer.jsx';
 import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { HomePage } from './pages/HomePage.jsx';
-import { CampaignDetailPage } from './pages/CampaignDetailPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
-import { WakifDashboardPage } from './pages/WakifDashboardPage.jsx';
+import { VerifySearchPage } from './pages/VerifySearchPage.jsx';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage.jsx';
 
-// Lazy-load heavy chunks (Recharts in Nazhir Dashboard & QR Certificate print view)
-// so public pages and /verify/:code stay lightweight (< 2s render target).
+// Lazy-load heavy/secondary chunks so initial landing and /verify/:code stay lightweight (< 2s render target).
+const CampaignDetailPage = lazy(() =>
+  import('./pages/CampaignDetailPage.jsx').then((m) => ({ default: m.CampaignDetailPage }))
+);
+const WakifDashboardPage = lazy(() =>
+  import('./pages/WakifDashboardPage.jsx').then((m) => ({ default: m.WakifDashboardPage }))
+);
 const NazhirDashboardPage = lazy(() =>
   import('./pages/NazhirDashboardPage.jsx').then((m) => ({ default: m.NazhirDashboardPage }))
 );
@@ -40,6 +44,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/campaigns/:slug" element={<CampaignDetailPage />} />
+                <Route path="/verify" element={<VerifySearchPage />} />
                 <Route path="/verify/:code" element={<VerifyCertificatePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />

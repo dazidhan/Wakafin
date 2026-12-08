@@ -59,5 +59,13 @@ export function createTransparencyController(transparencyService) {
         data: summary,
       });
     },
+
+    async getCampaignAnalytics(req, res) {
+      const data = await transparencyService.getCampaignAnalytics(req.params.id);
+      return sendSuccess(res, {
+        message: 'Analitik program wakaf berhasil diambil.',
+        data,
+      });
+    },
   };
 }

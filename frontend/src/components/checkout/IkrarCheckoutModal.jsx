@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { X, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
 import { formatRupiah } from '../../utils/formatters.js';
+import { formatWakafPortion } from '../../utils/calculator.js';
 
 export function IkrarCheckoutModal({
   isOpen,
   onClose,
   campaign,
+  mode = 'PACKAGE',
   packageQty,
   totalAmount,
   wakifName,
@@ -18,15 +20,34 @@ export function IkrarCheckoutModal({
 
   if (!isOpen) return null;
 
+  const portionSummary =
+    mode === 'PACKAGE' && packageQty
+      ? `${packageQty} × ${campaign.unit_name}`
+      : formatWakafPortion({
+          amount: totalAmount,
+          packageQty: null,
+          unitPrice: campaign.unit_price,
+          unitName: campaign.unit_name,
+        });
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!ikrarAccepted || submitting) return;
-    onConfirmPay({
-      campaign_id: campaign.id,
-      package_qty: packageQty,
-      ikrar_accepted: true,
-      is_anonymous: isAnonymous,
-    });
+    const payload =
+      mode === 'PACKAGE'
+        ? {
+            campaign_id: campaign.id,
+            package_qty: packageQty,
+            ikrar_accepted: true,
+            is_anonymous: isAnonymous,
+          }
+        : {
+            campaign_id: campaign.id,
+            amount: totalAmount,
+            ikrar_accepted: true,
+            is_anonymous: isAnonymous,
+          };
+    onConfirmPay(payload);
   };
 
   return (
@@ -57,11 +78,9 @@ export function IkrarCheckoutModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           <div className="rounded-md border border-border bg-surface-subtle p-4 text-sm">
             <p className="font-semibold text-ink">{campaign.title}</p>
-            <div className="mt-2 flex items-baseline justify-between border-t border-border pt-2">
-              <span className="text-xs text-ink-secondary">
-                {packageQty} × {campaign.unit_name}
-              </span>
-              <span className="font-mono text-base font-bold text-brand tabular-nums">
+            <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-border pt-2">
+              <span className="text-xs text-ink-secondary">{portionSummary}</span>
+              <span className="font-mono text-base font-bold text-brand tabular-nums shrink-0">
                 {formatRupiah(totalAmount)}
               </span>
             </div>
@@ -72,11 +91,11 @@ export function IkrarCheckoutModal({
               Lafaz Ikrar Wakaf Melalui Uang
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
-              &ldquo;Bismillahirrahmanirrahim. Saya, <strong>{wakifName}</strong>, dengan sadar dan
+              &ldquo;Bismillahirrahmanirrahim, saya <strong>{wakifName}</strong> dengan sadar dan
               ikhlas menyerahkan uang sebesar{' '}
               <strong className="font-mono tabular-nums">{formatRupiah(totalAmount)}</strong>{' '}
               melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
-              <strong>{campaign.title}</strong> sebagai Wakaf Melalui Uang karena Allah SWT.&rdquo;
+              <strong>{campaign.title}</strong> sebagai Wakaf Melalui Uang karena Allah SWT&rdquo;
             </p>
           </div>
 
@@ -100,7 +119,7 @@ export function IkrarCheckoutModal({
               />
               <span className="text-sm leading-snug text-ink">
                 Saya menyetujui <strong>Lafaz Ikrar Wakaf Digital</strong> di atas secara sadar
-                sebagai akad wakaf (bukan sedekah/infaq biasa).
+                sebagai akad wakaf (bukan sedekah/infaq biasa)
               </span>
             </label>
 
@@ -113,8 +132,8 @@ export function IkrarCheckoutModal({
               />
               <span className="text-xs leading-relaxed text-ink-secondary">
                 Sembunyikan nama saya di daftar publik (tampilkan sebagai{' '}
-                <strong>Hamba Allah</strong>). Nama asli tetap tercetak sah pada Sertifikat Digital
-                milik Anda.
+                <strong>Hamba Allah</strong>), sedangkan nama asli tetap tercetak sah pada Sertifikat Digital
+                milik Anda
               </span>
             </label>
           </div>
@@ -132,7 +151,7 @@ export function IkrarCheckoutModal({
               disabled={!ikrarAccepted || submitting}
               className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
             >
-              {submitting ? 'Menyiapkan Midtrans...' : 'Lanjutkan Pembayaran'}
+              {submitting ? 'Menyiapkan Pembayaran...' : 'Lanjutkan Pembayaran'}
             </button>
           </div>
         </form>

@@ -110,9 +110,86 @@ describe('Sprint 3 Fase 3A — Nazhir Analytics Summary (R8 / T3 SETTLEMENT-Only
     expect(res.body.data.total_settled_amount).toBe(400000);
     expect(res.body.data.total_settled_transactions).toBe(2);
     expect(res.body.data.daily_trend).toHaveLength(1);
+    expect(res.body.data.daily_trend[0].transactions).toBe(2);
+    expect(res.body.data.weekly_trend).toHaveLength(1);
     expect(res.body.data.top_regions[0].region).toBe('Jawa Barat');
     expect(res.body.data.top_regions[0].total_amount).toBe(300000);
     expect(res.body.data.top_regions[1].region).toBe('Banten');
     expect(res.body.data.top_regions[1].total_amount).toBe(100000);
+    expect(res.body.data.top_cities[0].region).toBe('Kota Bandung');
+    expect(res.body.data.top_cities[1].region).toBe('Tangerang Selatan');
+    expect(res.body.data.kpi.unique_wakif_count).toBe(2);
+    expect(res.body.data.kpi.average_donation_amount).toBe(200000);
+    expect(res.body.data.campaign_performance).toHaveLength(1);
+  });
+
+  it('Per-Campaign Public Analytics: GET /api/campaigns/:id/analytics isolates campaign data, works without auth by id/slug, and leaks zero PII', async () => {
+    const otherCampaign = await repos.campaignRepository.create({
+      title: 'Wakaf Sumur Bor Lain',
+      slug: 'wakaf-sumur-bor-lain',
+      description: 'Program lain untuk uji isolasi.',
+      bannerUrl: 'https://example.test/other.jpg',
+      targetAmount: BigInt(1000000),
+      collectedAmount: BigInt(0),
+      unitName: '1 Meter Pipa',
+      unitPrice: BigInt(100000),
+      status: 'PENGGALANGAN',
+      deadline: new Date('2026-12-31T23:59:59.000Z'),
+      nazhirContact: 'nazhir@wakafin.id',
+    });
+
+    // Donation on target campaign (SETTLEMENT Rp 25.000)
+    const c1 = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, amount: 25000, ikrar_accepted: true });
+    await request(app)
+      .post(`/api/donations/${c1.body.data.order_id}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    // Donation on OTHER campaign (SETTLEMENT Rp 100.000 — must NOT bleed into target campaign!)
+    const cOther = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifBToken}`)
+      .send({ campaign_id: otherCampaign.id, package_qty: 1, ikrar_accepted: true });
+    await request(app)
+      .post(`/api/donations/${cOther.body.data.order_id}/check-status`)
+      .set('Authorization', `Bearer ${wakifBToken}`);
+
+    // PENDING donation on target campaign (must NOT be counted!)
+    await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifBToken}`)
+      .send({ campaign_id: campaign.id, amount: 50000, ikrar_accepted: true });
+
+    // Expense on target campaign
+    await repos.transparencyRepository.createExpenseEntry({
+      campaignId: campaign.id,
+      amount: 10000,
+      description: 'Pembelian alat tulis',
+      receiptUrl: 'https://example.test/nota.jpg',
+    });
+
+    const pubRes = await request(app).get(`/api/campaigns/${campaign.slug}/analytics`);
+    expect(pubRes.status).toBe(200);
+    expect(pubRes.body.data.campaign.id).toBe(campaign.id);
+    expect(pubRes.body.data.kpi.total_settled_amount).toBe(25000);
+    expect(pubRes.body.data.kpi.total_settled_transactions).toBe(1);
+    expect(pubRes.body.data.kpi.total_disbursed_amount).toBe(10000);
+    expect(pubRes.body.data.kpi.cash_balance).toBe(15000);
+    expect(pubRes.body.data.daily_trend).toHaveLength(1);
+    expect(pubRes.body.data.weekly_trend).toHaveLength(1);
+    expect(pubRes.body.data.top_provinces[0].region).toBe('Jawa Barat');
+    expect(pubRes.body.data.top_cities[0].region).toBe('Kota Bandung');
+    expect(pubRes.body.data.fund_breakdown).toHaveLength(4);
+
+    // Ensure zero PII leaked in public campaign analytics JSON
+    const serialized = JSON.stringify(pubRes.body.data);
+    expect(serialized).not.toContain('wakif1@wakafin.id');
+    expect(serialized).not.toContain('Ahmad Fauzi');
+
+    // Unknown slug returns 404
+    const notFound = await request(app).get('/api/campaigns/tidak-ada-slug/analytics');
+    expect(notFound.status).toBe(404);
   });
 });

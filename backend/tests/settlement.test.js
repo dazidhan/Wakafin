@@ -193,4 +193,28 @@ describe('Sprint 2 Fase 2C — ACID Settlement, Idempotency (T4), Auto-Lock (T5)
     expect(forbidden.status).toBe(403);
     expect(forbidden.body.error.code).toBe('FORBIDDEN_RESOURCE');
   });
+
+  it('Flexible Micro-Wakaf Settlement: Issues certificate with package_qty=null and clean Buku Kas description without "null paket"', async () => {
+    const checkout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, amount: 10000, ikrar_accepted: true });
+
+    expect(checkout.status).toBe(201);
+
+    const settleRes = await request(app)
+      .post(`/api/donations/${checkout.body.data.order_id}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(settleRes.status).toBe(200);
+    expect(settleRes.body.data.payment_status).toBe('SETTLEMENT');
+
+    const cert = Array.from(repos.stores.certificates.values())[0];
+    const ledger = Array.from(repos.stores.ledgerEntries.values())[0];
+    expect(cert.packageQty).toBeNull();
+    expect(Number(cert.amount)).toBe(10000);
+    expect(ledger.description).toContain('Wakaf patungan dari Ahmad Fauzi');
+    expect(ledger.description).not.toContain('null');
+    expect(ledger.description).not.toContain('0 paket');
+  });
 });

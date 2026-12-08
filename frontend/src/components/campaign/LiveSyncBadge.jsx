@@ -46,7 +46,7 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
         >
           <span className="inline-flex items-center gap-2 font-semibold">
             <BellRinging size={16} weight="fill" aria-hidden="true" />
-            Progres baru dari Nazhir telah diperbarui otomatis tanpa refresh manual.
+            Pembaruan terbaru dari pengelola telah ditampilkan
           </span>
           <button
             type="button"

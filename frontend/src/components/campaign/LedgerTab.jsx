@@ -45,8 +45,8 @@ export function LedgerTab({ ledger }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-secondary">
-          Pemasukan dicatat otomatis saat transaksi <strong>SETTLEMENT</strong>; pengeluaran wajib
-          dilampiri nota resmi Nazhir.
+          Pemasukan tercatat otomatis begitu pembayaran terverifikasi lunas; setiap pengeluaran wajib
+          dilampiri bukti nota resmi pengelola
         </p>
         <div className="flex gap-1.5" role="tablist" aria-label="Filter Buku Kas">
           {FILTERS.map((f) => (

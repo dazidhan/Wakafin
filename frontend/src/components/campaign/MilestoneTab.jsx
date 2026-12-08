@@ -29,7 +29,7 @@ export function MilestoneTab({ milestonesData }) {
           <FlagCheckered size={28} className="mx-auto text-ink-muted" aria-hidden="true" />
           <p className="mt-2 text-sm font-semibold text-ink">Belum ada laporan progres fisik</p>
           <p className="mt-1 text-xs text-ink-muted">
-            Nazhir akan mempublikasikan foto pengadaan dan operasional aset pada tab ini.
+            Nazhir akan mempublikasikan foto pengadaan dan operasional aset pada tab ini
           </p>
         </div>
       ) : (

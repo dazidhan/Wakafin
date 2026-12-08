@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { CheckCircle, XCircle, ArrowRight } from '@phosphor-icons/react';
 import { verifyCertificateByCode } from '../services/transparencyApi.js';
 import { formatDateID, formatRupiah } from '../utils/formatters.js';
+import { formatWakafPortion } from '../utils/calculator.js';
 
 export function VerifyCertificatePage() {
   const { code } = useParams();
@@ -71,8 +72,16 @@ export function VerifyCertificatePage() {
             </div>
             <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
               <dt className="text-ink-muted">Nominal &amp; Porsi</dt>
-              <dd className="font-mono font-bold text-brand tabular-nums">
-                {formatRupiah(data.amount)} ({data.package_qty} paket)
+              <dd className="font-mono font-bold text-brand tabular-nums sm:text-right">
+                {formatRupiah(data.amount)} (
+                {formatWakafPortion({
+                  amount: data.amount,
+                  packageQty: data.package_qty,
+                  unitPrice: data.campaign?.unit_price,
+                  unitName: data.campaign?.unit_name || '',
+                  compact: true,
+                })}
+                )
               </dd>
             </div>
             <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
@@ -104,8 +113,8 @@ export function VerifyCertificatePage() {
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
                 Nomor <code className="font-mono font-semibold text-ink">{code}</code> tidak
-                tercatat pada sistem Wakafin. Pastikan Anda memindai QR Code resmi dari Sertifikat
-                Ikrar Wakaf Digital.
+                tercatat pada sistem Wakafin, pastikan Anda memindai QR Code resmi dari Sertifikat
+                Ikrar Wakaf Digital
               </p>
             </div>
           </div>

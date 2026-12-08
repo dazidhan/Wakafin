@@ -37,7 +37,7 @@ export function RegisterPage() {
     setError('');
 
     if (form.password.length < 8) {
-      setError('Password minimal 8 karakter.');
+      setError('Password minimal 8 karakter');
       return;
     }
 
@@ -46,7 +46,7 @@ export function RegisterPage() {
       await register(form);
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(extractErrorMessage(err, 'Registrasi gagal. Periksa kembali data Anda.'));
+      setError(extractErrorMessage(err, 'Registrasi gagal, periksa kembali data Anda'));
     } finally {
       setSubmitting(false);
     }
@@ -57,7 +57,7 @@ export function RegisterPage() {
       <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight text-ink">Daftar Akun Wakif</h1>
         <p className="mt-1.5 text-sm text-ink-secondary">
-          Satu langkah singkat untuk mulai berwakaf dan menerima Sertifikat Ikrar Wakaf Digital.
+          Satu langkah singkat untuk mulai berwakaf dan menerima Sertifikat Ikrar Wakaf Digital
         </p>
 
         {error && (

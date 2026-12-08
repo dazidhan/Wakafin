@@ -23,7 +23,7 @@ export function LoginPage() {
       const fallback = user.role === 'NAZHIR' ? '/nazhir' : '/dashboard';
       navigate(location.state?.from || fallback, { replace: true });
     } catch (err) {
-      setError(extractErrorMessage(err, 'Gagal masuk. Periksa email dan password Anda.'));
+      setError(extractErrorMessage(err, 'Gagal masuk, periksa email dan password Anda'));
     } finally {
       setSubmitting(false);
     }
@@ -35,7 +35,7 @@ export function LoginPage() {
         <div className="rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
           <h1 className="text-2xl font-bold tracking-tight text-ink">Masuk ke Akun Wakafin</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
-            Pantau riwayat wakaf, cek status pembayaran, dan unduh Sertifikat Ikrar Digital Anda.
+            Pantau riwayat wakaf, cek status pembayaran, dan unduh Sertifikat Ikrar Digital Anda
           </p>
 
           {error && (
@@ -102,17 +102,17 @@ export function LoginPage() {
         <aside className="rounded-lg border border-border bg-surface-subtle p-6 lg:col-span-5">
           <h2 className="text-base font-bold text-ink">Prinsip Perlindungan Data Wakif</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Wakafin menerapkan prinsip minimisasi data. Kami tidak meminta NIK, nomor KTP, atau
-            alamat rumah lengkap.
+            Wakafin menerapkan prinsip minimisasi data dan tidak meminta NIK, nomor KTP, atau
+            alamat rumah lengkap
           </p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
             <li className="border-t border-border pt-2.5">
               Data nama dan domisili digunakan hanya untuk penerbitan Sertifikat Ikrar Wakaf dan
-              statistik sebaran daerah.
+              statistik sebaran daerah
             </li>
             <li className="border-t border-border pt-2.5">
               Anda tetap dapat menyembunyikan nama sebagai <strong>Hamba Allah</strong> di daftar
-              publik saat berwakaf.
+              publik saat berwakaf
             </li>
           </ul>
         </aside>

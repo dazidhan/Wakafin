@@ -79,7 +79,7 @@ export const DEMO_CAMPAIGNS = [
       'Pengadaan sumur bor kedalaman 60 meter lengkap dengan pompa submersible dan tandon 5.000 liter untuk melayani 180 kepala keluarga di Desa Sukamaju.',
     bannerUrl: 'https://picsum.photos/seed/wakafin-sumur-bor/1200/750',
     targetAmount: 15000000,
-    collectedAmount: 10200000,
+    collectedAmount: 10225000,
     unitName: '1 Meter Pengeboran & Pipa',
     unitPrice: 150000,
     status: 'PENGGALANGAN',
@@ -96,7 +96,7 @@ export const DEMO_CAMPAIGNS = [
       'Pengadaan karpet sajadah tebal 50 meter dan perangkat audio khutbah jernih untuk menunjang kenyamanan ibadah jamaah Musholla Al-Falah.',
     bannerUrl: 'https://picsum.photos/seed/wakafin-musholla-alfalah/1200/750',
     targetAmount: 5000000,
-    collectedAmount: 4500000,
+    collectedAmount: 4510000,
     unitName: '1 Meter Karpet Sajadah',
     unitPrice: 100000,
     status: 'PENGGALANGAN',
@@ -217,6 +217,20 @@ export const DEMO_DONATIONS = [
     createdAt: '2026-12-06T16:35:00.000Z',
     certificateCode: 'WKF-2026-DEMO04',
   },
+  {
+    id: '30000000-0000-4000-8000-000000000019',
+    orderId: 'WKF-20261208-DEMO16',
+    userId: DEMO_USERS[5].id, // Ridwan Pratama (DI Yogyakarta — patungan mikro Rp 25.000)
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: null,
+    amount: 25000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-08T09:15:00.000Z',
+    createdAt: '2026-12-08T09:10:00.000Z',
+    certificateCode: 'WKF-2026-DEMO16',
+  },
 
   // Campaign 2 (Musholla Al-Falah — Total SETTLEMENT = 4.500.000, sisa 500.000 / 5 paket)
   {
@@ -260,6 +274,20 @@ export const DEMO_DONATIONS = [
     paidAt: '2026-12-07T08:45:00.000Z',
     createdAt: '2026-12-07T08:40:00.000Z',
     certificateCode: 'WKF-2026-DEMO07',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000020',
+    orderId: 'WKF-20261208-DEMO17',
+    userId: DEMO_USERS[1].id, // Ahmad Fauzi (Jawa Barat — patungan mikro Rp 10.000)
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    packageQty: null,
+    amount: 10000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-08T10:30:00.000Z',
+    createdAt: '2026-12-08T10:25:00.000Z',
+    certificateCode: 'WKF-2026-DEMO17',
   },
 
   // Campaign 3 (Tempat Wudhu Al-Ikhlas — Total SETTLEMENT = 10.000.000 / 100%)

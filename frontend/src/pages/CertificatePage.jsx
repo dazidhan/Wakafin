@@ -20,7 +20,7 @@ export function CertificatePage() {
         const data = await verifyCertificateByCode(code);
         if (!cancelled) setCert(data);
       } catch (err) {
-        if (!cancelled) setError(extractErrorMessage(err, 'Sertifikat tidak ditemukan.'));
+        if (!cancelled) setError(extractErrorMessage(err, 'Sertifikat tidak ditemukan'));
       } finally {
         if (!cancelled) setLoading(false);
       }

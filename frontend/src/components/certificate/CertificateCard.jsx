@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react';
 import { Printer, ShieldCheck } from '@phosphor-icons/react';
 import { formatDateID, formatRupiah } from '../../utils/formatters.js';
+import { formatWakafPortion } from '../../utils/calculator.js';
 
 export function CertificateCard({ certificate, showPrintButton = true }) {
   const verifyUrl = `${window.location.origin}/verify/${certificate.certificate_code}`;
@@ -58,7 +59,12 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
             <div>
               <p className="text-xs text-ink-muted">Porsi Unit Aset</p>
               <p className="mt-1 text-sm font-bold text-ink">
-                {certificate.package_qty} paket {certificate.campaign?.unit_name || ''}
+                {formatWakafPortion({
+                  amount: certificate.amount,
+                  packageQty: certificate.package_qty,
+                  unitPrice: certificate.campaign?.unit_price,
+                  unitName: certificate.campaign?.unit_name || '',
+                })}
               </p>
             </div>
             <div>
@@ -74,14 +80,14 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
               Lafaz Ikrar Wakaf Melalui Uang
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
-              &ldquo;Bismillahirrahmanirrahim. Saya, <strong>{certificate.wakif_name}</strong>,
+              &ldquo;Bismillahirrahmanirrahim, saya <strong>{certificate.wakif_name}</strong>{' '}
               dengan sadar dan ikhlas telah menyerahkan dana wakaf melalui uang sebesar{' '}
               <strong className="font-mono tabular-nums">
                 {formatRupiah(certificate.amount)}
               </strong>{' '}
               melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
               <strong>{certificate.campaign?.title || 'Program Wakaf Wakafin'}</strong> karena
-              Allah SWT.&rdquo;
+              Allah SWT&rdquo;
             </p>
           </div>
         </div>
@@ -91,7 +97,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
             <p className="font-semibold text-ink">Verifikasi Keabsahan Publik</p>
             <p className="mt-1">
               Pindai QR Code di samping atau buka tautan verifikasi untuk memeriksa keaslian
-              sertifikat ini secara langsung tanpa perlu login.
+              sertifikat ini secara langsung tanpa perlu login
             </p>
             <p className="mt-1.5 font-mono text-[11px] text-ink-muted break-all">{verifyUrl}</p>
           </div>

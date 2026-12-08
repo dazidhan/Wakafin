@@ -8,6 +8,7 @@ import {
   mapMidtransStatus,
   verifyMidtransSignature,
 } from '../lib/midtrans.js';
+import { MIN_WAKAF_AMOUNT, formatRupiahID } from '../utils/wakafFormat.js';
 
 function generateOrderId() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -25,7 +26,8 @@ export function formatDonationDTO(d) {
     campaign_slug: d.campaign?.slug ?? null,
     campaign_status: d.campaign?.status ?? null,
     unit_name: d.campaign?.unitName ?? null,
-    package_qty: d.packageQty ?? d.package_qty,
+    unit_price: d.campaign?.unitPrice !== undefined ? Number(d.campaign.unitPrice) : null,
+    package_qty: d.packageQty !== undefined ? d.packageQty : (d.package_qty ?? null),
     amount: Number(d.amount),
     is_anonymous: Boolean(d.isAnonymous ?? d.is_anonymous),
     ikrar_accepted: Boolean(d.ikrarAccepted ?? d.ikrar_accepted),
@@ -39,7 +41,10 @@ export function formatDonationDTO(d) {
           certificate_code: d.certificate.certificateCode ?? d.certificate.certificate_code,
           wakif_name: d.certificate.wakifName ?? d.certificate.wakif_name,
           amount: Number(d.certificate.amount),
-          package_qty: d.certificate.packageQty ?? d.certificate.package_qty,
+          package_qty:
+            d.certificate.packageQty !== undefined
+              ? d.certificate.packageQty
+              : (d.certificate.package_qty ?? null),
           issued_at: d.certificate.issuedAt ?? d.certificate.issued_at,
         }
       : null,
@@ -54,7 +59,10 @@ export function createDonationService({
   midtransServerKey,
 } = {}) {
   return {
-    async createCheckout(userId, { campaign_id, package_qty, ikrar_accepted, is_anonymous = false }) {
+    async createCheckout(
+      userId,
+      { campaign_id, package_qty, amount: customAmount, ikrar_accepted, is_anonymous = false }
+    ) {
       // T1: Wajib menyetujui Lafaz Ikrar Wakaf Digital
       if (ikrar_accepted !== true) {
         throw new AppError(
@@ -88,15 +96,67 @@ export function createDonationService({
       const targetAmount = BigInt(campaign.targetAmount);
       const collectedAmount = BigInt(campaign.collectedAmount);
       const sisaTarget = targetAmount > collectedAmount ? targetAmount - collectedAmount : BigInt(0);
-      const amount = BigInt(package_qty) * BigInt(campaign.unitPrice);
 
-      // T2: Pencegahan overfunding
-      if (amount > sisaTarget) {
+      if (sisaTarget <= BigInt(0)) {
         throw new AppError(
-          400,
-          'OVERFUNDING_EXCEEDED',
-          `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+          409,
+          'CAMPAIGN_NOT_OPEN',
+          'Target dana program wakaf ini sudah terpenuhi.'
         );
+      }
+
+      const isCustomAmountMode = customAmount !== undefined && customAmount !== null;
+      let amount;
+      let storedPackageQty;
+      let midtransItem;
+
+      if (isCustomAmountMode) {
+        amount = BigInt(customAmount);
+        const minAllowed = sisaTarget < MIN_WAKAF_AMOUNT ? sisaTarget : MIN_WAKAF_AMOUNT;
+
+        if (amount < minAllowed) {
+          throw new AppError(
+            400,
+            'MIN_AMOUNT_NOT_MET',
+            `Minimal nominal wakaf untuk program ini adalah ${formatRupiahID(minAllowed)}.`
+          );
+        }
+
+        // T2: Pencegahan overfunding
+        if (amount > sisaTarget) {
+          throw new AppError(
+            400,
+            'OVERFUNDING_EXCEEDED',
+            `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+          );
+        }
+
+        storedPackageQty = null;
+        midtransItem = {
+          id: campaign.id,
+          name: `Patungan Wakaf - ${campaign.title}`,
+          unitPrice: Number(amount),
+          quantity: 1,
+        };
+      } else {
+        amount = BigInt(package_qty) * BigInt(campaign.unitPrice);
+
+        // T2: Pencegahan overfunding
+        if (amount > sisaTarget) {
+          throw new AppError(
+            400,
+            'OVERFUNDING_EXCEEDED',
+            `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+          );
+        }
+
+        storedPackageQty = package_qty;
+        midtransItem = {
+          id: campaign.id,
+          name: `${campaign.title} (${campaign.unitName})`,
+          unitPrice: Number(campaign.unitPrice),
+          quantity: package_qty,
+        };
       }
 
       const orderId = generateOrderId();
@@ -104,19 +164,14 @@ export function createDonationService({
         orderId,
         amount: Number(amount),
         customer: { name: user.name, email: user.email },
-        item: {
-          id: campaign.id,
-          name: `${campaign.title} (${campaign.unitName})`,
-          unitPrice: Number(campaign.unitPrice),
-          quantity: package_qty,
-        },
+        item: midtransItem,
       });
 
       const created = await donationRepository.createDonation({
         orderId,
         userId,
         campaignId: campaign.id,
-        packageQty: package_qty,
+        packageQty: storedPackageQty,
         amount,
         isAnonymous: Boolean(is_anonymous),
         ikrarAccepted: true,

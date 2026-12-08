@@ -41,14 +41,51 @@ export async function updateCampaignStatus(campaignId, payload) {
   return res.data?.data;
 }
 
+const EMPTY_ANALYTICS = {
+  total_settled_amount: 0,
+  total_settled_transactions: 0,
+  kpi: {
+    total_settled_amount: 0,
+    total_settled_transactions: 0,
+    average_donation_amount: 0,
+    total_disbursed_amount: 0,
+    cash_balance: 0,
+    unique_wakif_count: 0,
+    total_campaigns: 0,
+  },
+  daily_trend: [],
+  weekly_trend: [],
+  top_regions: [],
+  top_provinces: [],
+  top_cities: [],
+  campaign_performance: [],
+};
+
+const EMPTY_CAMPAIGN_ANALYTICS = {
+  campaign: null,
+  kpi: {
+    total_settled_amount: 0,
+    total_settled_transactions: 0,
+    average_donation_amount: 0,
+    total_disbursed_amount: 0,
+    cash_balance: 0,
+    unique_wakif_count: 0,
+    target_amount: 0,
+    remaining_amount: 0,
+  },
+  daily_trend: [],
+  weekly_trend: [],
+  top_provinces: [],
+  top_cities: [],
+  fund_breakdown: [],
+};
+
 export async function fetchAnalyticsSummary() {
   const res = await api.get('/analytics/summary');
-  return (
-    res.data?.data ?? {
-      total_settled_amount: 0,
-      total_settled_transactions: 0,
-      daily_trend: [],
-      top_regions: [],
-    }
-  );
+  return res.data?.data ?? EMPTY_ANALYTICS;
+}
+
+export async function fetchCampaignAnalytics(campaignIdOrSlug) {
+  const res = await api.get(`/campaigns/${encodeURIComponent(campaignIdOrSlug)}/analytics`);
+  return res.data?.data ?? EMPTY_CAMPAIGN_ANALYTICS;
 }

@@ -7,6 +7,42 @@ export function formatRupiah(amount) {
   }).format(num);
 }
 
+export function formatRupiahCompact(amount) {
+  const num = Number(amount || 0);
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+
+  const formatTrimmed = (val) =>
+    new Intl.NumberFormat('id-ID', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 1,
+    }).format(val);
+
+  if (abs >= 1_000_000_000) {
+    return `${sign}Rp ${formatTrimmed(abs / 1_000_000_000)} M`;
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}Rp ${formatTrimmed(abs / 1_000_000)} jt`;
+  }
+  if (abs >= 1_000) {
+    return `${sign}Rp ${formatTrimmed(abs / 1_000)} rb`;
+  }
+  return `${sign}Rp ${Math.round(abs)}`;
+}
+
+export function formatShortDateID(dateStr) {
+  if (!dateStr) return '-';
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
+    ? new Date(`${dateStr}T00:00:00Z`)
+    : new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return String(dateStr);
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(parsed);
+}
+
 export function formatDateID(dateStr) {
   if (!dateStr) return '-';
   return new Intl.DateTimeFormat('id-ID', {
@@ -46,4 +82,28 @@ export const STATUS_META = {
     label: 'Ditutup',
     badgeClass: 'bg-surface-muted text-ink-secondary border border-border',
   },
+};
+
+export const PAYMENT_STATUS_META = {
+  SETTLEMENT: {
+    label: 'Terverifikasi',
+    badgeClass: 'bg-brand-soft text-brand border border-brand-border',
+  },
+  PENDING: {
+    label: 'Menunggu Pembayaran',
+    badgeClass: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
+  },
+  EXPIRED: {
+    label: 'Kedaluwarsa',
+    badgeClass: 'bg-surface-muted text-ink-secondary border border-border',
+  },
+  FAILED: {
+    label: 'Dibatalkan',
+    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+  },
+};
+
+export const ROLE_LABEL = {
+  WAKIF: 'Wakif',
+  NAZHIR: 'Nazhir',
 };

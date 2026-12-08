@@ -34,7 +34,11 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
       expect(sumSettled).toBe(campaign.collectedAmount);
 
       for (const d of settledDonations) {
-        expect(d.amount).toBe(d.packageQty * campaign.unitPrice);
+        if (d.packageQty !== null) {
+          expect(d.amount).toBe(d.packageQty * campaign.unitPrice);
+        } else {
+          expect(d.amount).toBeGreaterThanOrEqual(10000);
+        }
         expect(d.certificateCode).toMatch(/^WKF-2026-DEMO\d{2}$/);
       }
 
@@ -49,6 +53,11 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
     expect(DEMO_DONATIONS.some((d) => d.paymentStatus === 'EXPIRED')).toBe(true);
     expect(
       DEMO_DONATIONS.some((d) => d.paymentStatus === 'SETTLEMENT' && d.isAnonymous === true)
+    ).toBe(true);
+    expect(
+      DEMO_DONATIONS.some(
+        (d) => d.paymentStatus === 'SETTLEMENT' && d.packageQty === null && d.amount >= 10000
+      )
     ).toBe(true);
 
     const closed = DEMO_CAMPAIGNS.find((c) => c.status === 'DITUTUP');

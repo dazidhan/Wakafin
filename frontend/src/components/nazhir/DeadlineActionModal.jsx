@@ -17,7 +17,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
 
     if (action === 'EXTEND_DEADLINE') {
       if (!newDeadline) {
-        setLocalError('Pilih tanggal tenggat baru terlebih dahulu.');
+        setLocalError('Pilih tanggal tenggat baru terlebih dahulu');
         return;
       }
       onSubmit(campaign.id, {
@@ -29,7 +29,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
 
     if (isUnderTarget && closureNote.trim().length < 15) {
       setLocalError(
-        'Menutup kampanye sebelum 100% wajib mengisi Catatan Penyesuaian Aset minimal 15 karakter.'
+        'Menutup kampanye sebelum 100% wajib mengisi Catatan Penyesuaian Aset minimal 15 karakter'
       );
       return;
     }
@@ -129,7 +129,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
                 required={isUnderTarget}
                 value={closureNote}
                 onChange={(e) => setClosureNote(e.target.value)}
-                placeholder="Jelaskan penyesuaian spesifikasi aset sesuai dana terkumpul atau pengalihan ke aset sejenis sesuai kaidah wakaf. Catatan ini tampil terbuka di Timeline Audit."
+                placeholder="Jelaskan penyesuaian spesifikasi aset sesuai dana terkumpul atau pengalihan ke aset sejenis sesuai kaidah wakaf — catatan ini tampil terbuka di Timeline Audit"
                 className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>

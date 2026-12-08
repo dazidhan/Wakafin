@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Phone, Users } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaignDetail } from '../services/campaignApi.js';
 import { createDonationCheckout } from '../services/donationApi.js';
+import { fetchCampaignAnalytics } from '../services/transparencyApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { openMidtransSnap } from '../utils/midtransSnap.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -14,11 +15,23 @@ import { LedgerTab } from '../components/campaign/LedgerTab.jsx';
 import { MilestoneTab } from '../components/campaign/MilestoneTab.jsx';
 import { IkrarCheckoutModal } from '../components/checkout/IkrarCheckoutModal.jsx';
 import { formatDateID, formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
+import {
+  MIN_WAKAF_AMOUNT,
+  formatWakafPortion,
+  getEffectiveMinAmount,
+} from '../utils/calculator.js';
+
+const CampaignAnalyticsTab = lazy(() =>
+  import('../components/campaign/CampaignAnalyticsTab.jsx').then((m) => ({
+    default: m.CampaignAnalyticsTab,
+  }))
+);
 
 const DETAIL_TABS = [
   { key: 'OVERVIEW', label: 'Ringkasan & Wakif' },
   { key: 'LEDGER', label: 'Buku Kas Transparansi' },
   { key: 'MILESTONES', label: 'Timeline Siklus Aset' },
+  { key: 'ANALYTICS', label: 'Analitik Program' },
 ];
 
 export function CampaignDetailPage() {
@@ -29,10 +42,14 @@ export function CampaignDetailPage() {
   const [campaign, setCampaign] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('OVERVIEW');
+  const [calcMode, setCalcMode] = useState('CUSTOM');
   const [qty, setQty] = useState(1);
+  const [customAmount, setCustomAmount] = useState(MIN_WAKAF_AMOUNT);
   const [modalOpen, setModalOpen] = useState(false);
   const [checkoutSubmitting, setCheckoutSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+  const [campaignAnalytics, setCampaignAnalytics] = useState(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(false);
 
   // Short Polling 15 detik + Page Visibility API (PRD 4.3 & T11)
   const {
@@ -47,14 +64,28 @@ export function CampaignDetailPage() {
 
   useEffect(() => {
     let cancelled = false;
+    setCampaignAnalytics(null);
     async function load() {
       setLoading(true);
       try {
         const data = await fetchCampaignDetail(slug);
-        if (!cancelled) setCampaign(data);
+        if (!cancelled) {
+          setCampaign(data);
+          const rem =
+            data.sisa_target !== undefined
+              ? Number(data.sisa_target)
+              : Math.max(0, Number(data.target_amount) - Number(data.collected_amount));
+          setCustomAmount(Math.min(25000, rem) >= getEffectiveMinAmount(rem) ? Math.min(25000, rem) : getEffectiveMinAmount(rem));
+        }
       } catch {
         const mock = MOCK_CAMPAIGNS.find((item) => item.slug === slug || item.id === slug) || null;
-        if (!cancelled) setCampaign(mock);
+        if (!cancelled) {
+          setCampaign(mock);
+          if (mock) {
+            const rem = Number(mock.sisa_target ?? 0);
+            setCustomAmount(Math.min(25000, rem) || MIN_WAKAF_AMOUNT);
+          }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -64,6 +95,28 @@ export function CampaignDetailPage() {
       cancelled = true;
     };
   }, [slug]);
+
+  // Muat analitik spesifik program secara lazy saat tab Analitik Program dibuka
+  // dan ikut sinkron ketika live polling menerima pembaruan data baru.
+  useEffect(() => {
+    if (activeTab !== 'ANALYTICS' || !campaign?.id) return undefined;
+    let cancelled = false;
+    async function loadAnalytics() {
+      setAnalyticsLoading((prev) => (!campaignAnalytics ? true : prev));
+      try {
+        const res = await fetchCampaignAnalytics(campaign.id);
+        if (!cancelled) setCampaignAnalytics(res);
+      } catch {
+        // Fallback aman: pertahankan data sebelumnya jika jaringan sementara terputus
+      } finally {
+        if (!cancelled) setAnalyticsLoading(false);
+      }
+    }
+    loadAnalytics();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, campaign?.id, lastSyncedAt]);
 
   if (loading) {
     return (
@@ -99,7 +152,8 @@ export function CampaignDetailPage() {
       ? campaign.sisa_target
       : Math.max(0, Number(campaign.target_amount) - Number(campaign.collected_amount));
   const statusInfo = STATUS_META[effectiveStatus] || STATUS_META.PENGGALANGAN;
-  const totalAmount = qty * Number(campaign.unit_price || 0);
+  const totalAmount =
+    calcMode === 'PACKAGE' ? qty * Number(campaign.unit_price || 0) : Number(customAmount || 0);
 
   const handleProceed = () => {
     if (!isAuthenticated) {
@@ -127,7 +181,7 @@ export function CampaignDetailPage() {
         navigate('/dashboard');
       }
     } catch (err) {
-      setCheckoutError(extractErrorMessage(err, 'Gagal memproses checkout wakaf.'));
+      setCheckoutError(extractErrorMessage(err, 'Gagal memproses checkout wakaf'));
     } finally {
       setCheckoutSubmitting(false);
     }
@@ -223,7 +277,14 @@ export function CampaignDetailPage() {
                         <div>
                           <p className="font-semibold text-ink">{donor.display_name}</p>
                           <p className="text-xs text-ink-muted">
-                            {donor.package_qty} paket · {formatDateID(donor.paid_at)}
+                            {formatWakafPortion({
+                              amount: donor.amount,
+                              packageQty: donor.package_qty,
+                              unitPrice: campaign.unit_price,
+                              unitName: campaign.unit_name,
+                              compact: true,
+                            })}{' '}
+                            · {formatDateID(donor.paid_at)}
                           </p>
                         </div>
                         <span className="font-mono font-semibold text-brand tabular-nums">
@@ -240,6 +301,19 @@ export function CampaignDetailPage() {
           {activeTab === 'LEDGER' && <LedgerTab ledger={ledger} />}
 
           {activeTab === 'MILESTONES' && <MilestoneTab milestonesData={milestonesData} />}
+
+          {activeTab === 'ANALYTICS' && (
+            <Suspense
+              fallback={
+                <div className="space-y-4">
+                  <div className="h-24 animate-pulse rounded-lg bg-surface-muted" />
+                  <div className="h-64 animate-pulse rounded-lg bg-surface-muted" />
+                </div>
+              }
+            >
+              <CampaignAnalyticsTab analytics={campaignAnalytics} loading={analyticsLoading} />
+            </Suspense>
+          )}
         </div>
 
         <aside className="space-y-5 lg:col-span-5">
@@ -267,8 +341,12 @@ export function CampaignDetailPage() {
 
           <UnitCalculator
             campaign={{ ...campaign, status: effectiveStatus }}
+            mode={calcMode}
+            onChangeMode={setCalcMode}
             qty={qty}
             onChangeQty={setQty}
+            customAmount={customAmount}
+            onChangeCustomAmount={setCustomAmount}
             onProceed={handleProceed}
             isAuthenticated={isAuthenticated}
           />
@@ -279,7 +357,8 @@ export function CampaignDetailPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         campaign={campaign}
-        packageQty={qty}
+        mode={calcMode}
+        packageQty={calcMode === 'PACKAGE' ? qty : null}
         totalAmount={totalAmount}
         wakifName={user?.name || 'Wakif'}
         onConfirmPay={handleConfirmPay}

@@ -84,7 +84,7 @@ model Donation {
   orderId       String        @unique @map("order_id") @db.VarChar(100)
   userId        String        @map("user_id") @db.Uuid
   campaignId    String        @map("campaign_id") @db.Uuid
-  packageQty    Int           @map("package_qty")
+  packageQty    Int?          @map("package_qty")
   amount        BigInt
   isAnonymous   Boolean       @default(false) @map("is_anonymous")
   ikrarAccepted Boolean       @map("ikrar_accepted")
@@ -110,7 +110,7 @@ model Certificate {
   certificateCode String   @unique @map("certificate_code") @db.VarChar(64)
   wakifName       String   @map("wakif_name") @db.VarChar(120)
   amount          BigInt
-  packageQty      Int      @map("package_qty")
+  packageQty      Int?     @map("package_qty")
   issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz(6)
 
   donation        Donation @relation(fields: [donationId], references: [id], onDelete: Restrict)

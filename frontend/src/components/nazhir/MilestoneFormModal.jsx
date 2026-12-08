@@ -20,11 +20,11 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
       return;
     }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
-      setLocalError('Format foto lapangan harus JPG, PNG, atau WEBP.');
+      setLocalError('Format foto lapangan harus JPG, PNG, atau WEBP');
       return;
     }
     if (selected.size > MAX_BYTES) {
-      setLocalError('Ukuran foto lapangan maksimal 3 MB.');
+      setLocalError('Ukuran foto lapangan maksimal 3 MB');
       return;
     }
     setFile(selected);
@@ -92,7 +92,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             >
               <option value="PENGADAAN">Pengadaan / Konstruksi Fisik</option>
-              <option value="AKTIF">Aset Aktif Beroperasi (ubah status program ke AKTIF)</option>
+              <option value="AKTIF">Aset Aktif Beroperasi</option>
               <option value="PEMELIHARAAN">Laporan Pemeliharaan / Manfaat Berkala</option>
             </select>
           </div>
@@ -122,7 +122,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan progres fisik, lokasi, dan manfaat yang mulai dirasakan penerima manfaat."
+              placeholder="Jelaskan progres fisik, lokasi, dan manfaat yang mulai dirasakan penerima manfaat"
               className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>

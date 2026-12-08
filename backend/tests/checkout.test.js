@@ -12,6 +12,7 @@ describe('Sprint 2 Fase 2B — Checkout Ikrar (T1), Overfunding Guard (T2), Pend
   let wakifToken;
   let openCampaign;
   let fundedCampaign;
+  let lastMidtransRequest;
 
   beforeEach(async () => {
     repos = createInMemoryRepositories();
@@ -47,12 +48,16 @@ describe('Sprint 2 Fase 2B — Checkout Ikrar (T1), Overfunding Guard (T2), Pend
 
     const authService = createAuthService(repos.userRepository);
     const campaignService = createCampaignService({ campaignRepository: repos.campaignRepository });
+    lastMidtransRequest = null;
     const donationService = createDonationService({
       campaignRepository: repos.campaignRepository,
       donationRepository: repos.donationRepository,
       userRepository: repos.userRepository,
       midtransClient: {
-        createSnapToken: async ({ orderId }) => ({ token: `snap-${orderId}` }),
+        createSnapToken: async (reqPayload) => {
+          lastMidtransRequest = reqPayload;
+          return { token: `snap-${reqPayload.orderId}` };
+        },
         fetchTransactionStatus: async () => ({ transaction_status: 'pending' }),
       },
       midtransServerKey: 'test-server-key',
@@ -128,5 +133,82 @@ describe('Sprint 2 Fase 2B — Checkout Ikrar (T1), Overfunding Guard (T2), Pend
     expect(Number(storedCampaign.collectedAmount)).toBe(300000);
     expect(repos.stores.certificates.size).toBe(0);
     expect(repos.stores.ledgerEntries.size).toBe(0);
+  });
+
+  it('Flexible Micro-Wakaf: Accepts custom amount Rp 10.000 with package_qty=null and matching Midtrans item_details', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        amount: 10000,
+        ikrar_accepted: true,
+        is_anonymous: false,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.amount).toBe(10000);
+    expect(res.body.data.donation.package_qty).toBeNull();
+    expect(res.body.data.donation.unit_price).toBe(100000);
+    expect(lastMidtransRequest.amount).toBe(10000);
+    expect(lastMidtransRequest.item.unitPrice).toBe(10000);
+    expect(lastMidtransRequest.item.quantity).toBe(1);
+  });
+
+  it('Flexible Micro-Wakaf: Rejects custom amount below Rp 10.000 with 400 MIN_AMOUNT_NOT_MET when sisa_target >= 10.000', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        amount: 5000,
+        ikrar_accepted: true,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('MIN_AMOUNT_NOT_MET');
+  });
+
+  it('Flexible Micro-Wakaf: Allows exact remaining amount < Rp 10.000 to close campaign target cleanly', async () => {
+    const almostDone = await repos.campaignRepository.create({
+      title: 'Wakaf Sisa Kecil',
+      slug: 'wakaf-sisa-kecil',
+      description: 'Tinggal Rp 5.000 lagi.',
+      bannerUrl: 'https://example.test/sisa.jpg',
+      targetAmount: BigInt(100000),
+      collectedAmount: BigInt(95000),
+      unitName: '1 Meter Pipa',
+      unitPrice: BigInt(100000),
+      status: 'PENGGALANGAN',
+      deadline: new Date('2026-12-31T23:59:59.000Z'),
+      nazhirContact: 'nazhir@wakafin.id',
+    });
+
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: almostDone.id,
+        amount: 5000,
+        ikrar_accepted: true,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.amount).toBe(5000);
+    expect(res.body.data.donation.package_qty).toBeNull();
+  });
+
+  it('Flexible Micro-Wakaf (T2): Rejects custom amount exceeding sisa_target with 400 OVERFUNDING_EXCEEDED', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        amount: 250000, // sisa_target = 200.000
+        ikrar_accepted: true,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('OVERFUNDING_EXCEEDED');
   });
 });

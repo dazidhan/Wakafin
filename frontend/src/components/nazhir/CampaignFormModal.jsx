@@ -55,11 +55,11 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
       return;
     }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
-      setLocalError('Format gambar harus JPG, PNG, atau WEBP.');
+      setLocalError('Format gambar harus JPG, PNG, atau WEBP');
       return;
     }
     if (selected.size > MAX_BYTES) {
-      setLocalError('Ukuran file maksimal 3 MB.');
+      setLocalError('Ukuran file maksimal 3 MB');
       return;
     }
     setFile(selected);
@@ -146,7 +146,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               required
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="Jelaskan spesifikasi aset fisik yang akan diadakan dan manfaatnya."
+              placeholder="Jelaskan spesifikasi aset fisik yang akan diadakan dan manfaatnya"
               className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>

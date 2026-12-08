@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/response.js';
+import { formatWakafLedgerDescription } from '../utils/wakafFormat.js';
 
 function generateCertificateCode() {
   const year = new Date().getFullYear();
@@ -25,7 +26,7 @@ export const prismaDonationRepository = {
       where: { orderId },
       include: {
         user: { select: { id: true, name: true, email: true } },
-        campaign: { select: { id: true, title: true, slug: true, unitName: true } },
+        campaign: { select: { id: true, title: true, slug: true, unitName: true, unitPrice: true } },
         certificate: true,
       },
     });
@@ -37,7 +38,7 @@ export const prismaDonationRepository = {
       orderBy: { createdAt: 'desc' },
       include: {
         campaign: {
-          select: { id: true, title: true, slug: true, status: true, unitName: true },
+          select: { id: true, title: true, slug: true, status: true, unitName: true, unitPrice: true },
         },
         certificate: true,
       },
@@ -137,7 +138,7 @@ export const prismaDonationRepository = {
           certificateCode: generateCertificateCode(),
           wakifName: user?.name || 'Wakif',
           amount: BigInt(donation.amount),
-          packageQty: donation.package_qty,
+          packageQty: donation.package_qty ?? null,
           issuedAt: paidAt,
         },
       });
@@ -149,7 +150,12 @@ export const prismaDonationRepository = {
           donationId: donation.id,
           type: 'MASUK',
           amount: BigInt(donation.amount),
-          description: `Wakaf dari ${publicWakifLabel} (${donation.package_qty} paket ${campaign.unit_name})`,
+          description: formatWakafLedgerDescription({
+            publicWakifLabel,
+            packageQty: donation.package_qty ?? null,
+            amount: donation.amount,
+            unitName: campaign.unit_name,
+          }),
         },
       });
 

@@ -29,6 +29,108 @@ function formatMilestoneDTO(m) {
   };
 }
 
+const SHORT_MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+function getWeekBucket(dt) {
+  const utc = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()));
+  const day = utc.getUTCDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const start = new Date(utc);
+  start.setUTCDate(utc.getUTCDate() + diffToMonday);
+  const end = new Date(start);
+  end.setUTCDate(start.getUTCDate() + 6);
+
+  const weekKey = start.toISOString().slice(0, 10);
+  const startMonth = SHORT_MONTHS[start.getUTCMonth()];
+  const endMonth = SHORT_MONTHS[end.getUTCMonth()];
+  const label =
+    startMonth === endMonth
+      ? `${start.getUTCDate()}–${end.getUTCDate()} ${startMonth}`
+      : `${start.getUTCDate()} ${startMonth}–${end.getUTCDate()} ${endMonth}`;
+  return { weekKey, label };
+}
+
+function aggregateDonationAnalytics(settledDonations) {
+  let totalAmount = 0;
+  const dailyMap = new Map();
+  const weeklyMap = new Map();
+  const provinceMap = new Map();
+  const cityMap = new Map();
+  const uniqueWakifIds = new Set();
+
+  for (const d of settledDonations) {
+    const amount = Number(d.amount);
+    totalAmount += amount;
+    if (d.userId) uniqueWakifIds.add(d.userId);
+
+    const dt = new Date(d.paidAt ?? d.createdAt);
+    const dateKey = dt.toISOString().slice(0, 10);
+    const prevDay = dailyMap.get(dateKey) || { date: dateKey, amount: 0, transactions: 0 };
+    prevDay.amount += amount;
+    prevDay.transactions += 1;
+    dailyMap.set(dateKey, prevDay);
+
+    const { weekKey, label } = getWeekBucket(dt);
+    const prevWeek = weeklyMap.get(weekKey) || {
+      week_key: weekKey,
+      label,
+      amount: 0,
+      transactions: 0,
+    };
+    prevWeek.amount += amount;
+    prevWeek.transactions += 1;
+    weeklyMap.set(weekKey, prevWeek);
+
+    const provinceLabel = d.user?.province || d.user?.city || 'Tidak Diketahui';
+    const prevProv = provinceMap.get(provinceLabel) || {
+      region: provinceLabel,
+      total_amount: 0,
+      wakif_transactions: 0,
+    };
+    prevProv.total_amount += amount;
+    prevProv.wakif_transactions += 1;
+    provinceMap.set(provinceLabel, prevProv);
+
+    const cityLabel = d.user?.city || d.user?.province || 'Tidak Diketahui';
+    const prevCity = cityMap.get(cityLabel) || {
+      region: cityLabel,
+      total_amount: 0,
+      wakif_transactions: 0,
+    };
+    prevCity.total_amount += amount;
+    prevCity.wakif_transactions += 1;
+    cityMap.set(cityLabel, prevCity);
+  }
+
+  const dailyTrend = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+  const weeklyTrend = Array.from(weeklyMap.values()).sort((a, b) =>
+    a.week_key.localeCompare(b.week_key)
+  );
+  const topProvinces = Array.from(provinceMap.values())
+    .sort((a, b) => b.total_amount - a.total_amount)
+    .slice(0, 5);
+  const topCities = Array.from(cityMap.values())
+    .sort((a, b) => b.total_amount - a.total_amount)
+    .slice(0, 5);
+
+  const totalTransactions = settledDonations.length;
+  const averageDonation = totalTransactions > 0 ? Math.round(totalAmount / totalTransactions) : 0;
+
+  return {
+    totalAmount,
+    totalTransactions,
+    averageDonation,
+    uniqueWakifCount: uniqueWakifIds.size,
+    dailyTrend,
+    weeklyTrend,
+    topProvinces,
+    topCities,
+  };
+}
+
 export function createTransparencyService({
   campaignRepository = prismaCampaignRepository,
   transparencyRepository = prismaTransparencyRepository,
@@ -60,7 +162,7 @@ export function createTransparencyService({
         certificate_code: cert.certificateCode ?? cert.certificate_code,
         wakif_name: cert.wakifName ?? cert.wakif_name,
         amount: Number(cert.amount),
-        package_qty: cert.packageQty ?? cert.package_qty,
+        package_qty: cert.packageQty !== undefined ? cert.packageQty : (cert.package_qty ?? null),
         issued_at: cert.issuedAt ?? cert.issued_at,
         order_id: cert.donation?.orderId ?? cert.donation?.order_id ?? null,
         campaign: campaign
@@ -69,6 +171,12 @@ export function createTransparencyService({
               title: campaign.title,
               slug: campaign.slug,
               unit_name: campaign.unitName ?? campaign.unit_name,
+              unit_price:
+                campaign.unitPrice !== undefined
+                  ? Number(campaign.unitPrice)
+                  : campaign.unit_price !== undefined
+                    ? Number(campaign.unit_price)
+                    : null,
               status: campaign.status,
               nazhir_contact: campaign.nazhirContact ?? campaign.nazhir_contact,
             }
@@ -225,45 +333,103 @@ export function createTransparencyService({
     },
 
     async getAnalyticsSummary() {
-      const settledDonations =
-        await transparencyRepository.findAllSettledDonationsForAnalytics();
+      const [settledDonations, campaignOverview] = await Promise.all([
+        transparencyRepository.findAllSettledDonationsForAnalytics(),
+        transparencyRepository.findAnalyticsCampaignOverview
+          ? transparencyRepository.findAnalyticsCampaignOverview()
+          : Promise.resolve([]),
+      ]);
 
-      let totalAmount = 0;
-      const dailyMap = new Map();
-      const regionMap = new Map();
+      const agg = aggregateDonationAnalytics(settledDonations);
 
-      for (const d of settledDonations) {
-        const amount = Number(d.amount);
-        totalAmount += amount;
-
-        const dt = new Date(d.paidAt ?? d.createdAt);
-        const dateKey = dt.toISOString().slice(0, 10);
-        dailyMap.set(dateKey, (dailyMap.get(dateKey) || 0) + amount);
-
-        const regionLabel = d.user?.province || d.user?.city || 'Tidak Diketahui';
-        const prevRegion = regionMap.get(regionLabel) || {
-          region: regionLabel,
-          total_amount: 0,
-          wakif_transactions: 0,
+      const campaignPerformance = campaignOverview.map((c) => {
+        const target = Number(c.targetAmount || 0);
+        const collected = Number(c.collectedAmount || 0);
+        const disbursed = Number(c.disbursedAmount || 0);
+        const progressPercent = target > 0 ? Math.min(100, Math.round((collected / target) * 100)) : 0;
+        return {
+          id: c.id,
+          title: c.title,
+          slug: c.slug,
+          status: c.status,
+          target_amount: target,
+          collected_amount: collected,
+          disbursed_amount: disbursed,
+          progress_percent: progressPercent,
         };
-        prevRegion.total_amount += amount;
-        prevRegion.wakif_transactions += 1;
-        regionMap.set(regionLabel, prevRegion);
-      }
+      });
 
-      const dailyTrend = Array.from(dailyMap.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([date, amount]) => ({ date, amount }));
-
-      const topRegions = Array.from(regionMap.values())
-        .sort((a, b) => b.total_amount - a.total_amount)
-        .slice(0, 5);
+      const totalDisbursed = campaignPerformance.reduce((sum, c) => sum + c.disbursed_amount, 0);
 
       return {
-        total_settled_amount: totalAmount,
-        total_settled_transactions: settledDonations.length,
-        daily_trend: dailyTrend,
-        top_regions: topRegions,
+        total_settled_amount: agg.totalAmount,
+        total_settled_transactions: agg.totalTransactions,
+        kpi: {
+          total_settled_amount: agg.totalAmount,
+          total_settled_transactions: agg.totalTransactions,
+          average_donation_amount: agg.averageDonation,
+          total_disbursed_amount: totalDisbursed,
+          cash_balance: Math.max(0, agg.totalAmount - totalDisbursed),
+          unique_wakif_count: agg.uniqueWakifCount,
+          total_campaigns: campaignPerformance.length,
+        },
+        daily_trend: agg.dailyTrend,
+        weekly_trend: agg.weeklyTrend,
+        top_regions: agg.topProvinces,
+        top_provinces: agg.topProvinces,
+        top_cities: agg.topCities,
+        campaign_performance: campaignPerformance,
+      };
+    },
+
+    async getCampaignAnalytics(idOrSlug) {
+      const campaign = await resolveCampaign(idOrSlug);
+      const [settledDonations, ledgerTotals] = await Promise.all([
+        transparencyRepository.findSettledDonationsByCampaignForAnalytics(campaign.id),
+        transparencyRepository.getCampaignLedgerTotals(campaign.id),
+      ]);
+
+      const agg = aggregateDonationAnalytics(settledDonations);
+      const targetAmount = Number(campaign.targetAmount ?? campaign.target_amount ?? 0);
+      const collectedAmount = Number(campaign.collectedAmount ?? campaign.collected_amount ?? 0);
+      const remainingAmount = Math.max(0, targetAmount - collectedAmount);
+      const progressPercent =
+        targetAmount > 0 ? Math.min(100, Math.round((collectedAmount / targetAmount) * 100)) : 0;
+      const totalDisbursed = Number(ledgerTotals.totalKeluar || 0);
+      const cashBalance = Math.max(0, agg.totalAmount - totalDisbursed);
+
+      return {
+        campaign: {
+          id: campaign.id,
+          title: campaign.title,
+          slug: campaign.slug,
+          status: campaign.status,
+          target_amount: targetAmount,
+          collected_amount: collectedAmount,
+          unit_name: campaign.unitName ?? campaign.unit_name,
+          unit_price: Number(campaign.unitPrice ?? campaign.unit_price ?? 0),
+          progress_percent: progressPercent,
+        },
+        kpi: {
+          total_settled_amount: agg.totalAmount,
+          total_settled_transactions: agg.totalTransactions,
+          average_donation_amount: agg.averageDonation,
+          total_disbursed_amount: totalDisbursed,
+          cash_balance: cashBalance,
+          unique_wakif_count: agg.uniqueWakifCount,
+          target_amount: targetAmount,
+          remaining_amount: remainingAmount,
+        },
+        daily_trend: agg.dailyTrend,
+        weekly_trend: agg.weeklyTrend,
+        top_provinces: agg.topProvinces,
+        top_cities: agg.topCities,
+        fund_breakdown: [
+          { label: 'Target', amount: targetAmount },
+          { label: 'Terkumpul', amount: collectedAmount },
+          { label: 'Tersalurkan', amount: totalDisbursed },
+          { label: 'Saldo Kas', amount: cashBalance },
+        ],
       };
     },
   };

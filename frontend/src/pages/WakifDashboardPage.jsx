@@ -12,14 +12,8 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 import { fetchMyDonations, checkDonationStatus } from '../services/donationApi.js';
 import { extractErrorMessage } from '../services/api.js';
-import { formatDateID, formatRupiah } from '../utils/formatters.js';
-
-const PAYMENT_BADGE = {
-  SETTLEMENT: 'bg-brand-soft text-brand border border-brand-border',
-  PENDING: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
-  EXPIRED: 'bg-surface-muted text-ink-secondary border border-border',
-  FAILED: 'bg-danger-bg text-danger border border-red-200',
-};
+import { formatDateID, formatRupiah, PAYMENT_STATUS_META } from '../utils/formatters.js';
+import { formatWakafPortion } from '../utils/calculator.js';
 
 export function WakifDashboardPage() {
   const { user } = useAuth();
@@ -34,7 +28,7 @@ export function WakifDashboardPage() {
       const data = await fetchMyDonations();
       setSummary(data);
     } catch (err) {
-      setFeedback({ type: 'error', text: extractErrorMessage(err, 'Gagal memuat riwayat wakaf.') });
+      setFeedback({ type: 'error', text: extractErrorMessage(err, 'Gagal memuat riwayat wakaf') });
     } finally {
       setLoading(false);
     }
@@ -49,11 +43,12 @@ export function WakifDashboardPage() {
     setFeedback(null);
     try {
       const res = await checkDonationStatus(orderId);
+      const statusLabel = PAYMENT_STATUS_META[res.payment_status]?.label || res.payment_status;
       setFeedback({
         type: 'success',
-        text: `Status transaksi ${orderId}: ${res.payment_status}.${
+        text: `Status transaksi ${orderId}: ${statusLabel}${
           res.certificate?.certificate_code
-            ? ` Sertifikat ${res.certificate.certificate_code} telah terbit.`
+            ? ` — Sertifikat ${res.certificate.certificate_code} telah terbit`
             : ''
         }`,
       });
@@ -61,7 +56,7 @@ export function WakifDashboardPage() {
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal mengecek status pembayaran ke Midtrans.'),
+        text: extractErrorMessage(err, 'Gagal memeriksa status pembayaran, silakan coba lagi'),
       });
     } finally {
       setCheckingOrderId(null);
@@ -132,7 +127,7 @@ export function WakifDashboardPage() {
             <Receipt size={32} className="mx-auto text-ink-muted" aria-hidden="true" />
             <p className="mt-3 text-sm font-semibold text-ink">Belum ada transaksi wakaf</p>
             <p className="mt-1 text-xs text-ink-muted">
-              Pilih program wakaf aset fisik di katalog untuk memulai ikrar wakaf pertama Anda.
+              Pilih program wakaf aset fisik di katalog untuk memulai ikrar wakaf pertama Anda
             </p>
           </div>
         ) : (
@@ -149,17 +144,25 @@ export function WakifDashboardPage() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        PAYMENT_BADGE[item.payment_status] || PAYMENT_BADGE.PENDING
+                        (PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING)
+                          .badgeClass
                       }`}
                     >
-                      {item.payment_status}
+                      {(PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING).label}
                     </span>
                   </div>
                   <p className="mt-1 font-semibold text-ink">
                     {item.campaign_title || 'Program Wakaf'}
                   </p>
                   <p className="text-xs text-ink-secondary">
-                    {item.package_qty} paket ·{' '}
+                    {formatWakafPortion({
+                      amount: item.amount,
+                      packageQty: item.package_qty,
+                      unitPrice: item.unit_price,
+                      unitName: item.unit_name,
+                      compact: true,
+                    })}{' '}
+                    ·{' '}
                     <span className="font-mono font-semibold text-ink tabular-nums">
                       {formatRupiah(item.amount)}
                     </span>{' '}

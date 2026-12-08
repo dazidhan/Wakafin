@@ -56,7 +56,7 @@ export function NazhirDashboardPage() {
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal memuat data Panel Nazhir.'),
+        text: extractErrorMessage(err, 'Gagal memuat data Panel Nazhir'),
       });
     } finally {
       setLoading(false);
@@ -73,15 +73,15 @@ export function NazhirDashboardPage() {
     try {
       if (editing) {
         await updateCampaign(editing.id, formData);
-        setBannerMsg({ type: 'success', text: 'Program wakaf berhasil diperbarui.' });
+        setBannerMsg({ type: 'success', text: 'Program wakaf berhasil diperbarui' });
       } else {
         await createCampaign(formData);
-        setBannerMsg({ type: 'success', text: 'Program wakaf baru berhasil dibuat.' });
+        setBannerMsg({ type: 'success', text: 'Program wakaf baru berhasil dibuat' });
       }
       setCampaignModalOpen(false);
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal menyimpan program wakaf.'));
+      setModalError(extractErrorMessage(err, 'Gagal menyimpan program wakaf'));
     } finally {
       setSubmitting(false);
     }
@@ -92,12 +92,12 @@ export function NazhirDashboardPage() {
     setBannerMsg(null);
     try {
       await deleteCampaign(campaign.id);
-      setBannerMsg({ type: 'success', text: `Program "${campaign.title}" berhasil dihapus.` });
+      setBannerMsg({ type: 'success', text: `Program "${campaign.title}" berhasil dihapus` });
       await loadAll();
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal menghapus program wakaf.'),
+        text: extractErrorMessage(err, 'Gagal menghapus program wakaf'),
       });
     }
   };
@@ -110,11 +110,11 @@ export function NazhirDashboardPage() {
       setExpenseTarget(null);
       setBannerMsg({
         type: 'success',
-        text: 'Pengeluaran & nota berhasil dicatat ke Buku Kas Transparansi.',
+        text: 'Pengeluaran & nota berhasil dicatat ke Buku Kas Transparansi',
       });
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal mencatat pengeluaran.'));
+      setModalError(extractErrorMessage(err, 'Gagal mencatat pengeluaran'));
     } finally {
       setSubmitting(false);
     }
@@ -128,11 +128,11 @@ export function NazhirDashboardPage() {
       setMilestoneTarget(null);
       setBannerMsg({
         type: 'success',
-        text: 'Progres milestone aset berhasil dipublikasikan ke Timeline.',
+        text: 'Progres milestone aset berhasil dipublikasikan ke Timeline',
       });
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal mempublikasikan milestone.'));
+      setModalError(extractErrorMessage(err, 'Gagal mempublikasikan milestone'));
     } finally {
       setSubmitting(false);
     }
@@ -144,10 +144,10 @@ export function NazhirDashboardPage() {
     try {
       await updateCampaignStatus(campaignId, payload);
       setDeadlineTarget(null);
-      setBannerMsg({ type: 'success', text: 'Status / tenggat program berhasil diperbarui.' });
+      setBannerMsg({ type: 'success', text: 'Status / tenggat program berhasil diperbarui' });
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal memperbarui status program.'));
+      setModalError(extractErrorMessage(err, 'Gagal memperbarui status program'));
     } finally {
       setSubmitting(false);
     }
@@ -162,7 +162,7 @@ export function NazhirDashboardPage() {
               <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Pengelola Nazhir</h1>
               <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand border border-brand-border">
                 <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                NAZHIR
+                Pengelola Nazhir
               </span>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">
@@ -216,7 +216,7 @@ export function NazhirDashboardPage() {
           </div>
         ) : campaigns.length === 0 ? (
           <p className="mt-6 text-sm text-ink-muted">
-            Belum ada program wakaf. Klik <strong>Buat Program Wakaf</strong> untuk menambahkan.
+            Belum ada program wakaf, klik <strong>Buat Program Wakaf</strong> untuk menambahkan
           </p>
         ) : (
           <div className="mt-5 divide-y divide-border">

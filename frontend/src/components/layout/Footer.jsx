@@ -1,26 +1,125 @@
-import { ShieldCheck } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
+import {
+  ShieldCheck,
+  EnvelopeSimple,
+  Phone,
+  Clock,
+  MapPin,
+  Scales,
+} from '@phosphor-icons/react';
 
 export function Footer() {
   return (
     <footer className="no-print border-t border-border bg-surface-subtle">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="max-w-md">
-            <div className="flex items-center gap-2 text-ink">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-brand text-white">
-                <ShieldCheck size={16} weight="bold" aria-hidden="true" />
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Kolom 1: Brand & Kepatuhan */}
+          <div className="lg:col-span-4">
+            <Link to="/" className="inline-flex items-center gap-2.5 text-ink">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand text-white">
+                <ShieldCheck size={20} weight="bold" aria-hidden="true" />
               </span>
-              <span className="text-base font-bold tracking-tight">Wakafin</span>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Platform penyaluran dan transparansi siklus hidup dana Wakaf Melalui Uang khusus
-              Nazhir lokal dengan akad digital dan Buku Kas terbuka.
+              <span className="text-lg font-bold tracking-tight">Wakafin</span>
+            </Link>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-secondary">
+              Platform penyaluran dan pelaporan siklus hidup Wakaf Melalui Uang untuk pengadaan
+              aset fisik kekal yang dikelola secara amanah, terukur, dan terbuka
             </p>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary">
+              <Scales size={15} className="text-brand shrink-0" aria-hidden="true" />
+              <span>Selaras Prinsip Wakaf · UU No. 41 Tahun 2004</span>
+            </div>
           </div>
-          <div className="text-sm text-ink-muted md:text-right">
-            <p className="font-medium text-ink-secondary">Proyek ICT dan Islam — Kelompok 4</p>
-            <p className="mt-1">Wakaf-First · Sharia-by-Design · Semester 7 (2026)</p>
+
+          {/* Kolom 2: Program & Layanan */}
+          <div className="lg:col-span-2">
+            <h2 className="text-sm font-bold text-ink">Program &amp; Layanan</h2>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-ink-secondary">
+              <li>
+                <a href="/#program" className="hover:text-brand transition-colors">
+                  Program Wakaf
+                </a>
+              </li>
+              <li>
+                <a href="/#cara-kerja" className="hover:text-brand transition-colors">
+                  Cara Kerja Wakaf
+                </a>
+              </li>
+              <li>
+                <Link to="/register" className="hover:text-brand transition-colors">
+                  Daftar Akun Wakif
+                </Link>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-brand transition-colors">
+                  Masuk ke Akun
+                </Link>
+              </li>
+            </ul>
           </div>
+
+          {/* Kolom 3: Transparansi & Tata Kelola */}
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-bold text-ink">Transparansi &amp; Tata Kelola</h2>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-ink-secondary">
+              <li>
+                <Link to="/verify" className="hover:text-brand transition-colors">
+                  Verifikasi Sertifikat Ikrar
+                </Link>
+              </li>
+              <li>
+                <a href="/#program" className="hover:text-brand transition-colors">
+                  Buku Kas &amp; Analitik Program
+                </a>
+              </li>
+              <li>
+                <a href="/#program" className="hover:text-brand transition-colors">
+                  Pelacakan Siklus Hidup Aset
+                </a>
+              </li>
+              <li>
+                <Link to="/login" className="hover:text-brand transition-colors">
+                  Prinsip Perlindungan Data Wakif
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Kolom 4: Layanan & Kontak Resmi */}
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-bold text-ink">Layanan &amp; Kontak Nazhir</h2>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-ink-secondary">
+              <li className="flex items-start gap-2.5">
+                <EnvelopeSimple size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <a href="mailto:layanan@wakafin.id" className="hover:text-brand transition-colors">
+                  layanan@wakafin.id
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Phone size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <span>+62 21 5088 2026</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Clock size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <span>Senin – Jumat, 08.00 – 17.00 WIB</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                <span>Jakarta Selatan, DKI Jakarta</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; {new Date().getFullYear()} Wakafin — Seluruh hak cipta dilindungi</p>
+          <p>
+            Pembayaran terverifikasi:{' '}
+            <span className="font-medium text-ink-secondary">
+              QRIS · Virtual Account · e-Wallet
+            </span>
+          </p>
         </div>
       </div>
     </footer>

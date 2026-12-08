@@ -13,6 +13,7 @@ export const prismaTransparencyRepository = {
                 title: true,
                 slug: true,
                 unitName: true,
+                unitPrice: true,
                 status: true,
                 nazhirContact: true,
               },
@@ -126,6 +127,8 @@ export const prismaTransparencyRepository = {
       orderBy: { paidAt: 'asc' },
       select: {
         id: true,
+        userId: true,
+        campaignId: true,
         amount: true,
         paidAt: true,
         createdAt: true,
@@ -134,5 +137,58 @@ export const prismaTransparencyRepository = {
         },
       },
     });
+  },
+
+  findSettledDonationsByCampaignForAnalytics(campaignId) {
+    return prisma.donation.findMany({
+      where: { campaignId, paymentStatus: 'SETTLEMENT' },
+      orderBy: { paidAt: 'asc' },
+      select: {
+        id: true,
+        userId: true,
+        campaignId: true,
+        amount: true,
+        paidAt: true,
+        createdAt: true,
+        user: {
+          select: { province: true, city: true },
+        },
+      },
+    });
+  },
+
+  async findAnalyticsCampaignOverview() {
+    const [campaigns, expenseGroups] = await Promise.all([
+      prisma.campaign.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          status: true,
+          targetAmount: true,
+          collectedAmount: true,
+        },
+      }),
+      prisma.ledgerEntry.groupBy({
+        by: ['campaignId'],
+        where: { type: 'KELUAR' },
+        _sum: { amount: true },
+      }),
+    ]);
+
+    const disbursedByCampaign = new Map(
+      expenseGroups.map((row) => [row.campaignId, Number(row._sum.amount ?? 0)])
+    );
+
+    return campaigns.map((c) => ({
+      id: c.id,
+      title: c.title,
+      slug: c.slug,
+      status: c.status,
+      targetAmount: Number(c.targetAmount),
+      collectedAmount: Number(c.collectedAmount),
+      disbursedAmount: disbursedByCampaign.get(c.id) || 0,
+    }));
   },
 };
