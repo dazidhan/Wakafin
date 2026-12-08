@@ -16,6 +16,7 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   SUPABASE_BUCKET: z.string().default('wakafin-assets'),
   MIDTRANS_SERVER_KEY: z.string().optional(),
+  MIDTRANS_SIGNATURE_KEY: z.string().optional(),
   MIDTRANS_CLIENT_KEY: z.string().optional(),
   MIDTRANS_IS_PRODUCTION: z
     .enum(['true', 'false'])

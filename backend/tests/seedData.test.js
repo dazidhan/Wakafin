@@ -1,0 +1,61 @@
+import { describe, it, expect } from 'vitest';
+import {
+  DEMO_USERS,
+  DEMO_CAMPAIGNS,
+  DEMO_DONATIONS,
+  DEMO_EXPENSES,
+  DEMO_MILESTONES,
+} from '../prisma/seedData.js';
+
+describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
+  it('covers 8 users across >= 5 unique provinces for Top-5 Regions analytics', () => {
+    expect(DEMO_USERS).toHaveLength(8);
+    expect(DEMO_USERS.filter((u) => u.role === 'NAZHIR')).toHaveLength(1);
+    const wakifProvinces = new Set(
+      DEMO_USERS.filter((u) => u.role === 'WAKIF').map((u) => u.province)
+    );
+    expect(wakifProvinces.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('covers all 4 campaign statuses (PENGGALANGAN, TERDANAI, AKTIF, DITUTUP)', () => {
+    const statuses = new Set(DEMO_CAMPAIGNS.map((c) => c.status));
+    expect(statuses.has('PENGGALANGAN')).toBe(true);
+    expect(statuses.has('TERDANAI')).toBe(true);
+    expect(statuses.has('AKTIF')).toBe(true);
+    expect(statuses.has('DITUTUP')).toBe(true);
+  });
+
+  it('matches collectedAmount === SUM(SETTLEMENT donations) and keeps every ledger balance >= 0', () => {
+    for (const campaign of DEMO_CAMPAIGNS) {
+      const settledDonations = DEMO_DONATIONS.filter(
+        (d) => d.campaignId === campaign.id && d.paymentStatus === 'SETTLEMENT'
+      );
+      const sumSettled = settledDonations.reduce((acc, d) => acc + d.amount, 0);
+      expect(sumSettled).toBe(campaign.collectedAmount);
+
+      for (const d of settledDonations) {
+        expect(d.amount).toBe(d.packageQty * campaign.unitPrice);
+        expect(d.certificateCode).toMatch(/^WKF-2026-DEMO\d{2}$/);
+      }
+
+      const expenses = DEMO_EXPENSES.filter((e) => e.campaignId === campaign.id);
+      const sumExpenses = expenses.reduce((acc, e) => acc + e.amount, 0);
+      expect(sumSettled - sumExpenses).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('includes T3 (PENDING/EXPIRED), T6 (anonymous SETTLEMENT), and T8 (DITUTUP < 100% with closureNote + PENUTUPAN milestone)', () => {
+    expect(DEMO_DONATIONS.some((d) => d.paymentStatus === 'PENDING')).toBe(true);
+    expect(DEMO_DONATIONS.some((d) => d.paymentStatus === 'EXPIRED')).toBe(true);
+    expect(
+      DEMO_DONATIONS.some((d) => d.paymentStatus === 'SETTLEMENT' && d.isAnonymous === true)
+    ).toBe(true);
+
+    const closed = DEMO_CAMPAIGNS.find((c) => c.status === 'DITUTUP');
+    expect(closed.collectedAmount).toBeLessThan(closed.targetAmount);
+    expect(closed.closureNote.length).toBeGreaterThanOrEqual(15);
+    expect(
+      DEMO_MILESTONES.some((m) => m.campaignId === closed.id && m.phase === 'PENUTUPAN')
+    ).toBe(true);
+  });
+});

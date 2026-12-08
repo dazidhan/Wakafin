@@ -1,106 +1,152 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
+import {
+  DEMO_USERS,
+  DEMO_CAMPAIGNS,
+  DEMO_DONATIONS,
+  DEMO_EXPENSES,
+  DEMO_MILESTONES,
+} from './seedData.js';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const nazhirPasswordHash = await bcrypt.hash('Nazhir123!', 10);
-  const wakifPasswordHash = await bcrypt.hash('Wakif123!', 10);
+  const [nazhirHash, wakifHash] = await Promise.all([
+    bcrypt.hash('Nazhir123!', 10),
+    bcrypt.hash('Wakif123!', 10),
+  ]);
 
-  await prisma.user.upsert({
-    where: { email: 'nazhir@wakafin.id' },
-    update: {},
-    create: {
-      name: 'Nazhir Amanah Nusantara',
-      email: 'nazhir@wakafin.id',
-      passwordHash: nazhirPasswordHash,
-      role: 'NAZHIR',
-      province: 'DKI Jakarta',
-      city: 'Jakarta Selatan',
-    },
+  const userById = new Map(DEMO_USERS.map((u) => [u.id, u]));
+  const campaignById = new Map(DEMO_CAMPAIGNS.map((c) => [c.id, c]));
+
+  // 1. Users (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.user.createMany({
+    skipDuplicates: true,
+    data: DEMO_USERS.map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      passwordHash: u.role === 'NAZHIR' ? nazhirHash : wakifHash,
+      role: u.role,
+      province: u.province,
+      city: u.city,
+    })),
   });
 
-  await prisma.user.upsert({
-    where: { email: 'wakif1@wakafin.id' },
-    update: {},
-    create: {
-      name: 'Ahmad Fauzi',
-      email: 'wakif1@wakafin.id',
-      passwordHash: wakifPasswordHash,
-      role: 'WAKIF',
-      province: 'Jawa Barat',
-      city: 'Kota Bandung',
-    },
+  // 2. Campaigns (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.campaign.createMany({
+    skipDuplicates: true,
+    data: DEMO_CAMPAIGNS.map((c) => ({
+      id: c.id,
+      title: c.title,
+      slug: c.slug,
+      description: c.description,
+      bannerUrl: c.bannerUrl,
+      targetAmount: BigInt(c.targetAmount),
+      collectedAmount: BigInt(c.collectedAmount),
+      unitName: c.unitName,
+      unitPrice: BigInt(c.unitPrice),
+      status: c.status,
+      deadline: new Date(c.deadline),
+      closureNote: c.closureNote,
+      nazhirContact: c.nazhirContact,
+      createdAt: new Date(c.createdAt),
+    })),
   });
 
-  await prisma.user.upsert({
-    where: { email: 'wakif2@wakafin.id' },
-    update: {},
-    create: {
-      name: 'Siti Rahmawati',
-      email: 'wakif2@wakafin.id',
-      passwordHash: wakifPasswordHash,
-      role: 'WAKIF',
-      province: 'Banten',
-      city: 'Kota Tangerang Selatan',
-    },
+  // 3. Donations (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.donation.createMany({
+    skipDuplicates: true,
+    data: DEMO_DONATIONS.map((d) => ({
+      id: d.id,
+      orderId: d.orderId,
+      userId: d.userId,
+      campaignId: d.campaignId,
+      packageQty: d.packageQty,
+      amount: BigInt(d.amount),
+      isAnonymous: d.isAnonymous,
+      ikrarAccepted: d.ikrarAccepted,
+      paymentStatus: d.paymentStatus,
+      snapToken: d.paymentStatus === 'PENDING' ? `demo-snap-${d.orderId}` : null,
+      paidAt: d.paidAt ? new Date(d.paidAt) : null,
+      createdAt: new Date(d.createdAt),
+    })),
   });
 
-  const campaigns = [
-    {
-      title: 'Wakaf Sumur Bor Air Bersih Desa Sukamaju',
-      slug: 'wakaf-sumur-bor-desa-sukamaju',
-      description:
-        'Pengadaan sumur bor kedalaman 60 meter lengkap dengan pompa submersible dan tandon 5.000 liter untuk melayani 180 kepala keluarga di Desa Sukamaju.',
-      bannerUrl: 'https://picsum.photos/seed/wakafin-sumur-bor/1200/750',
-      targetAmount: BigInt(45000000),
-      collectedAmount: BigInt(28500000),
-      unitName: '1 Meter Pengeboran & Pipa',
-      unitPrice: BigInt(150000),
-      status: 'PENGGALANGAN',
-      deadline: new Date('2026-12-31T23:59:59.000Z'),
-      nazhirContact: 'nazhir.sukamaju@wakafin.id | WA 0812-3456-7890',
-    },
-    {
-      title: 'Wakaf Renovasi Tempat Wudhu & Sanitasi Masjid Al-Ikhlas',
-      slug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
-      description:
-        'Pembangunan ulang 16 keran wudhu ramah lansia dan saluran drainase permanen di Masjid Al-Ikhlas agar jamaah dapat beribadah dengan nyaman.',
-      bannerUrl: 'https://picsum.photos/seed/wakafin-masjid-wudhu/1200/750',
-      targetAmount: BigInt(25000000),
-      collectedAmount: BigInt(25000000),
-      unitName: '1 Sak Semen & Material Keramik',
-      unitPrice: BigInt(50000),
-      status: 'TERDANAI',
-      deadline: new Date('2026-12-20T23:59:59.000Z'),
-      nazhirContact: 'dkm.alikhlas@wakafin.id | WA 0813-9876-5432',
-    },
-    {
-      title: 'Wakaf Perpustakaan & Meja Belajar Madrasah Nurul Huda',
-      slug: 'wakaf-perpustakaan-madrasah-nurul-huda',
-      description:
-        'Pengadaan 20 set meja belajar kayu jati, 4 rak buku permanen, dan koleksi buku referensi Islam-sains untuk 120 santri Madrasah Nurul Huda.',
-      bannerUrl: 'https://picsum.photos/seed/wakafin-madrasah-buku/1200/750',
-      targetAmount: BigInt(30000000),
-      collectedAmount: BigInt(30000000),
-      unitName: '1 Paket Rak & Buku Referensi',
-      unitPrice: BigInt(100000),
-      status: 'AKTIF',
-      deadline: new Date('2026-11-30T23:59:59.000Z'),
-      nazhirContact: 'madrasah.nurulhuda@wakafin.id | WA 0815-1122-3344',
-    },
-  ];
+  const settledDonations = DEMO_DONATIONS.filter((d) => d.paymentStatus === 'SETTLEMENT');
 
-  for (const campaign of campaigns) {
-    await prisma.campaign.upsert({
-      where: { slug: campaign.slug },
-      update: {},
-      create: campaign,
-    });
-  }
+  // 4. Certificates (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.certificate.createMany({
+    skipDuplicates: true,
+    data: settledDonations.map((d) => {
+      const user = userById.get(d.userId);
+      return {
+        donationId: d.id,
+        certificateCode: d.certificateCode,
+        wakifName: user.name,
+        amount: BigInt(d.amount),
+        packageQty: d.packageQty,
+        issuedAt: new Date(d.paidAt),
+      };
+    }),
+  });
 
-  console.log('Seed Wakafin berhasil dijalankan.');
+  // 5. Ledger Entries — 15 MASUK + 6 KELUAR (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.ledgerEntry.createMany({
+    skipDuplicates: true,
+    data: [
+      ...settledDonations.map((d) => {
+        const user = userById.get(d.userId);
+        const campaign = campaignById.get(d.campaignId);
+        const publicLabel = d.isAnonymous ? 'Hamba Allah' : user.name;
+        return {
+          campaignId: d.campaignId,
+          donationId: d.id,
+          type: 'MASUK',
+          amount: BigInt(d.amount),
+          description: `Wakaf dari ${publicLabel} (${d.packageQty} paket ${campaign.unitName})`,
+          receiptUrl: null,
+          createdAt: new Date(d.paidAt),
+        };
+      }),
+      ...DEMO_EXPENSES.map((exp) => ({
+        id: exp.id,
+        campaignId: exp.campaignId,
+        donationId: null,
+        type: 'KELUAR',
+        amount: BigInt(exp.amount),
+        description: exp.description,
+        receiptUrl: exp.receiptUrl,
+        createdAt: new Date(exp.createdAt),
+      })),
+    ],
+  });
+
+  // 6. Asset Milestones (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.assetMilestone.createMany({
+    skipDuplicates: true,
+    data: DEMO_MILESTONES.map((ms) => ({
+      id: ms.id,
+      campaignId: ms.campaignId,
+      phase: ms.phase,
+      title: ms.title,
+      description: ms.description,
+      photoUrl: ms.photoUrl,
+      createdAt: new Date(ms.createdAt),
+    })),
+  });
+
+  const counts = {
+    users: await prisma.user.count(),
+    campaigns: await prisma.campaign.count(),
+    donations: await prisma.donation.count(),
+    certificates: await prisma.certificate.count(),
+    ledger_entries: await prisma.ledgerEntry.count(),
+    asset_milestones: await prisma.assetMilestone.count(),
+  };
+
+  console.log('Seed Wakafin berhasil! Ringkasan baris di database:', JSON.stringify(counts));
 }
 
 main()

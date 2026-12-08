@@ -31,7 +31,7 @@ function buildAuthHeader(serverKey = env.MIDTRANS_SERVER_KEY) {
  */
 export function computeMidtransSignature(
   { order_id, status_code, gross_amount },
-  serverKey = env.MIDTRANS_SERVER_KEY || ''
+  serverKey = env.MIDTRANS_SIGNATURE_KEY || env.MIDTRANS_SERVER_KEY || ''
 ) {
   const raw = `${order_id}${status_code}${gross_amount}${serverKey}`;
   return crypto.createHash('sha512').update(raw).digest('hex');
@@ -40,7 +40,10 @@ export function computeMidtransSignature(
 /**
  * Constant-time SHA-512 signature check to prevent timing attacks (T10).
  */
-export function verifyMidtransSignature(payload, serverKey = env.MIDTRANS_SERVER_KEY || '') {
+export function verifyMidtransSignature(
+  payload,
+  serverKey = env.MIDTRANS_SIGNATURE_KEY || env.MIDTRANS_SERVER_KEY || ''
+) {
   if (
     !payload?.order_id ||
     !payload?.status_code ||

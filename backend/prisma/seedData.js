@@ -1,0 +1,591 @@
+/**
+ * Dataset demonstrasi Wakafin (100% konsisten secara akuntansi, UUID deterministik).
+ * Dipakai oleh prisma/seed.js (idempoten via upsert) dan diverifikasi oleh tests/seedData.test.js.
+ */
+
+export const DEMO_USERS = [
+  {
+    id: '10000000-0000-4000-8000-000000000001',
+    name: 'Nazhir Amanah Nusantara',
+    email: 'nazhir@wakafin.id',
+    role: 'NAZHIR',
+    province: 'DKI Jakarta',
+    city: 'Jakarta Selatan',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000002',
+    name: 'Ahmad Fauzi',
+    email: 'wakif1@wakafin.id',
+    role: 'WAKIF',
+    province: 'Jawa Barat',
+    city: 'Kota Bandung',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000003',
+    name: 'Siti Rahmawati',
+    email: 'wakif2@wakafin.id',
+    role: 'WAKIF',
+    province: 'Banten',
+    city: 'Kota Tangerang Selatan',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000004',
+    name: 'Hendra Wijaya',
+    email: 'wakif3@wakafin.id',
+    role: 'WAKIF',
+    province: 'DKI Jakarta',
+    city: 'Jakarta Timur',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000005',
+    name: 'Nurul Hidayah',
+    email: 'wakif4@wakafin.id',
+    role: 'WAKIF',
+    province: 'Jawa Timur',
+    city: 'Kota Surabaya',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000006',
+    name: 'Ridwan Pratama',
+    email: 'wakif5@wakafin.id',
+    role: 'WAKIF',
+    province: 'DI Yogyakarta',
+    city: 'Kabupaten Sleman',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000007',
+    name: 'Dewi Lestari',
+    email: 'wakif6@wakafin.id',
+    role: 'WAKIF',
+    province: 'Jawa Barat',
+    city: 'Kota Bogor',
+  },
+  {
+    id: '10000000-0000-4000-8000-000000000008',
+    name: 'Fajar Nugroho',
+    email: 'wakif7@wakafin.id',
+    role: 'WAKIF',
+    province: 'Sumatera Barat',
+    city: 'Kota Padang',
+  },
+];
+
+export const DEMO_CAMPAIGNS = [
+  {
+    id: '20000000-0000-4000-8000-000000000001',
+    title: 'Wakaf Sumur Bor Air Bersih Desa Sukamaju',
+    slug: 'wakaf-sumur-bor-desa-sukamaju',
+    description:
+      'Pengadaan sumur bor kedalaman 60 meter lengkap dengan pompa submersible dan tandon 5.000 liter untuk melayani 180 kepala keluarga di Desa Sukamaju.',
+    bannerUrl: 'https://picsum.photos/seed/wakafin-sumur-bor/1200/750',
+    targetAmount: 15000000,
+    collectedAmount: 10200000,
+    unitName: '1 Meter Pengeboran & Pipa',
+    unitPrice: 150000,
+    status: 'PENGGALANGAN',
+    deadline: '2026-12-31T23:59:59.000Z',
+    closureNote: null,
+    nazhirContact: 'nazhir.sukamaju@wakafin.id | WA 0812-3456-7890',
+    createdAt: '2026-11-28T08:00:00.000Z',
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000002',
+    title: 'Wakaf Karpet & Sound System Musholla Al-Falah',
+    slug: 'wakaf-karpet-musholla-al-falah',
+    description:
+      'Pengadaan karpet sajadah tebal 50 meter dan perangkat audio khutbah jernih untuk menunjang kenyamanan ibadah jamaah Musholla Al-Falah.',
+    bannerUrl: 'https://picsum.photos/seed/wakafin-musholla-alfalah/1200/750',
+    targetAmount: 5000000,
+    collectedAmount: 4500000,
+    unitName: '1 Meter Karpet Sajadah',
+    unitPrice: 100000,
+    status: 'PENGGALANGAN',
+    deadline: '2026-12-28T23:59:59.000Z',
+    closureNote: null,
+    nazhirContact: 'musholla.alfalah@wakafin.id | WA 0812-8899-1122',
+    createdAt: '2026-12-01T08:00:00.000Z',
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000003',
+    title: 'Wakaf Renovasi Tempat Wudhu & Sanitasi Masjid Al-Ikhlas',
+    slug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
+    description:
+      'Pembangunan ulang 16 keran wudhu ramah lansia dan saluran drainase permanen di Masjid Al-Ikhlas agar jamaah dapat beribadah dengan nyaman.',
+    bannerUrl: 'https://picsum.photos/seed/wakafin-masjid-wudhu/1200/750',
+    targetAmount: 10000000,
+    collectedAmount: 10000000,
+    unitName: '1 Sak Semen & Keramik',
+    unitPrice: 50000,
+    status: 'TERDANAI',
+    deadline: '2026-12-20T23:59:59.000Z',
+    closureNote: null,
+    nazhirContact: 'dkm.alikhlas@wakafin.id | WA 0813-9876-5432',
+    createdAt: '2026-11-24T08:00:00.000Z',
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000004',
+    title: 'Wakaf Perpustakaan & Meja Belajar Madrasah Nurul Huda',
+    slug: 'wakaf-perpustakaan-madrasah-nurul-huda',
+    description:
+      'Pengadaan 20 set meja belajar kayu jati, 4 rak buku permanen, dan koleksi buku referensi Islam-sains untuk 120 santri Madrasah Nurul Huda.',
+    bannerUrl: 'https://picsum.photos/seed/wakafin-madrasah-buku/1200/750',
+    targetAmount: 12000000,
+    collectedAmount: 12000000,
+    unitName: '1 Paket Rak & Buku Referensi',
+    unitPrice: 100000,
+    status: 'AKTIF',
+    deadline: '2026-11-30T23:59:59.000Z',
+    closureNote: null,
+    nazhirContact: 'madrasah.nurulhuda@wakafin.id | WA 0815-1122-3344',
+    createdAt: '2026-11-18T08:00:00.000Z',
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000005',
+    title: 'Wakaf Pengadaan Ambulans Layanan Umat Cipayung',
+    slug: 'wakaf-ambulans-layanan-umat-cipayung',
+    description:
+      'Program penghimpunan dana armada layanan kesehatan darurat untuk warga Kecamatan Cipayung dan sekitarnya.',
+    bannerUrl: 'https://picsum.photos/seed/wakafin-ambulans-umat/1200/750',
+    targetAmount: 20000000,
+    collectedAmount: 6000000,
+    unitName: '1 Paket Operasional Medis',
+    unitPrice: 200000,
+    status: 'DITUTUP',
+    deadline: '2026-12-01T23:59:59.000Z',
+    closureNote:
+      'Tenggat waktu tercapai sebelum target 100%. Sesuai musyawarah Nazhir dan kaidah wakaf melalui uang, dana Rp 6.000.000 dialihkan sepenuhnya untuk pengadaan 2 unit tandu lipat, tabung oksigen portabel, dan kotak P3K permanen bagi Pos Kesehatan Warga Cipayung.',
+    nazhirContact: 'poskes.cipayung@wakafin.id | WA 0817-2233-4455',
+    createdAt: '2026-11-15T08:00:00.000Z',
+  },
+];
+
+export const DEMO_DONATIONS = [
+  // Campaign 1 (Sumur Bor — Total SETTLEMENT = 10.200.000)
+  {
+    id: '30000000-0000-4000-8000-000000000001',
+    orderId: 'WKF-20261201-DEMO01',
+    userId: DEMO_USERS[1].id, // Ahmad Fauzi (Jawa Barat) — anonim di publik, asli di sertifikat
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 20,
+    amount: 3000000,
+    isAnonymous: true,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-01T09:30:00.000Z',
+    createdAt: '2026-12-01T09:25:00.000Z',
+    certificateCode: 'WKF-2026-DEMO01',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000002',
+    orderId: 'WKF-20261202-DEMO02',
+    userId: DEMO_USERS[3].id, // Hendra Wijaya (DKI Jakarta)
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 20,
+    amount: 3000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-02T11:15:00.000Z',
+    createdAt: '2026-12-02T11:10:00.000Z',
+    certificateCode: 'WKF-2026-DEMO02',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000003',
+    orderId: 'WKF-20261204-DEMO03',
+    userId: DEMO_USERS[4].id, // Nurul Hidayah (Jawa Timur)
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 16,
+    amount: 2400000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-04T14:20:00.000Z',
+    createdAt: '2026-12-04T14:15:00.000Z',
+    certificateCode: 'WKF-2026-DEMO03',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000004',
+    orderId: 'WKF-20261206-DEMO04',
+    userId: DEMO_USERS[5].id, // Ridwan Pratama (DI Yogyakarta)
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 12,
+    amount: 1800000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-06T16:40:00.000Z',
+    createdAt: '2026-12-06T16:35:00.000Z',
+    certificateCode: 'WKF-2026-DEMO04',
+  },
+
+  // Campaign 2 (Musholla Al-Falah — Total SETTLEMENT = 4.500.000, sisa 500.000 / 5 paket)
+  {
+    id: '30000000-0000-4000-8000-000000000005',
+    orderId: 'WKF-20261203-DEMO05',
+    userId: DEMO_USERS[2].id, // Siti Rahmawati (Banten)
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    packageQty: 15,
+    amount: 1500000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-03T10:05:00.000Z',
+    createdAt: '2026-12-03T10:00:00.000Z',
+    certificateCode: 'WKF-2026-DEMO05',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000006',
+    orderId: 'WKF-20261205-DEMO06',
+    userId: DEMO_USERS[6].id, // Dewi Lestari (Jawa Barat)
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    packageQty: 20,
+    amount: 2000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-05T13:10:00.000Z',
+    createdAt: '2026-12-05T13:05:00.000Z',
+    certificateCode: 'WKF-2026-DEMO06',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000007',
+    orderId: 'WKF-20261207-DEMO07',
+    userId: DEMO_USERS[7].id, // Fajar Nugroho (Sumatera Barat — rank #6 di luar Top-5)
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    packageQty: 10,
+    amount: 1000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-07T08:45:00.000Z',
+    createdAt: '2026-12-07T08:40:00.000Z',
+    certificateCode: 'WKF-2026-DEMO07',
+  },
+
+  // Campaign 3 (Tempat Wudhu Al-Ikhlas — Total SETTLEMENT = 10.000.000 / 100%)
+  {
+    id: '30000000-0000-4000-8000-000000000008',
+    orderId: 'WKF-20261128-DEMO08',
+    userId: DEMO_USERS[1].id, // Ahmad Fauzi (anonim)
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    packageQty: 80,
+    amount: 4000000,
+    isAnonymous: true,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-28T15:00:00.000Z',
+    createdAt: '2026-11-28T14:55:00.000Z',
+    certificateCode: 'WKF-2026-DEMO08',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000009',
+    orderId: 'WKF-20261130-DEMO09',
+    userId: DEMO_USERS[3].id, // Hendra Wijaya (DKI Jakarta)
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    packageQty: 70,
+    amount: 3500000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-30T10:30:00.000Z',
+    createdAt: '2026-11-30T10:25:00.000Z',
+    certificateCode: 'WKF-2026-DEMO09',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000010',
+    orderId: 'WKF-20261201-DEMO10',
+    userId: DEMO_USERS[2].id, // Siti Rahmawati (Banten)
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    packageQty: 50,
+    amount: 2500000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-12-01T17:00:00.000Z',
+    createdAt: '2026-12-01T16:55:00.000Z',
+    certificateCode: 'WKF-2026-DEMO10',
+  },
+
+  // Campaign 4 (Perpustakaan Nurul Huda — Total SETTLEMENT = 12.000.000 / 100% AKTIF)
+  {
+    id: '30000000-0000-4000-8000-000000000011',
+    orderId: 'WKF-20261125-DEMO11',
+    userId: DEMO_USERS[6].id, // Dewi Lestari (Jawa Barat)
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    packageQty: 50,
+    amount: 5000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-25T09:15:00.000Z',
+    createdAt: '2026-11-25T09:10:00.000Z',
+    certificateCode: 'WKF-2026-DEMO11',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000012',
+    orderId: 'WKF-20261126-DEMO12',
+    userId: DEMO_USERS[4].id, // Nurul Hidayah (Jawa Timur)
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    packageQty: 40,
+    amount: 4000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-26T12:00:00.000Z',
+    createdAt: '2026-11-26T11:55:00.000Z',
+    certificateCode: 'WKF-2026-DEMO12',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000013',
+    orderId: 'WKF-20261127-DEMO13',
+    userId: DEMO_USERS[5].id, // Ridwan Pratama (DI Yogyakarta)
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    packageQty: 30,
+    amount: 3000000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-27T15:30:00.000Z',
+    createdAt: '2026-11-27T15:25:00.000Z',
+    certificateCode: 'WKF-2026-DEMO13',
+  },
+
+  // Campaign 5 (Ambulans Cipayung DITUTUP — Total SETTLEMENT = 6.000.000 / 30%)
+  {
+    id: '30000000-0000-4000-8000-000000000014',
+    orderId: 'WKF-20261126-DEMO14',
+    userId: DEMO_USERS[3].id, // Hendra Wijaya (DKI Jakarta)
+    campaignId: DEMO_CAMPAIGNS[4].id,
+    packageQty: 18,
+    amount: 3600000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-26T16:00:00.000Z',
+    createdAt: '2026-11-26T15:55:00.000Z',
+    certificateCode: 'WKF-2026-DEMO14',
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000015',
+    orderId: 'WKF-20261128-DEMO15',
+    userId: DEMO_USERS[2].id, // Siti Rahmawati (Banten)
+    campaignId: DEMO_CAMPAIGNS[4].id,
+    packageQty: 12,
+    amount: 2400000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'SETTLEMENT',
+    paidAt: '2026-11-28T18:20:00.000Z',
+    createdAt: '2026-11-28T18:15:00.000Z',
+    certificateCode: 'WKF-2026-DEMO15',
+  },
+
+  // Non-SETTLEMENT transactions (T3 proof & Dashboard Wakif Pending UI)
+  {
+    id: '30000000-0000-4000-8000-000000000016',
+    orderId: 'WKF-20261207-PEND01',
+    userId: DEMO_USERS[1].id, // Ahmad Fauzi
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 2,
+    amount: 300000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'PENDING',
+    paidAt: null,
+    createdAt: '2026-12-07T18:00:00.000Z',
+    certificateCode: null,
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000017',
+    orderId: 'WKF-20261208-PEND02',
+    userId: DEMO_USERS[1].id, // Ahmad Fauzi
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    packageQty: 1,
+    amount: 100000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'PENDING',
+    paidAt: null,
+    createdAt: '2026-12-08T08:00:00.000Z',
+    certificateCode: null,
+  },
+  {
+    id: '30000000-0000-4000-8000-000000000018',
+    orderId: 'WKF-20261204-EXPD01',
+    userId: DEMO_USERS[2].id, // Siti Rahmawati
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    packageQty: 3,
+    amount: 450000,
+    isAnonymous: false,
+    ikrarAccepted: true,
+    paymentStatus: 'EXPIRED',
+    paidAt: null,
+    createdAt: '2026-12-04T09:00:00.000Z',
+    certificateCode: null,
+  },
+];
+
+export const DEMO_EXPENSES = [
+  // Campaign 3 (Masjid Al-Ikhlas — Masuk 10M, Keluar 5.5M -> Sisa 4.5M siap demo Short Polling)
+  {
+    id: '50000000-0000-4000-8000-000000000001',
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    amount: 3200000,
+    description: 'Pembelian 40 sak semen, keramik anti-slip, dan 16 keran kuningan (TB Berkah)',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-keramik/900/1200',
+    createdAt: '2026-12-02T10:00:00.000Z',
+  },
+  {
+    id: '50000000-0000-4000-8000-000000000002',
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    amount: 2300000,
+    description: 'Upah tukang tahap 1 & pemasangan instalasi pipa saluran pembuangan',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-tukang/900/1200',
+    createdAt: '2026-12-05T15:30:00.000Z',
+  },
+
+  // Campaign 4 (Perpustakaan Nurul Huda — Masuk 12M, Keluar 11.4M -> Sisa 600k pemeliharaan)
+  {
+    id: '50000000-0000-4000-8000-000000000003',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    amount: 5200000,
+    description: 'Pengadaan 20 set meja belajar kayu jati dari pengrajin Jepara',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-meja/900/1200',
+    createdAt: '2026-11-29T11:00:00.000Z',
+  },
+  {
+    id: '50000000-0000-4000-8000-000000000004',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    amount: 3400000,
+    description: 'Pembuatan 4 rak buku permanen dan pencahayaan ruang baca',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-rak/900/1200',
+    createdAt: '2026-12-01T14:00:00.000Z',
+  },
+  {
+    id: '50000000-0000-4000-8000-000000000005',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    amount: 2800000,
+    description: 'Pembelian 160 eksemplar buku referensi Islam, sains, dan literasi santri',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-buku/900/1200',
+    createdAt: '2026-12-03T16:15:00.000Z',
+  },
+
+  // Campaign 5 (Ambulans DITUTUP — Masuk 6M, Keluar 6M -> Sisa 0 sesuai closure_note)
+  {
+    id: '50000000-0000-4000-8000-000000000006',
+    campaignId: DEMO_CAMPAIGNS[4].id,
+    amount: 6000000,
+    description:
+      'Pengalihan aset sejenis: pembelian 2 tandu lipat, 2 tabung oksigen portabel & kit P3K Pos Kesehatan Cipayung',
+    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-medis/900/1200',
+    createdAt: '2026-12-03T11:00:00.000Z',
+  },
+];
+
+export const DEMO_MILESTONES = [
+  // Campaign 1 (Sumur Bor)
+  {
+    id: '60000000-0000-4000-8000-000000000001',
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    phase: 'PENGADAAN',
+    title: 'Survei Geolistrik & Penetapan Titik Pengeboran',
+    description:
+      'Tim teknis bersama tokoh masyarakat Desa Sukamaju telah menetapkan titik sumber air bersih pada kedalaman estimasi 60 meter di samping musholla desa.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-survei/1200/750',
+    createdAt: '2026-12-03T09:00:00.000Z',
+  },
+  // Campaign 2 (Musholla Al-Falah)
+  {
+    id: '60000000-0000-4000-8000-000000000002',
+    campaignId: DEMO_CAMPAIGNS[1].id,
+    phase: 'PENGADAAN',
+    title: 'Pengukuran Ruang Shalat & Pemilihan Sampel Karpet',
+    description:
+      'Pengurus DKM Al-Falah telah menyelesaikan pengukuran saf shalat seluas 50 meter persegi dan memilih karpet tebal standar masjid.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-karpet/1200/750',
+    createdAt: '2026-12-05T10:30:00.000Z',
+  },
+  // Campaign 3 (Masjid Al-Ikhlas)
+  {
+    id: '60000000-0000-4000-8000-000000000003',
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    phase: 'PENGADAAN',
+    title: 'Pembongkaran Area Wudhu Lama & Pengiriman Material',
+    description:
+      'Seluruh 40 sak semen, keramik anti-slip, dan 16 keran kuningan sudah tiba di Masjid Al-Ikhlas. Pembongkaran saluran lama selesai 100%.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-material/1200/750',
+    createdAt: '2026-12-02T14:00:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000004',
+    campaignId: DEMO_CAMPAIGNS[2].id,
+    phase: 'PENGADAAN',
+    title: 'Pemasangan Pipa Drainase & Dudukan Wudhu Ramah Lansia',
+    description:
+      'Pengerjaan pipa pembuangan permanen dan 4 titik dudukan wudhu khusus jamaah lansia telah mencapai progres fisik 65%.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-pipa/1200/750',
+    createdAt: '2026-12-06T16:00:00.000Z',
+  },
+  // Campaign 4 (Perpustakaan Nurul Huda — lengkap 4 milestone)
+  {
+    id: '60000000-0000-4000-8000-000000000005',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    phase: 'PENGADAAN',
+    title: 'Pengiriman 20 Set Meja Belajar & 4 Rak Buku Permanen',
+    description:
+      'Seluruh mebel kayu jati dan rak buku telah tiba serta dirakit di ruang perpustakaan Madrasah Nurul Huda.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-meja/1200/750',
+    createdAt: '2026-11-30T11:30:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000006',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    phase: 'PENGADAAN',
+    title: 'Katalogisasi 160 Koleksi Buku Referensi Santri',
+    description:
+      'Pengurus madrasah menata koleksi kitab fikih, sains, bahasa, dan buku bacaan anak berdasarkan jenjang kelas.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-buku/1200/750',
+    createdAt: '2026-12-03T17:00:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000007',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    phase: 'AKTIF',
+    title: 'Peresmian Perpustakaan Wakaf Madrasah Nurul Huda',
+    description:
+      'Aset wakaf resmi beroperasi penuh dan mulai dimanfaatkan setiap hari oleh 120 santri untuk belajar kelompok dan membaca.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-aktif/1200/750',
+    createdAt: '2026-12-05T09:00:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000008',
+    campaignId: DEMO_CAMPAIGNS[3].id,
+    phase: 'PEMELIHARAAN',
+    title: 'Laporan Pemeliharaan & Pemanfaatan Pekan Pertama',
+    description:
+      'Tercatat 94 kunjungan baca santri pada pekan pertama. Seluruh meja, rak, dan penerangan dalam kondisi terawat baik.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-rawat/1200/750',
+    createdAt: '2026-12-07T15:00:00.000Z',
+  },
+  // Campaign 5 (Ambulans Cipayung DITUTUP — audit trail T8)
+  {
+    id: '60000000-0000-4000-8000-000000000009',
+    campaignId: DEMO_CAMPAIGNS[4].id,
+    phase: 'PENUTUPAN',
+    title: 'Penutupan Program & Catatan Penyesuaian Aset Wakaf',
+    description:
+      'Tenggat waktu tercapai sebelum target 100%. Sesuai musyawarah Nazhir dan kaidah wakaf melalui uang, dana Rp 6.000.000 dialihkan sepenuhnya untuk pengadaan 2 unit tandu lipat, tabung oksigen portabel, dan kotak P3K permanen bagi Pos Kesehatan Warga Cipayung.',
+    photoUrl: null,
+    createdAt: '2026-12-02T09:00:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000010',
+    campaignId: DEMO_CAMPAIGNS[4].id,
+    phase: 'AKTIF',
+    title: 'Serah Terima Peralatan Medis Darurat ke Pos Kesehatan Warga',
+    description:
+      '2 tandu lipat, 2 tabung oksigen portabel, dan kit P3K telah diserahterimakan dan aktif digunakan untuk penanganan darurat warga Cipayung.',
+    photoUrl: 'https://picsum.photos/seed/wakafin-ms-medis/1200/750',
+    createdAt: '2026-12-04T13:00:00.000Z',
+  },
+];
