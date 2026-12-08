@@ -1,0 +1,123 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { CheckCircle, XCircle, ArrowRight } from '@phosphor-icons/react';
+import { verifyCertificateByCode } from '../services/transparencyApi.js';
+import { formatDateID, formatRupiah } from '../utils/formatters.js';
+
+export function VerifyCertificatePage() {
+  const { code } = useParams();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isValid, setIsValid] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function verify() {
+      setLoading(true);
+      try {
+        const res = await verifyCertificateByCode(code);
+        if (!cancelled) {
+          setData(res);
+          setIsValid(Boolean(res?.valid));
+        }
+      } catch {
+        if (!cancelled) {
+          setData(null);
+          setIsValid(false);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    verify();
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:px-8">
+      {loading ? (
+        <div className="space-y-4 rounded-lg border border-border bg-surface p-8">
+          <div className="h-7 w-48 animate-pulse rounded bg-surface-muted" />
+          <div className="h-32 w-full animate-pulse rounded bg-surface-muted" />
+        </div>
+      ) : isValid && data ? (
+        <section className="rounded-lg border border-brand-border bg-surface p-6 sm:p-8">
+          <div className="flex items-start gap-3">
+            <CheckCircle size={28} weight="fill" className="shrink-0 text-brand" aria-hidden="true" />
+            <div>
+              <span className="inline-flex rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand">
+                Sertifikat Sah &amp; Terverifikasi
+              </span>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">
+                Keabsahan Ikrar Wakaf Terkonfirmasi
+              </h1>
+            </div>
+          </div>
+
+          <dl className="mt-6 divide-y divide-border rounded-md border border-border bg-surface-subtle px-4 text-sm">
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Nomor Sertifikat</dt>
+              <dd className="font-mono font-semibold text-ink">{data.certificate_code}</dd>
+            </div>
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Nama Wakif</dt>
+              <dd className="font-semibold text-ink">{data.wakif_name}</dd>
+            </div>
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Program Wakaf</dt>
+              <dd className="font-semibold text-ink sm:text-right">{data.campaign?.title || '-'}</dd>
+            </div>
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Nominal &amp; Porsi</dt>
+              <dd className="font-mono font-bold text-brand tabular-nums">
+                {formatRupiah(data.amount)} ({data.package_qty} paket)
+              </dd>
+            </div>
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Tanggal Ikrar</dt>
+              <dd className="font-medium text-ink">{formatDateID(data.issued_at)}</dd>
+            </div>
+          </dl>
+
+          {data.campaign?.slug && (
+            <Link
+              to={`/campaigns/${data.campaign.slug}`}
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
+            >
+              Pantau Buku Kas &amp; Progres Aset
+              <ArrowRight size={16} weight="bold" aria-hidden="true" />
+            </Link>
+          )}
+        </section>
+      ) : (
+        <section className="rounded-lg border border-red-200 bg-surface p-6 sm:p-8">
+          <div className="flex items-start gap-3">
+            <XCircle size={28} weight="fill" className="shrink-0 text-danger" aria-hidden="true" />
+            <div>
+              <span className="inline-flex rounded-full bg-danger-bg px-3 py-0.5 text-xs font-semibold text-danger">
+                Sertifikat Tidak Valid
+              </span>
+              <h1 className="mt-2 text-xl font-bold tracking-tight text-ink">
+                Kode Sertifikat Tidak Ditemukan
+              </h1>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                Nomor <code className="font-mono font-semibold text-ink">{code}</code> tidak
+                tercatat pada sistem Wakafin. Pastikan Anda memindai QR Code resmi dari Sertifikat
+                Ikrar Wakaf Digital.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/"
+            className="mt-6 inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-subtle"
+          >
+            Kembali ke Beranda Wakafin
+          </Link>
+        </section>
+      )}
+    </main>
+  );
+}

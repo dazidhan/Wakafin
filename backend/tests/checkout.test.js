@@ -1,0 +1,132 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../src/app.js';
+import { createAuthService } from '../src/services/authService.js';
+import { createCampaignService } from '../src/services/campaignService.js';
+import { createDonationService } from '../src/services/donationService.js';
+import { createInMemoryRepositories } from './helpers/inMemoryStore.js';
+
+describe('Sprint 2 Fase 2B — Checkout Ikrar (T1), Overfunding Guard (T2), Pending Isolation (T3)', () => {
+  let app;
+  let repos;
+  let wakifToken;
+  let openCampaign;
+  let fundedCampaign;
+
+  beforeEach(async () => {
+    repos = createInMemoryRepositories();
+    await repos.seedDefaultActors();
+
+    openCampaign = await repos.campaignRepository.create({
+      title: 'Wakaf Sumur Bor',
+      slug: 'wakaf-sumur-bor',
+      description: 'Pengadaan sumur bor air bersih.',
+      bannerUrl: 'https://example.test/banner.jpg',
+      targetAmount: BigInt(500000),
+      collectedAmount: BigInt(300000), // sisa_target = 200.000 (maks 2 paket @ 100.000)
+      unitName: '1 Meter Pipa',
+      unitPrice: BigInt(100000),
+      status: 'PENGGALANGAN',
+      deadline: new Date('2026-12-31T23:59:59.000Z'),
+      nazhirContact: 'nazhir@wakafin.id',
+    });
+
+    fundedCampaign = await repos.campaignRepository.create({
+      title: 'Wakaf Sudah Terdanai',
+      slug: 'wakaf-sudah-terdanai',
+      description: 'Sudah 100% terdanai.',
+      bannerUrl: 'https://example.test/banner2.jpg',
+      targetAmount: BigInt(500000),
+      collectedAmount: BigInt(500000),
+      unitName: '1 Paket',
+      unitPrice: BigInt(100000),
+      status: 'TERDANAI',
+      deadline: new Date('2026-12-31T23:59:59.000Z'),
+      nazhirContact: 'nazhir@wakafin.id',
+    });
+
+    const authService = createAuthService(repos.userRepository);
+    const campaignService = createCampaignService({ campaignRepository: repos.campaignRepository });
+    const donationService = createDonationService({
+      campaignRepository: repos.campaignRepository,
+      donationRepository: repos.donationRepository,
+      userRepository: repos.userRepository,
+      midtransClient: {
+        createSnapToken: async ({ orderId }) => ({ token: `snap-${orderId}` }),
+        fetchTransactionStatus: async () => ({ transaction_status: 'pending' }),
+      },
+      midtransServerKey: 'test-server-key',
+    });
+
+    app = createApp({ authService, campaignService, donationService });
+
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'wakif1@wakafin.id', password: 'Wakif123!' });
+    wakifToken = loginRes.body.data.token;
+  });
+
+  it('T1: Rejects checkout with 400 IKRAR_REQUIRED when ikrar_accepted is false', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        package_qty: 1,
+        ikrar_accepted: false,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('IKRAR_REQUIRED');
+  });
+
+  it('T2: Rejects checkout with 400 OVERFUNDING_EXCEEDED when qty * unit_price exceeds sisa_target', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        package_qty: 3, // 300.000 > sisa_target 200.000
+        ikrar_accepted: true,
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('OVERFUNDING_EXCEEDED');
+  });
+
+  it('T5: Rejects checkout with 409 CAMPAIGN_NOT_OPEN when campaign is already TERDANAI', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: fundedCampaign.id,
+        package_qty: 1,
+        ikrar_accepted: true,
+      });
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('CAMPAIGN_NOT_OPEN');
+  });
+
+  it('T3: Valid checkout creates PENDING donation with snap_token without changing collected_amount', async () => {
+    const res = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        package_qty: 2,
+        ikrar_accepted: true,
+        is_anonymous: false,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.snap_token).toContain('snap-WKF-');
+    expect(res.body.data.amount).toBe(200000);
+    expect(res.body.data.donation.payment_status).toBe('PENDING');
+
+    const storedCampaign = await repos.campaignRepository.findById(openCampaign.id);
+    expect(Number(storedCampaign.collectedAmount)).toBe(300000);
+    expect(repos.stores.certificates.size).toBe(0);
+    expect(repos.stores.ledgerEntries.size).toBe(0);
+  });
+});

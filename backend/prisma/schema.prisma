@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  WAKIF
+  NAZHIR
+}
+
+enum CampaignStatus {
+  PENGGALANGAN
+  TERDANAI
+  AKTIF
+  DITUTUP
+}
+
+enum PaymentStatus {
+  PENDING
+  SETTLEMENT
+  EXPIRED
+  FAILED
+}
+
+enum LedgerType {
+  MASUK
+  KELUAR
+}
+
+enum MilestonePhase {
+  PENGADAAN
+  AKTIF
+  PEMELIHARAAN
+  PENUTUPAN
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  name         String     @db.VarChar(120)
+  email        String     @unique @db.VarChar(255)
+  passwordHash String?    @map("password_hash") @db.VarChar(255)
+  googleId     String?    @unique @map("google_id") @db.VarChar(255)
+  role         Role       @default(WAKIF)
+  province     String?    @db.VarChar(100)
+  city         String?    @db.VarChar(100)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  donations    Donation[]
+
+  @@map("users")
+}
+
+model Campaign {
+  id              String           @id @default(uuid()) @db.Uuid
+  title           String           @db.VarChar(200)
+  slug            String           @unique @db.VarChar(220)
+  description     String           @db.Text
+  bannerUrl       String           @map("banner_url") @db.Text
+  targetAmount    BigInt           @map("target_amount")
+  collectedAmount BigInt           @default(0) @map("collected_amount")
+  unitName        String           @map("unit_name") @db.VarChar(100)
+  unitPrice       BigInt           @map("unit_price")
+  status          CampaignStatus   @default(PENGGALANGAN)
+  deadline        DateTime         @db.Timestamptz(6)
+  closureNote     String?          @map("closure_note") @db.Text
+  nazhirContact   String           @map("nazhir_contact") @db.VarChar(200)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  donations       Donation[]
+  ledgerEntries   LedgerEntry[]
+  assetMilestones AssetMilestone[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("campaigns")
+}
+
+model Donation {
+  id            String        @id @default(uuid()) @db.Uuid
+  orderId       String        @unique @map("order_id") @db.VarChar(100)
+  userId        String        @map("user_id") @db.Uuid
+  campaignId    String        @map("campaign_id") @db.Uuid
+  packageQty    Int           @map("package_qty")
+  amount        BigInt
+  isAnonymous   Boolean       @default(false) @map("is_anonymous")
+  ikrarAccepted Boolean       @map("ikrar_accepted")
+  paymentStatus PaymentStatus @default(PENDING) @map("payment_status")
+  snapToken     String?       @map("snap_token") @db.VarChar(255)
+  paidAt        DateTime?     @map("paid_at") @db.Timestamptz(6)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  campaign      Campaign      @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  certificate   Certificate?
+  ledgerEntry   LedgerEntry?
+
+  @@index([campaignId, paymentStatus])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([paymentStatus, paidAt])
+  @@map("donations")
+}
+
+model Certificate {
+  id              String   @id @default(uuid()) @db.Uuid
+  donationId      String   @unique @map("donation_id") @db.Uuid
+  certificateCode String   @unique @map("certificate_code") @db.VarChar(64)
+  wakifName       String   @map("wakif_name") @db.VarChar(120)
+  amount          BigInt
+  packageQty      Int      @map("package_qty")
+  issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz(6)
+
+  donation        Donation @relation(fields: [donationId], references: [id], onDelete: Restrict)
+
+  @@map("certificates")
+}
+
+model LedgerEntry {
+  id          String     @id @default(uuid()) @db.Uuid
+  campaignId  String     @map("campaign_id") @db.Uuid
+  donationId  String?    @unique @map("donation_id") @db.Uuid
+  type        LedgerType
+  amount      BigInt
+  description String     @db.Text
+  receiptUrl  String?    @map("receipt_url") @db.Text
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  campaign    Campaign   @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  donation    Donation?  @relation(fields: [donationId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, type, createdAt(sort: Desc)])
+  @@map("ledger_entries")
+}
+
+model AssetMilestone {
+  id          String         @id @default(uuid()) @db.Uuid
+  campaignId  String         @map("campaign_id") @db.Uuid
+  phase       MilestonePhase
+  title       String         @db.VarChar(200)
+  description String         @db.Text
+  photoUrl    String?        @map("photo_url") @db.Text
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  campaign    Campaign       @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, createdAt(sort: Desc)])
+  @@map("asset_milestones")
+}

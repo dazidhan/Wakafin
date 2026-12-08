@@ -1,0 +1,240 @@
+import crypto from 'node:crypto';
+import { AppError } from '../utils/response.js';
+import { prismaCampaignRepository } from '../repositories/campaignRepository.js';
+import { prismaDonationRepository } from '../repositories/donationRepository.js';
+import { prismaUserRepository } from '../repositories/userRepository.js';
+import {
+  defaultMidtransClient,
+  mapMidtransStatus,
+  verifyMidtransSignature,
+} from '../lib/midtrans.js';
+
+function generateOrderId() {
+  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rand = crypto.randomBytes(4).toString('hex').toUpperCase();
+  return `WKF-${datePart}-${rand}`;
+}
+
+export function formatDonationDTO(d) {
+  return {
+    id: d.id,
+    order_id: d.orderId ?? d.order_id,
+    user_id: d.userId ?? d.user_id,
+    campaign_id: d.campaignId ?? d.campaign_id,
+    campaign_title: d.campaign?.title ?? null,
+    campaign_slug: d.campaign?.slug ?? null,
+    campaign_status: d.campaign?.status ?? null,
+    unit_name: d.campaign?.unitName ?? null,
+    package_qty: d.packageQty ?? d.package_qty,
+    amount: Number(d.amount),
+    is_anonymous: Boolean(d.isAnonymous ?? d.is_anonymous),
+    ikrar_accepted: Boolean(d.ikrarAccepted ?? d.ikrar_accepted),
+    payment_status: d.paymentStatus ?? d.payment_status,
+    snap_token: d.snapToken ?? d.snap_token ?? null,
+    paid_at: d.paidAt ?? d.paid_at ?? null,
+    created_at: d.createdAt ?? d.created_at ?? null,
+    certificate: d.certificate
+      ? {
+          id: d.certificate.id,
+          certificate_code: d.certificate.certificateCode ?? d.certificate.certificate_code,
+          wakif_name: d.certificate.wakifName ?? d.certificate.wakif_name,
+          amount: Number(d.certificate.amount),
+          package_qty: d.certificate.packageQty ?? d.certificate.package_qty,
+          issued_at: d.certificate.issuedAt ?? d.certificate.issued_at,
+        }
+      : null,
+  };
+}
+
+export function createDonationService({
+  campaignRepository = prismaCampaignRepository,
+  donationRepository = prismaDonationRepository,
+  userRepository = prismaUserRepository,
+  midtransClient = defaultMidtransClient,
+  midtransServerKey,
+} = {}) {
+  return {
+    async createCheckout(userId, { campaign_id, package_qty, ikrar_accepted, is_anonymous = false }) {
+      // T1: Wajib menyetujui Lafaz Ikrar Wakaf Digital
+      if (ikrar_accepted !== true) {
+        throw new AppError(
+          400,
+          'IKRAR_REQUIRED',
+          'Wakif wajib menyetujui Lafaz Ikrar Wakaf Digital sebelum melanjutkan pembayaran.'
+        );
+      }
+
+      const [campaign, user] = await Promise.all([
+        campaignRepository.findById(campaign_id),
+        userRepository.findById(userId),
+      ]);
+
+      if (!campaign) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+      if (!user) {
+        throw new AppError(404, 'USER_NOT_FOUND', 'Akun Wakif tidak ditemukan.');
+      }
+
+      // T5: Tolak transaksi baru jika kampanye bukan PENGGALANGAN
+      if (campaign.status !== 'PENGGALANGAN') {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_OPEN',
+          `Program wakaf sudah berstatus ${campaign.status} dan tidak menerima transaksi baru.`
+        );
+      }
+
+      const targetAmount = BigInt(campaign.targetAmount);
+      const collectedAmount = BigInt(campaign.collectedAmount);
+      const sisaTarget = targetAmount > collectedAmount ? targetAmount - collectedAmount : BigInt(0);
+      const amount = BigInt(package_qty) * BigInt(campaign.unitPrice);
+
+      // T2: Pencegahan overfunding
+      if (amount > sisaTarget) {
+        throw new AppError(
+          400,
+          'OVERFUNDING_EXCEEDED',
+          `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+        );
+      }
+
+      const orderId = generateOrderId();
+      const snap = await midtransClient.createSnapToken({
+        orderId,
+        amount: Number(amount),
+        customer: { name: user.name, email: user.email },
+        item: {
+          id: campaign.id,
+          name: `${campaign.title} (${campaign.unitName})`,
+          unitPrice: Number(campaign.unitPrice),
+          quantity: package_qty,
+        },
+      });
+
+      const created = await donationRepository.createDonation({
+        orderId,
+        userId,
+        campaignId: campaign.id,
+        packageQty: package_qty,
+        amount,
+        isAnonymous: Boolean(is_anonymous),
+        ikrarAccepted: true,
+        paymentStatus: 'PENDING',
+        snapToken: snap.token,
+      });
+
+      return {
+        order_id: orderId,
+        snap_token: snap.token,
+        amount: Number(amount),
+        donation: formatDonationDTO(created),
+      };
+    },
+
+    async getMyDonations(userId) {
+      const donations = await donationRepository.findByUserId(userId);
+      const formatted = donations.map(formatDonationDTO);
+      const totalSettled = formatted
+        .filter((d) => d.payment_status === 'SETTLEMENT')
+        .reduce((sum, d) => sum + d.amount, 0);
+
+      return {
+        total_settled_amount: totalSettled,
+        settled_count: formatted.filter((d) => d.payment_status === 'SETTLEMENT').length,
+        donations: formatted,
+      };
+    },
+
+    async handleMidtransWebhook(payload) {
+      // T10: Verifikasi signature_key SHA-512
+      const valid = verifyMidtransSignature(payload, midtransServerKey);
+      if (!valid) {
+        throw new AppError(
+          401,
+          'INVALID_WEBHOOK_SIGNATURE',
+          'Signature webhook Midtrans tidak valid.'
+        );
+      }
+
+      const targetStatus = mapMidtransStatus(payload.transaction_status, payload.fraud_status);
+      const result = await donationRepository.runSettlementTransaction({
+        orderId: payload.order_id,
+        targetStatus,
+      });
+
+      return {
+        order_id: payload.order_id,
+        payment_status: result.paymentStatus,
+        already_settled: result.alreadySettled,
+        campaign_status: result.campaignStatus ?? null,
+        certificate: result.certificate
+          ? {
+              certificate_code:
+                result.certificate.certificateCode ?? result.certificate.certificate_code,
+              wakif_name: result.certificate.wakifName ?? result.certificate.wakif_name,
+              amount: Number(result.certificate.amount),
+            }
+          : null,
+      };
+    },
+
+    async checkDonationStatus(orderId, actor) {
+      const donation = await donationRepository.findByOrderId(orderId);
+      if (!donation) {
+        throw new AppError(404, 'DONATION_NOT_FOUND', 'Transaksi wakaf tidak ditemukan.');
+      }
+
+      // Object-level authorization: hanya pemilik transaksi atau NAZHIR
+      if (actor.role !== 'NAZHIR' && donation.userId !== actor.id) {
+        throw new AppError(
+          403,
+          'FORBIDDEN_RESOURCE',
+          'Anda tidak memiliki izin untuk mengecek status transaksi ini.'
+        );
+      }
+
+      if (donation.paymentStatus === 'SETTLEMENT') {
+        return {
+          order_id: orderId,
+          payment_status: 'SETTLEMENT',
+          already_settled: true,
+          certificate: donation.certificate
+            ? {
+                certificate_code:
+                  donation.certificate.certificateCode ?? donation.certificate.certificate_code,
+                wakif_name: donation.certificate.wakifName ?? donation.certificate.wakif_name,
+                amount: Number(donation.certificate.amount),
+              }
+            : null,
+        };
+      }
+
+      const statusPayload = await midtransClient.fetchTransactionStatus(orderId);
+      const targetStatus = mapMidtransStatus(
+        statusPayload.transaction_status,
+        statusPayload.fraud_status
+      );
+
+      const result = await donationRepository.runSettlementTransaction({
+        orderId,
+        targetStatus,
+      });
+
+      return {
+        order_id: orderId,
+        payment_status: result.paymentStatus,
+        already_settled: result.alreadySettled,
+        campaign_status: result.campaignStatus ?? null,
+        certificate: result.certificate
+          ? {
+              certificate_code:
+                result.certificate.certificateCode ?? result.certificate.certificate_code,
+              wakif_name: result.certificate.wakifName ?? result.certificate.wakif_name,
+              amount: Number(result.certificate.amount),
+            }
+          : null,
+      };
+    },
+  };
+}

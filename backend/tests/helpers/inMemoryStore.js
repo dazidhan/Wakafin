@@ -1,0 +1,375 @@
+import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { AppError } from '../../src/utils/response.js';
+
+/**
+ * In-memory repositories for fast, deterministic Vitest + Supertest verification
+ * without requiring an external Supabase database connection.
+ */
+export function createInMemoryRepositories() {
+  const users = new Map();
+  const campaigns = new Map();
+  const donations = new Map();
+  const certificates = new Map();
+  const ledgerEntries = new Map();
+  const assetMilestones = new Map();
+
+  const userRepository = {
+    async findByEmail(email) {
+      for (const u of users.values()) {
+        if (u.email === email) return u;
+      }
+      return null;
+    },
+    async findById(id) {
+      return users.get(id) ?? null;
+    },
+    async create(data) {
+      const user = { id: crypto.randomUUID(), createdAt: new Date(), ...data };
+      users.set(user.id, user);
+      return user;
+    },
+    async updateDomicile(id, { province, city }) {
+      const u = users.get(id);
+      if (!u) return null;
+      const updated = { ...u, province, city };
+      users.set(id, updated);
+      return updated;
+    },
+  };
+
+  const campaignRepository = {
+    async findAll({ status } = {}) {
+      const list = Array.from(campaigns.values())
+        .filter((c) => (!status ? true : c.status === status))
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((c) => {
+          const settledCount = Array.from(donations.values()).filter(
+            (d) => d.campaignId === c.id && d.paymentStatus === 'SETTLEMENT'
+          ).length;
+          return { ...c, _count: { donations: settledCount } };
+        });
+      return list;
+    },
+    async findByIdOrSlug(idOrSlug) {
+      let found = campaigns.get(idOrSlug) ?? null;
+      if (!found) {
+        for (const c of campaigns.values()) {
+          if (c.slug === idOrSlug) {
+            found = c;
+            break;
+          }
+        }
+      }
+      if (!found) return null;
+
+      const settledDonations = Array.from(donations.values())
+        .filter((d) => d.campaignId === found.id && d.paymentStatus === 'SETTLEMENT')
+        .sort((a, b) => (b.paidAt ?? b.createdAt) - (a.paidAt ?? a.createdAt))
+        .map((d) => {
+          const u = users.get(d.userId);
+          return {
+            ...d,
+            user: u ? { name: u.name, city: u.city, province: u.province } : null,
+          };
+        });
+
+      return { ...found, donations: settledDonations };
+    },
+    async findById(id) {
+      return campaigns.get(id) ?? null;
+    },
+    async findBySlug(slug) {
+      for (const c of campaigns.values()) {
+        if (c.slug === slug) return c;
+      }
+      return null;
+    },
+    async create(data) {
+      const c = { id: crypto.randomUUID(), createdAt: new Date(), ...data };
+      campaigns.set(c.id, c);
+      return c;
+    },
+    async update(id, data) {
+      const existing = campaigns.get(id);
+      if (!existing) return null;
+      const updated = { ...existing, ...data };
+      campaigns.set(id, updated);
+      return updated;
+    },
+    async countSettledDonations(campaignId) {
+      return Array.from(donations.values()).filter(
+        (d) => d.campaignId === campaignId && d.paymentStatus === 'SETTLEMENT'
+      ).length;
+    },
+    async delete(id) {
+      const existing = campaigns.get(id);
+      campaigns.delete(id);
+      return existing;
+    },
+  };
+
+  const donationRepository = {
+    async createDonation(data) {
+      const d = { id: crypto.randomUUID(), createdAt: new Date(), paidAt: null, ...data };
+      donations.set(d.id, d);
+      const c = campaigns.get(d.campaignId);
+      return { ...d, campaign: c };
+    },
+    async findByOrderId(orderId) {
+      for (const d of donations.values()) {
+        if (d.orderId === orderId) {
+          const cert = Array.from(certificates.values()).find((x) => x.donationId === d.id) ?? null;
+          return {
+            ...d,
+            user: users.get(d.userId) ?? null,
+            campaign: campaigns.get(d.campaignId) ?? null,
+            certificate: cert,
+          };
+        }
+      }
+      return null;
+    },
+    async findByUserId(userId) {
+      return Array.from(donations.values())
+        .filter((d) => d.userId === userId)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((d) => {
+          const cert = Array.from(certificates.values()).find((x) => x.donationId === d.id) ?? null;
+          return {
+            ...d,
+            campaign: campaigns.get(d.campaignId) ?? null,
+            certificate: cert,
+          };
+        });
+    },
+    async runSettlementTransaction({ orderId, targetStatus }) {
+      let donation = null;
+      for (const d of donations.values()) {
+        if (d.orderId === orderId) {
+          donation = d;
+          break;
+        }
+      }
+      if (!donation) {
+        throw new AppError(404, 'DONATION_NOT_FOUND', 'Transaksi wakaf tidak ditemukan.');
+      }
+
+      if (donation.paymentStatus === 'SETTLEMENT') {
+        const existingCert =
+          Array.from(certificates.values()).find((x) => x.donationId === donation.id) ?? null;
+        const campaign = campaigns.get(donation.campaignId);
+        return {
+          alreadySettled: true,
+          paymentStatus: 'SETTLEMENT',
+          campaignStatus: campaign?.status,
+          certificate: existingCert,
+        };
+      }
+
+      if (targetStatus !== 'SETTLEMENT') {
+        donation.paymentStatus = targetStatus;
+        return {
+          alreadySettled: false,
+          paymentStatus: targetStatus,
+          certificate: null,
+        };
+      }
+
+      const campaign = campaigns.get(donation.campaignId);
+      const user = users.get(donation.userId);
+      const paidAt = new Date();
+
+      donation.paymentStatus = 'SETTLEMENT';
+      donation.paidAt = paidAt;
+
+      const nextCollected = BigInt(campaign.collectedAmount) + BigInt(donation.amount);
+      const nextStatus =
+        nextCollected >= BigInt(campaign.targetAmount) && campaign.status === 'PENGGALANGAN'
+          ? 'TERDANAI'
+          : campaign.status;
+
+      campaign.collectedAmount = nextCollected;
+      campaign.status = nextStatus;
+
+      const cert = {
+        id: crypto.randomUUID(),
+        donationId: donation.id,
+        certificateCode: `WKF-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        wakifName: user?.name || 'Wakif',
+        amount: BigInt(donation.amount),
+        packageQty: donation.packageQty,
+        issuedAt: paidAt,
+      };
+      certificates.set(cert.id, cert);
+
+      const publicWakifLabel = donation.isAnonymous ? 'Hamba Allah' : user?.name || 'Wakif';
+      const entry = {
+        id: crypto.randomUUID(),
+        campaignId: campaign.id,
+        donationId: donation.id,
+        type: 'MASUK',
+        amount: BigInt(donation.amount),
+        description: `Wakaf dari ${publicWakifLabel} (${donation.packageQty} paket ${campaign.unitName})`,
+        receiptUrl: null,
+        createdAt: paidAt,
+      };
+      ledgerEntries.set(entry.id, entry);
+
+      return {
+        alreadySettled: false,
+        paymentStatus: 'SETTLEMENT',
+        campaignStatus: nextStatus,
+        collectedAmount: Number(nextCollected),
+        certificate: cert,
+      };
+    },
+  };
+
+  async function seedDefaultActors() {
+    const nazhirHash = await bcrypt.hash('Nazhir123!', 10);
+    const wakifHash = await bcrypt.hash('Wakif123!', 10);
+
+    const nazhir = await userRepository.create({
+      name: 'Nazhir Amanah',
+      email: 'nazhir@wakafin.id',
+      passwordHash: nazhirHash,
+      role: 'NAZHIR',
+      province: 'DKI Jakarta',
+      city: 'Jakarta Selatan',
+    });
+
+    const wakifA = await userRepository.create({
+      name: 'Ahmad Fauzi',
+      email: 'wakif1@wakafin.id',
+      passwordHash: wakifHash,
+      role: 'WAKIF',
+      province: 'Jawa Barat',
+      city: 'Kota Bandung',
+    });
+
+    const wakifB = await userRepository.create({
+      name: 'Siti Rahmawati',
+      email: 'wakif2@wakafin.id',
+      passwordHash: wakifHash,
+      role: 'WAKIF',
+      province: 'Banten',
+      city: 'Tangerang Selatan',
+    });
+
+    return { nazhir, wakifA, wakifB };
+  }
+
+  const transparencyRepository = {
+    async findCertificateByCode(code) {
+      for (const cert of certificates.values()) {
+        if (cert.certificateCode === code) {
+          const d = donations.get(cert.donationId);
+          const c = d ? campaigns.get(d.campaignId) : null;
+          return {
+            ...cert,
+            donation: d ? { ...d, campaign: c } : null,
+          };
+        }
+      }
+      return null;
+    },
+    async findLedgerByCampaign(campaignId, type) {
+      return Array.from(ledgerEntries.values())
+        .filter((e) => e.campaignId === campaignId && (!type || type === 'ALL' || e.type === type))
+        .sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async getCampaignLedgerTotals(campaignId) {
+      let totalMasuk = BigInt(0);
+      let totalKeluar = BigInt(0);
+      for (const e of ledgerEntries.values()) {
+        if (e.campaignId !== campaignId) continue;
+        if (e.type === 'MASUK') totalMasuk += BigInt(e.amount);
+        else if (e.type === 'KELUAR') totalKeluar += BigInt(e.amount);
+      }
+      return {
+        totalMasuk: Number(totalMasuk),
+        totalKeluar: Number(totalKeluar),
+        saldoTersisa: Number(totalMasuk - totalKeluar),
+      };
+    },
+    async createExpenseEntry({ campaignId, amount, description, receiptUrl }) {
+      const entry = {
+        id: crypto.randomUUID(),
+        campaignId,
+        donationId: null,
+        type: 'KELUAR',
+        amount: BigInt(amount),
+        description,
+        receiptUrl: receiptUrl ?? null,
+        createdAt: new Date(),
+      };
+      ledgerEntries.set(entry.id, entry);
+      return entry;
+    },
+    async findMilestonesByCampaign(campaignId) {
+      return Array.from(assetMilestones.values())
+        .filter((m) => m.campaignId === campaignId)
+        .sort((a, b) => b.createdAt - a.createdAt);
+    },
+    async createMilestoneAndSyncCampaign({ campaignId, phase, title, description, photoUrl }) {
+      const ms = {
+        id: crypto.randomUUID(),
+        campaignId,
+        phase,
+        title,
+        description,
+        photoUrl: photoUrl ?? null,
+        createdAt: new Date(),
+      };
+      assetMilestones.set(ms.id, ms);
+      if (phase === 'AKTIF') {
+        const c = campaigns.get(campaignId);
+        if (c) c.status = 'AKTIF';
+      }
+      return ms;
+    },
+    async closeCampaignWithAuditMilestone({ campaignId, closureNote }) {
+      const c = campaigns.get(campaignId);
+      c.status = 'DITUTUP';
+      c.closureNote = closureNote ?? null;
+      const ms = {
+        id: crypto.randomUUID(),
+        campaignId,
+        phase: 'PENUTUPAN',
+        title: 'Penutupan Program & Catatan Penyesuaian Aset Wakaf',
+        description:
+          closureNote ||
+          'Program wakaf telah ditutup oleh Nazhir setelah target penghimpunan terpenuhi.',
+        photoUrl: null,
+        createdAt: new Date(),
+      };
+      assetMilestones.set(ms.id, ms);
+      return { campaign: c, milestone: ms };
+    },
+    async findAllSettledDonationsForAnalytics() {
+      return Array.from(donations.values())
+        .filter((d) => d.paymentStatus === 'SETTLEMENT')
+        .sort((a, b) => (a.paidAt ?? a.createdAt) - (b.paidAt ?? b.createdAt))
+        .map((d) => {
+          const u = users.get(d.userId);
+          return {
+            id: d.id,
+            amount: d.amount,
+            paidAt: d.paidAt,
+            createdAt: d.createdAt,
+            user: u ? { province: u.province, city: u.city } : null,
+          };
+        });
+    },
+  };
+
+  return {
+    stores: { users, campaigns, donations, certificates, ledgerEntries, assetMilestones },
+    userRepository,
+    campaignRepository,
+    donationRepository,
+    transparencyRepository,
+    seedDefaultActors,
+  };
+}

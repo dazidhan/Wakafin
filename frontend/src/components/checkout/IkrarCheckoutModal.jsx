@@ -1,0 +1,142 @@
+import { useState } from 'react';
+import { X, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
+import { formatRupiah } from '../../utils/formatters.js';
+
+export function IkrarCheckoutModal({
+  isOpen,
+  onClose,
+  campaign,
+  packageQty,
+  totalAmount,
+  wakifName,
+  onConfirmPay,
+  submitting,
+  error,
+}) {
+  const [ikrarAccepted, setIkrarAccepted] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!ikrarAccepted || submitting) return;
+    onConfirmPay({
+      campaign_id: campaign.id,
+      package_qty: packageQty,
+      ikrar_accepted: true,
+      is_anonymous: isAnonymous,
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ikrar-modal-title"
+    >
+      <div className="w-full max-w-lg rounded-lg border border-border bg-surface shadow-xl">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={20} weight="bold" className="text-brand" aria-hidden="true" />
+            <h2 id="ikrar-modal-title" className="text-base font-bold text-ink">
+              Akad &amp; Ikrar Wakaf Digital
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup dialog ikrar wakaf"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          <div className="rounded-md border border-border bg-surface-subtle p-4 text-sm">
+            <p className="font-semibold text-ink">{campaign.title}</p>
+            <div className="mt-2 flex items-baseline justify-between border-t border-border pt-2">
+              <span className="text-xs text-ink-secondary">
+                {packageQty} × {campaign.unit_name}
+              </span>
+              <span className="font-mono text-base font-bold text-brand tabular-nums">
+                {formatRupiah(totalAmount)}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-brand-border bg-brand-soft/60 p-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-brand">
+              Lafaz Ikrar Wakaf Melalui Uang
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink">
+              &ldquo;Bismillahirrahmanirrahim. Saya, <strong>{wakifName}</strong>, dengan sadar dan
+              ikhlas menyerahkan uang sebesar{' '}
+              <strong className="font-mono tabular-nums">{formatRupiah(totalAmount)}</strong>{' '}
+              melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
+              <strong>{campaign.title}</strong> sebagai Wakaf Melalui Uang karena Allah SWT.&rdquo;
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+            >
+              <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-border p-3 hover:bg-surface-subtle">
+              <input
+                type="checkbox"
+                checked={ikrarAccepted}
+                onChange={(e) => setIkrarAccepted(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+              />
+              <span className="text-sm leading-snug text-ink">
+                Saya menyetujui <strong>Lafaz Ikrar Wakaf Digital</strong> di atas secara sadar
+                sebagai akad wakaf (bukan sedekah/infaq biasa).
+              </span>
+            </label>
+
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-border p-3 hover:bg-surface-subtle">
+              <input
+                type="checkbox"
+                checked={isAnonymous}
+                onChange={(e) => setIsAnonymous(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
+              />
+              <span className="text-xs leading-relaxed text-ink-secondary">
+                Sembunyikan nama saya di daftar publik (tampilkan sebagai{' '}
+                <strong>Hamba Allah</strong>). Nama asli tetap tercetak sah pada Sertifikat Digital
+                milik Anda.
+              </span>
+            </label>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={!ikrarAccepted || submitting}
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
+            >
+              {submitting ? 'Menyiapkan Midtrans...' : 'Lanjutkan Pembayaran'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

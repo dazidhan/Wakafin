@@ -1,0 +1,265 @@
+import { useEffect, useState } from 'react';
+import { X, WarningCircle } from '@phosphor-icons/react';
+
+const MAX_BYTES = 3 * 1024 * 1024;
+
+export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, submitting, error }) {
+  const [form, setForm] = useState({
+    title: '',
+    description: '',
+    target_amount: '',
+    unit_name: '',
+    unit_price: '',
+    deadline: '',
+    nazhir_contact: '',
+    banner_url: '',
+  });
+  const [file, setFile] = useState(null);
+  const [localError, setLocalError] = useState('');
+
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        title: initialData.title || '',
+        description: initialData.description || '',
+        target_amount: String(initialData.target_amount || ''),
+        unit_name: initialData.unit_name || '',
+        unit_price: String(initialData.unit_price || ''),
+        deadline: initialData.deadline ? initialData.deadline.slice(0, 10) : '',
+        nazhir_contact: initialData.nazhir_contact || '',
+        banner_url: initialData.banner_url || '',
+      });
+    } else {
+      setForm({
+        title: '',
+        description: '',
+        target_amount: '',
+        unit_name: '',
+        unit_price: '',
+        deadline: '',
+        nazhir_contact: '',
+        banner_url: '',
+      });
+    }
+    setFile(null);
+    setLocalError('');
+  }, [initialData, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleFileChange = (e) => {
+    const selected = e.target.files?.[0];
+    setLocalError('');
+    if (!selected) {
+      setFile(null);
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(selected.type)) {
+      setLocalError('Format gambar harus JPG, PNG, atau WEBP.');
+      return;
+    }
+    if (selected.size > MAX_BYTES) {
+      setLocalError('Ukuran file maksimal 3 MB.');
+      return;
+    }
+    setFile(selected);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setLocalError('');
+
+    const fd = new FormData();
+    fd.append('title', form.title);
+    fd.append('description', form.description);
+    fd.append('target_amount', form.target_amount);
+    fd.append('unit_name', form.unit_name);
+    fd.append('unit_price', form.unit_price);
+    fd.append('deadline', new Date(`${form.deadline}T23:59:59.000Z`).toISOString());
+    fd.append('nazhir_contact', form.nazhir_contact);
+    if (file) {
+      fd.append('banner', file);
+    } else if (form.banner_url) {
+      fd.append('banner_url', form.banner_url);
+    }
+
+    onSubmit(fd);
+  };
+
+  const displayError = localError || error;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="campaign-modal-title"
+    >
+      <div className="my-8 w-full max-w-xl rounded-lg border border-border bg-surface shadow-xl">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <h2 id="campaign-modal-title" className="text-base font-bold text-ink">
+            {initialData ? 'Edit Program Wakaf' : 'Buat Program Wakaf Baru'}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup form kampanye"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {displayError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+            >
+              <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
+              <span>{displayError}</span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label htmlFor="camp-title" className="block text-sm font-semibold text-ink">
+              Judul Program Wakaf
+            </label>
+            <input
+              id="camp-title"
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              placeholder="Contoh: Wakaf Sumur Bor Desa Sukamaju"
+              className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="camp-desc" className="block text-sm font-semibold text-ink">
+              Deskripsi Aset &amp; Penerima Manfaat
+            </label>
+            <textarea
+              id="camp-desc"
+              rows={3}
+              required
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              placeholder="Jelaskan spesifikasi aset fisik yang akan diadakan dan manfaatnya."
+              className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="camp-target" className="block text-sm font-semibold text-ink">
+                Target Dana (Rp)
+              </label>
+              <input
+                id="camp-target"
+                type="number"
+                min={10000}
+                required
+                value={form.target_amount}
+                onChange={(e) => setForm({ ...form, target_amount: e.target.value })}
+                className="min-h-11 w-full rounded-md border border-border px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="camp-deadline" className="block text-sm font-semibold text-ink">
+                Tenggat Waktu
+              </label>
+              <input
+                id="camp-deadline"
+                type="date"
+                required
+                value={form.deadline}
+                onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+                className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="camp-unit-name" className="block text-sm font-semibold text-ink">
+                Nama Satuan Unit Aset
+              </label>
+              <input
+                id="camp-unit-name"
+                type="text"
+                required
+                value={form.unit_name}
+                onChange={(e) => setForm({ ...form, unit_name: e.target.value })}
+                placeholder="Contoh: 1 Sak Semen"
+                className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="camp-unit-price" className="block text-sm font-semibold text-ink">
+                Harga per Unit (Rp)
+              </label>
+              <input
+                id="camp-unit-price"
+                type="number"
+                min={1000}
+                required
+                value={form.unit_price}
+                onChange={(e) => setForm({ ...form, unit_price: e.target.value })}
+                className="min-h-11 w-full rounded-md border border-border px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="camp-contact" className="block text-sm font-semibold text-ink">
+              Kontak Resmi &amp; Kanal Keberatan Nazhir
+            </label>
+            <input
+              id="camp-contact"
+              type="text"
+              required
+              value={form.nazhir_contact}
+              onChange={(e) => setForm({ ...form, nazhir_contact: e.target.value })}
+              placeholder="Contoh: nazhir@wakafin.id | WA 0812-3456-7890"
+              className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="camp-banner" className="block text-sm font-semibold text-ink">
+              Upload Foto Banner (JPG/PNG/WEBP, maks. 3 MB)
+            </label>
+            <input
+              id="camp-banner"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-md file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-muted"
+            />
+          </div>
+
+          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            >
+              {submitting ? 'Menyimpan...' : initialData ? 'Simpan Perubahan' : 'Buat Program'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

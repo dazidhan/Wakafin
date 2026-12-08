@@ -1,0 +1,97 @@
+import { Router } from 'express';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { validate } from '../middlewares/validateMiddleware.js';
+import { requireAuth } from '../middlewares/authMiddleware.js';
+import { requireRole } from '../middlewares/rbacMiddleware.js';
+import { uploadSingleImage } from '../middlewares/uploadMiddleware.js';
+import {
+  campaignQuerySchema,
+  createCampaignSchema,
+  updateCampaignSchema,
+} from '../validators/campaign.schema.js';
+import {
+  ledgerQuerySchema,
+  createExpenseSchema,
+  createMilestoneSchema,
+  updateCampaignStatusSchema,
+} from '../validators/transparency.schema.js';
+
+export function createCampaignRoutes(campaignController, transparencyController) {
+  const router = Router();
+
+  router.get(
+    '/',
+    validate(campaignQuerySchema, 'query'),
+    asyncHandler((req, res) => campaignController.list(req, res))
+  );
+
+  router.get(
+    '/:id',
+    asyncHandler((req, res) => campaignController.detail(req, res))
+  );
+
+  router.post(
+    '/',
+    requireAuth,
+    requireRole('NAZHIR'),
+    uploadSingleImage('banner'),
+    validate(createCampaignSchema),
+    asyncHandler((req, res) => campaignController.create(req, res))
+  );
+
+  router.patch(
+    '/:id',
+    requireAuth,
+    requireRole('NAZHIR'),
+    uploadSingleImage('banner'),
+    validate(updateCampaignSchema),
+    asyncHandler((req, res) => campaignController.update(req, res))
+  );
+
+  router.delete(
+    '/:id',
+    requireAuth,
+    requireRole('NAZHIR'),
+    asyncHandler((req, res) => campaignController.remove(req, res))
+  );
+
+  // Sprint 3: Deadline / Closure Note, Buku Kas Transparansi, & Timeline Siklus Hidup Aset
+  router.patch(
+    '/:id/status',
+    requireAuth,
+    requireRole('NAZHIR'),
+    validate(updateCampaignStatusSchema),
+    asyncHandler((req, res) => transparencyController.updateCampaignStatus(req, res))
+  );
+
+  router.get(
+    '/:id/ledger',
+    validate(ledgerQuerySchema, 'query'),
+    asyncHandler((req, res) => transparencyController.getLedger(req, res))
+  );
+
+  router.post(
+    '/:id/expenses',
+    requireAuth,
+    requireRole('NAZHIR'),
+    uploadSingleImage('receipt'),
+    validate(createExpenseSchema),
+    asyncHandler((req, res) => transparencyController.createExpense(req, res))
+  );
+
+  router.get(
+    '/:id/milestones',
+    asyncHandler((req, res) => transparencyController.getMilestones(req, res))
+  );
+
+  router.post(
+    '/:id/milestones',
+    requireAuth,
+    requireRole('NAZHIR'),
+    uploadSingleImage('photo'),
+    validate(createMilestoneSchema),
+    asyncHandler((req, res) => transparencyController.createMilestone(req, res))
+  );
+
+  return router;
+}
