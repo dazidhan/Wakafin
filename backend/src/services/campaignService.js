@@ -33,6 +33,15 @@ export function formatCampaignDTO(campaign) {
     deadline: campaign.deadline,
     closure_note: campaign.closureNote ?? campaign.closure_note ?? null,
     nazhir_contact: campaign.nazhirContact ?? campaign.nazhir_contact,
+    location_name: campaign.locationName ?? campaign.location_name ?? null,
+    latitude:
+      campaign.latitude !== undefined && campaign.latitude !== null
+        ? Number(campaign.latitude)
+        : null,
+    longitude:
+      campaign.longitude !== undefined && campaign.longitude !== null
+        ? Number(campaign.longitude)
+        : null,
     created_at: campaign.createdAt ?? campaign.created_at,
   };
 
@@ -105,6 +114,9 @@ export function createCampaignService({
         status: 'PENGGALANGAN',
         deadline: new Date(payload.deadline),
         nazhirContact: payload.nazhir_contact,
+        locationName: payload.location_name ?? null,
+        latitude: payload.latitude ?? null,
+        longitude: payload.longitude ?? null,
       });
 
       return formatCampaignDTO(created);
@@ -124,6 +136,9 @@ export function createCampaignService({
       if (payload.unit_price !== undefined) updateData.unitPrice = BigInt(payload.unit_price);
       if (payload.deadline !== undefined) updateData.deadline = new Date(payload.deadline);
       if (payload.nazhir_contact !== undefined) updateData.nazhirContact = payload.nazhir_contact;
+      if (payload.location_name !== undefined) updateData.locationName = payload.location_name;
+      if (payload.latitude !== undefined) updateData.latitude = payload.latitude;
+      if (payload.longitude !== undefined) updateData.longitude = payload.longitude;
 
       if (file) {
         updateData.bannerUrl = await uploadImage({

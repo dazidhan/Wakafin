@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Phone, Users } from '@phosphor-icons/react';
+import { ArrowLeft, MapPin, Phone, Users } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaignDetail } from '../services/campaignApi.js';
 import { createDonationCheckout } from '../services/donationApi.js';
@@ -206,11 +206,19 @@ export function CampaignDetailPage() {
           />
 
           <div>
-            <span
-              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
-            >
-              {statusInfo.label}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
+              >
+                {statusInfo.label}
+              </span>
+              {campaign.location_name && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
+                  <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
+                  {campaign.location_name}
+                </span>
+              )}
+            </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {campaign.title}
             </h1>

@@ -39,12 +39,12 @@ export function Navbar() {
           <NavLink to="/" end className={navLinkClass}>
             Program Wakaf
           </NavLink>
-          <a
-            href="/#cara-kerja"
-            className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
-          >
-            Cara Kerja
-          </a>
+          <NavLink to="/peta-program" className={navLinkClass}>
+            Peta Program
+          </NavLink>
+          <NavLink to="/tentang-kami" className={navLinkClass}>
+            Tentang Kami
+          </NavLink>
           <NavLink to="/verify" className={navLinkClass}>
             Verifikasi Sertifikat
           </NavLink>
@@ -121,13 +121,20 @@ export function Navbar() {
             >
               Program Wakaf
             </NavLink>
-            <a
-              href="/#cara-kerja"
+            <NavLink
+              to="/peta-program"
               onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface-subtle"
+              className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
-              Cara Kerja
-            </a>
+              Peta Program
+            </NavLink>
+            <NavLink
+              to="/tentang-kami"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+            >
+              Tentang Kami
+            </NavLink>
             <NavLink
               to="/verify"
               onClick={() => setMenuOpen(false)}

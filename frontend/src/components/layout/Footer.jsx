@@ -41,18 +41,18 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/#cara-kerja" className="hover:text-brand transition-colors">
-                  Cara Kerja Wakaf
-                </a>
+                <Link to="/peta-program" className="hover:text-brand transition-colors">
+                  Peta Program Nusantara
+                </Link>
+              </li>
+              <li>
+                <Link to="/tentang-kami" className="hover:text-brand transition-colors">
+                  Tentang Kami
+                </Link>
               </li>
               <li>
                 <Link to="/register" className="hover:text-brand transition-colors">
                   Daftar Akun Wakif
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="hover:text-brand transition-colors">
-                  Masuk ke Akun
                 </Link>
               </li>
             </ul>
@@ -68,18 +68,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="/#program" className="hover:text-brand transition-colors">
-                  Buku Kas &amp; Analitik Program
+                <a href="/#mengapa-wakafin" className="hover:text-brand transition-colors">
+                  Mengapa Berwakaf di Wakafin
                 </a>
               </li>
               <li>
-                <a href="/#program" className="hover:text-brand transition-colors">
-                  Pelacakan Siklus Hidup Aset
+                <a href="/#cerita-wakif" className="hover:text-brand transition-colors">
+                  Cerita &amp; Doa Para Wakif
                 </a>
               </li>
               <li>
-                <Link to="/login" className="hover:text-brand transition-colors">
-                  Prinsip Perlindungan Data Wakif
+                <Link to="/tentang-kami" className="hover:text-brand transition-colors">
+                  Tata Kelola Dana Amanah
                 </Link>
               </li>
             </ul>

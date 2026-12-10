@@ -76,7 +76,8 @@ export const STATUS_META = {
   },
   AKTIF: {
     label: 'Aset Aktif Beroperasi',
-    badgeClass: 'bg-status-teal-bg text-status-teal-text border border-teal-200',
+    badgeClass:
+      'bg-status-success-bg text-status-success-text border border-status-success-border',
   },
   DITUTUP: {
     label: 'Ditutup',
@@ -87,7 +88,8 @@ export const STATUS_META = {
 export const PAYMENT_STATUS_META = {
   SETTLEMENT: {
     label: 'Terverifikasi',
-    badgeClass: 'bg-brand-soft text-brand border border-brand-border',
+    badgeClass:
+      'bg-status-success-bg text-status-success-text border border-status-success-border',
   },
   PENDING: {
     label: 'Menunggu Pembayaran',

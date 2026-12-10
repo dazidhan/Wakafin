@@ -86,6 +86,9 @@ export const DEMO_CAMPAIGNS = [
     deadline: '2026-12-31T23:59:59.000Z',
     closureNote: null,
     nazhirContact: 'nazhir.sukamaju@wakafin.id | WA 0812-3456-7890',
+    locationName: 'Kabupaten Tanah Datar, Sumatera Barat',
+    latitude: -0.4642,
+    longitude: 100.588,
     createdAt: '2026-11-28T08:00:00.000Z',
   },
   {
@@ -103,6 +106,9 @@ export const DEMO_CAMPAIGNS = [
     deadline: '2026-12-28T23:59:59.000Z',
     closureNote: null,
     nazhirContact: 'musholla.alfalah@wakafin.id | WA 0812-8899-1122',
+    locationName: 'Kabupaten Bandung, Jawa Barat',
+    latitude: -7.0128,
+    longitude: 107.6144,
     createdAt: '2026-12-01T08:00:00.000Z',
   },
   {
@@ -120,6 +126,9 @@ export const DEMO_CAMPAIGNS = [
     deadline: '2026-12-20T23:59:59.000Z',
     closureNote: null,
     nazhirContact: 'dkm.alikhlas@wakafin.id | WA 0813-9876-5432',
+    locationName: 'Kota Banjarmasin, Kalimantan Selatan',
+    latitude: -3.3194,
+    longitude: 114.5908,
     createdAt: '2026-11-24T08:00:00.000Z',
   },
   {
@@ -137,6 +146,9 @@ export const DEMO_CAMPAIGNS = [
     deadline: '2026-11-30T23:59:59.000Z',
     closureNote: null,
     nazhirContact: 'madrasah.nurulhuda@wakafin.id | WA 0815-1122-3344',
+    locationName: 'Kabupaten Gowa, Sulawesi Selatan',
+    latitude: -5.2072,
+    longitude: 119.4619,
     createdAt: '2026-11-18T08:00:00.000Z',
   },
   {
@@ -155,6 +167,9 @@ export const DEMO_CAMPAIGNS = [
     closureNote:
       'Tenggat waktu tercapai sebelum target 100%. Sesuai musyawarah Nazhir dan kaidah wakaf melalui uang, dana Rp 6.000.000 dialihkan sepenuhnya untuk pengadaan 2 unit tandu lipat, tabung oksigen portabel, dan kotak P3K permanen bagi Pos Kesehatan Warga Cipayung.',
     nazhirContact: 'poskes.cipayung@wakafin.id | WA 0817-2233-4455',
+    locationName: 'Jakarta Timur, DKI Jakarta',
+    latitude: -6.3227,
+    longitude: 106.8998,
     createdAt: '2026-11-15T08:00:00.000Z',
   },
 ];

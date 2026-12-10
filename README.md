@@ -1,21 +1,25 @@
 # Wakafin
 
-Aplikasi web penyaluran dan transparansi siklus hidup dana **Wakaf Melalui Uang** khusus Nazhir lokal (*Wakaf-First / Sharia-by-Design*) — Proyek Mata Kuliah **ICT dan Islam** (Kelompok 4, Semester 7 Tahun 2026).
+Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Nazhir lokal (*Wakaf-First / Sharia-by-Design*) — Proyek Mata Kuliah **ICT dan Islam** (Kelompok 4, Semester 7 Tahun 2026).
 
 ---
 
-## Status Pengembangan (Sprint 1–3 Selesai)
+## Fitur Utama yang Sudah Aktif
 
-- **Sprint 1 (Selesai):** Pondasi monorepo (`backend/` + `frontend/`), Prisma Schema 6 tabel PostgreSQL + seeder, REST API Auth & RBAC (`WAKIF`/`NAZHIR`), serta antarmuka publik & Auth (React Vite + Tailwind v4).
-- **Sprint 2 (Selesai):** CRUD Kampanye + Upload Banner Supabase Storage, Kalkulator Paket Aset, Checkout Ikrar Wakaf + Midtrans Snap Sandbox + Webhook SHA-512 + Fallback *Cek Status* + ACID Settlement Idempoten (`SELECT ... FOR UPDATE`).
-- **Sprint 3 (Selesai):** Sertifikat Ikrar Digital (`qrcode.react` + CSS `@media print`), Verifikasi QR Publik (`/verify/:code`), Buku Kas Transparansi + Upload Nota, Timeline Siklus Hidup Aset + Upload Foto, Penanganan Deadline (`closure_note`), **Pembaruan Otomatis Near Real-Time (*Short Polling* 15 detik + *Page Visibility API*)** via `useLiveCampaignUpdates`, serta Dashboard Analitik Nazhir (**Recharts**).
+- **Beranda Editorial & Profil Lembaga:** Hero Spotlight Slider dinamis dari database, katalog program wakaf dengan lokasi 5 wilayah Nusantara, pencapaian nyata real-time, cerita & doa para wakif, serta halaman **Tentang Kami** (`/tentang-kami`).
+- **Peta Sebaran Program Nusantara (`/peta-program`):** Peta Indonesia interaktif berbasis **Leaflet** (gratis tanpa API key) dengan pin warna per status program, filter wilayah, popup kartu program lengkap, dan daftar lokasi dengan navigasi *flyTo*.
+- **Kalkulator Wakaf Hibrida:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** (`−/+`), dilengkapi pencegahan *overfunding* (`sisa_target`).
+- **Akad Ikrar & Midtrans Snap Sandbox:** Persetujuan wajib Lafaz Ikrar Wakaf Digital, opsi anonim publik (*Hamba Allah*, nama asli tetap sah di sertifikat), pembayaran Snap Sandbox, webhook SHA-512, tombol fallback **Cek Status Pembayaran**, serta transaksi ACID idempoten (`SELECT ... FOR UPDATE`).
+- **Sertifikat Digital & Verifikasi QR Publik:** Terbit otomatis saat transaksi lunas (`SETTLEMENT`), cetak/simpan PDF via CSS `@media print`, dan verifikasi publik tanpa login di `/verify` atau `/verify/:code`.
+- **Transparansi Program & Analitik Publik:** Buku Kas masuk-keluar (+ upload nota), Timeline Siklus Hidup Aset (+ upload foto lapangan & catatan penyesuaian penutupan), **Pembaruan Otomatis (*Short Polling* 15 detik + *Page Visibility API*)**, serta tab **Analitik Program** (Tren Harian/Mingguan, Top-5 Provinsi/Kota, dan Kesehatan Dana Program).
+- **Dashboard Wakif & Panel Nazhir:** Riwayat wakaf & sertifikat Wakif (`/dashboard`), serta Panel Pengelola Nazhir (`/nazhir`) untuk CRUD program (termasuk lokasi & koordinat), pencatatan pengeluaran + nota, update milestone, kelola tenggat/penutupan, dan analitik agregat lintas program.
 
 ---
 
 ## Tech Stack
 
-- **Frontend (`frontend/`):** React 19 (Vite) · Tailwind CSS v4 · React Router · Axios · Recharts · `qrcode.react` · `@phosphor-icons/react` · Vitest
-- **Backend (`backend/`):** Node.js (ESM) · Express.js · Prisma ORM · Zod · `bcryptjs` · JWT · `multer` (`memoryStorage`) · Vitest + Supertest
+- **Frontend (`frontend/`):** React 19 (Vite 6) · Tailwind CSS v4 · React Router 7 · Axios · Recharts · Leaflet · `qrcode.react` · `@phosphor-icons/react` · Vitest
+- **Backend (`backend/`):** Node.js v20+ / v24 (ESM) · Express.js · Prisma ORM v6 · Zod · `bcryptjs` · JWT · `multer` (`memoryStorage`) · Vitest + Supertest
 - **Database & Storage:** Supabase (PostgreSQL + Storage REST API)
 - **Payment Gateway:** Midtrans Snap Sandbox (Webhook SHA-512 + Fallback API *Cek Status*)
 
@@ -26,84 +30,189 @@ Aplikasi web penyaluran dan transparansi siklus hidup dana **Wakaf Melalui Uang*
 ```text
 Wakafin/
 ├── backend/
-│   ├── prisma/           # schema.prisma (6 tabel + 5 composite index) & seed.js
-│   ├── src/              # config, lib (prisma, supabase, midtrans), middlewares, validators,
-│   │                     # repositories, services, controllers, routes, utils
-│   └── tests/            # Automated tests T1–T10 (Vitest + Supertest)
+│   ├── prisma/           # schema.prisma, migrations/, seedData.js, seed.js
+│   ├── src/              # config, lib (prisma, supabase, midtrans), middlewares,
+│   │                     # validators, repositories, services, controllers, routes, utils
+│   └── tests/            # Automated tests backend (Vitest + Supertest)
 ├── frontend/
-│   ├── src/              # pages, components (layout, campaign, checkout, certificate, nazhir),
-│   │                     # hooks (useLiveCampaignUpdates), context, services, mocks, utils
-│   └── tests/            # Unit tests formatters, UnitCalculator, & T11 Short Polling (Vitest)
-├── .gitignore            # Mengabaikan docs/, .env, node_modules/, dist/
+│   ├── public/           # favicon.svg
+│   ├── src/              # pages, components (layout, home, campaign, checkout,
+│   │                     # certificate, analytics, nazhir), hooks, context, services, mocks, utils
+│   └── tests/            # Unit tests frontend (Vitest)
+├── .gitignore
 └── README.md
 ```
 
 ---
 
-## Cara Menjalankan di Lokal (Quick Start)
+## Prasyarat Sebelum Menjalankan di Lokal
 
-### 1. Menjalankan Backend API
+1. **Node.js** versi **20 LTS atau 24 LTS** (`node -v`) dan **npm** (`npm -v`).
+2. **Proyek Supabase** aktif:
+   - Salin **Transaction Pooler URL** (port `6543`, untuk `DATABASE_URL`) dan **Session Pooler / Direct URL** (port `5432`, untuk `DIRECT_URL`).
+   - Buat 1 bucket Storage bernama **`wakafin-assets`** dengan visibilitas **Public** (untuk banner program, nota pengeluaran, dan foto milestone).
+   - Salin **Project URL** (`SUPABASE_URL`) dan **Secret / Service Role Key** (`SUPABASE_SERVICE_ROLE_KEY`).
+3. **Akun Midtrans Sandbox** (mode *Sandbox*):
+   - Salin **Server Key** (`Mid-server-...`) dan **Client Key** (`Mid-client-...`) dari *Midtrans Dashboard → Settings → Access Keys*.
 
-```powershell
+---
+
+## Cara Menjalankan di Lokal (Setup Pertama Kali)
+
+> **Penting:** Selalu pastikan Anda berada di dalam folder **`backend/`** saat menjalankan perintah Prisma atau seed, dan di dalam folder **`frontend/`** saat menjalankan Vite. Jangan menjalankan `npx prisma` dari folder root `Wakafin/`.
+
+### Langkah 1 — Setup & Jalankan Backend (`http://localhost:5000`)
+
+Buka **Terminal 1**, masuk ke folder `backend`:
+
+```bash
 cd backend
-Copy-Item .env.example .env
-npm install
-npx prisma generate
 ```
 
-Edit `backend/.env` dan isi `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_*`, serta `MIDTRANS_*`, lalu jalankan:
+Salin file contoh environment:
+- **Git Bash / macOS / Linux:**
+  ```bash
+  cp .env.example .env
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
 
-```powershell
-npx prisma migrate dev --name init
+Buka `backend/.env` dan lengkapi variabel berikut:
+
+| Variabel | Keterangan |
+|---|---|
+| `PORT` | Port API lokal (default `5000`) |
+| `FRONTEND_URL` | URL frontend untuk CORS (default `http://localhost:5173`) |
+| `DATABASE_URL` | Connection string PostgreSQL Supabase port `6543` (`?pgbouncer=true`) |
+| `DIRECT_URL` | Connection string PostgreSQL Supabase port `5432` (untuk migrasi Prisma) |
+| `JWT_SECRET` | String acak minimal 32 karakter untuk token login |
+| `SUPABASE_URL` | URL proyek Supabase (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key / service role key Supabase (hanya di backend, jangan ke frontend) |
+| `SUPABASE_BUCKET` | Nama bucket public di Supabase Storage (`wakafin-assets`) |
+| `MIDTRANS_SERVER_KEY` | Server Key Midtrans Sandbox (`Mid-server-...`) |
+| `MIDTRANS_CLIENT_KEY` | Client Key Midtrans Sandbox (`Mid-client-...`) |
+| `MIDTRANS_SIGNATURE_KEY` | *(Opsional)* Isi jika *Signature Secret Key* berbeda dari *Server Key* |
+| `MIDTRANS_IS_PRODUCTION` | `false` untuk mode Sandbox |
+
+Setelah `backend/.env` disimpan, jalankan perintah berikut **dari dalam folder `backend/`**:
+
+```bash
+npm install
+npm run db:generate
+npx prisma migrate deploy
 npm run db:seed
 npm run dev
 ```
 
-Verifikasi: `http://localhost:5000/api/health`
+Verifikasi backend menyala dengan membuka `http://localhost:5000/api/health` (harus mengembalikan status `200 OK`).
 
-### 2. Menjalankan Frontend
+> **Catatan:** Perintah `npm run db:seed` bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Dataset awal mengisi 8 akun, 5 program wakaf lintas 5 wilayah Indonesia, 20 transaksi (termasuk contoh wakaf mikro Rp 10.000 & Rp 25.000), 17 sertifikat, 23 entri Buku Kas, dan 10 milestone aset.
 
-```powershell
+---
+
+### Langkah 2 — Setup & Jalankan Frontend (`http://localhost:5173`)
+
+Buka **Terminal 2** (biarkan Terminal 1 tetap berjalan), masuk ke folder `frontend`:
+
+```bash
 cd frontend
-Copy-Item .env.example .env
+```
+
+Salin file contoh environment:
+- **Git Bash / macOS / Linux:**
+  ```bash
+  cp .env.example .env
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
+
+Buka `frontend/.env` dan pastikan isinya sesuai:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+VITE_MIDTRANS_CLIENT_KEY=Mid-client-xxxx
+VITE_MIDTRANS_SNAP_URL=https://app.sandbox.midtrans.com/snap/snap.js
+```
+
+*(Ganti `Mid-client-xxxx` dengan Client Key Midtrans Sandbox milik Anda.)*
+
+Lalu install dependensi dan jalankan dev server:
+
+```bash
 npm install
 npm run dev
 ```
 
-Buka browser: `http://localhost:5173`
+Buka browser ke **`http://localhost:5173`**.
 
 ---
 
-## Koreografi Demo 2 Perangkat (Gelar Karya)
+## Cara Menjalankan Harian (Setelah Setup Pertama Selesai)
 
-1. **Perangkat 1 (Layar Publik / Wakif):** Buka halaman detail program (`/campaigns/<slug>`), masuk ke tab **Buku Kas Transparansi** atau **Timeline Siklus Aset**. Pastikan indikator **`Pembaruan Otomatis Aktif`** terlihat.
-2. **Perangkat 2 (Panel Admin / Nazhir):** Login sebagai Nazhir (`nazhir@wakafin.id`), buka `/nazhir`, lalu unggah **Catat Pengeluaran + Foto Nota** atau **Update Milestone + Foto Lapangan**.
-3. **Hasil Live (Tanpa F5):** Dalam **≤ 15 detik**, layar Perangkat 1 otomatis menampilkan data baru beserta banner notifikasi pembaruan — dan berhenti polling saat tab browser tidak aktif (*Page Visibility API*).
-4. **Demo QR Sertifikat:** Buka `/dashboard` Wakif → klik **Cetak Sertifikat** → scan QR Code dari HP untuk membuka `/verify/:code` secara publik (< 2 detik tanpa login).
+Jika `.env`, migrasi, dan seed sudah pernah dijalankan sebelumnya, cukup buka **2 terminal** dari folder root `Wakafin/`:
+
+**Terminal 1 — Backend:**
+```bash
+cd backend
+npm run dev
+```
+
+**Terminal 2 — Frontend:**
+```bash
+cd frontend
+npm run dev
+```
 
 ---
 
-## Akun Contoh (Setelah `npm run db:seed`)
+## Akun Demo (Setelah `npm run db:seed`)
 
-| Role | Email | Password |
-|---|---|---|
-| **Admin / Nazhir** | `nazhir@wakafin.id` | `Nazhir123!` |
-| **Wakif 1** | `wakif1@wakafin.id` | `Wakif123!` |
-| **Wakif 2** | `wakif2@wakafin.id` | `Wakif123!` |
+| Role | Email | Password | Akses Utama |
+|---|---|---|---|
+| **Admin / Nazhir** | `nazhir@wakafin.id` | `Nazhir123!` | Panel Nazhir (`/nazhir`), CRUD Program, Buku Kas, Milestone, Analitik Global |
+| **Wakif 1** | `wakif1@wakafin.id` | `Wakif123!` | Dashboard Wakif (`/dashboard`), punya transaksi `PENDING` & sertifikat `WKF-2026-DEMO01` / `DEMO17` |
+| **Wakif 2 – 7** | `wakif2@wakafin.id` s.d. `wakif7@wakafin.id` | `Wakif123!` | Simulasi Wakif lintas provinsi/kota |
+
+**Contoh Kode Sertifikat Publik (tanpa login di `/verify`):**
+- `WKF-2026-DEMO01` *(transaksi paket, anonim di daftar publik)*
+- `WKF-2026-DEMO17` *(transaksi patungan mikro Rp 10.000)*
 
 ---
 
-## Pengujian Otomatis (`T1–T11`) & Build Verification
+## Pengujian Otomatis & Build Verification
 
-```powershell
-# Backend tests (T1–T10 — tidak butuh koneksi DB)
+```bash
+# Backend tests (7 file, 37 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 
-# Frontend tests (formatters, UnitCalculator, T11 Short Polling) & Build
+# Frontend tests (4 file, 15 test) & Production Build
 cd frontend
 npm test
 npm run build
 ```
 
-> **Keamanan:** Jangan pernah menaruh file `.env` atau kredensial asli ke dalam Git.
+---
+
+## Troubleshooting Umum di Lokal
+
+1. **Error `prisma@8` atau `Cannot find module .../Wakafin/prisma/seed.js`:**
+   - Penyebab: Perintah dijalankan di folder root `Wakafin/`, bukan di dalam `backend/`.
+   - Solusi: Jalankan `cd backend` terlebih dahulu, lalu pakai script lokal `npm run db:generate` dan `npm run db:seed`.
+2. **Error `listen EADDRINUSE: address already in use :::5000`:**
+   - Penyebab: Sudah ada server backend lain yang masih aktif di port `5000`.
+   - Solusi: Tutup terminal backend sebelumnya (`Ctrl + C`) sebelum menjalankan `npm run dev` lagi.
+3. **Error `EPERM: operation not permitted, rename ... query_engine-windows.dll.node` saat `db:generate` di Windows:**
+   - Penyebab: Server `npm run dev` backend sedang berjalan dan mengunci file engine Prisma.
+   - Solusi: Tekan `Ctrl + C` di terminal backend, jalankan `npm run db:generate`, lalu nyalakan lagi `npm run dev`.
+4. **Status pembayaran Midtrans Sandbox masih `Menunggu Pembayaran` di `localhost`:**
+   - Penyebab: Midtrans tidak bisa mengirim webhook langsung ke `localhost` tanpa tunnel (ngrok).
+   - Solusi: Buka `/dashboard` → klik tombol **Cek Status Pembayaran** pada transaksi terkait; sistem langsung memverifikasi ke Midtrans API dan menerbitkan sertifikat secara atomik.
+
+---
+
+> **Keamanan:** Jangan pernah melakukan commit file `.env` atau menyebarkan kredensial Supabase/Midtrans ke repositori Git.

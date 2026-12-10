@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarBlank, ArrowRight, Users } from '@phosphor-icons/react';
+import { CalendarBlank, ArrowRight, Users, MapPin } from '@phosphor-icons/react';
 import {
   formatRupiah,
   hitungPersen,
@@ -29,6 +29,13 @@ export function CampaignCard({ campaign }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
+        {campaign.location_name && (
+          <p className="mb-1.5 inline-flex items-center gap-1 text-xs font-medium text-brand">
+            <MapPin size={13} weight="fill" className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{campaign.location_name}</span>
+          </p>
+        )}
+
         <h3 className="text-lg font-bold leading-snug tracking-tight text-ink line-clamp-2">
           {campaign.title}
         </h3>
@@ -44,7 +51,7 @@ export function CampaignCard({ campaign }) {
           setara <strong>{campaign.unit_name}</strong>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-auto pt-5">
           <div className="flex items-baseline justify-between gap-2 text-sm">
             <span className="font-mono font-semibold text-ink tabular-nums">
               {formatRupiah(campaign.collected_amount)}

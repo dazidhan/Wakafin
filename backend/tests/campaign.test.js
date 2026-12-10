@@ -163,4 +163,57 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
     expect(detailRes.status).toBe(200);
     expect(detailRes.body.data.campaign.recent_donors[0].display_name).toBe('Hamba Allah');
   });
+
+  it('Geo Coordinates: NAZHIR can save & update optional location_name/latitude/longitude and rejects half-coordinates (400)', async () => {
+    const createRes = await request(app)
+      .post('/api/campaigns')
+      .set('Authorization', `Bearer ${nazhirToken}`)
+      .send({
+        title: 'Wakaf Sumur Bor Tanah Datar',
+        description: 'Pengadaan sumur bor air bersih untuk masyarakat nagari.',
+        target_amount: 10000000,
+        unit_name: '1 Meter Pipa',
+        unit_price: 100000,
+        deadline: '2026-12-31T23:59:59.000Z',
+        nazhir_contact: 'nazhir@wakafin.id',
+        location_name: 'Kabupaten Tanah Datar, Sumatera Barat',
+        latitude: -0.4642,
+        longitude: 100.588,
+      });
+
+    expect(createRes.status).toBe(201);
+    const created = createRes.body.data.campaign;
+    expect(created.location_name).toBe('Kabupaten Tanah Datar, Sumatera Barat');
+    expect(created.latitude).toBeCloseTo(-0.4642);
+    expect(created.longitude).toBeCloseTo(100.588);
+
+    // Update coordinates
+    const patchRes = await request(app)
+      .patch(`/api/campaigns/${created.id}`)
+      .set('Authorization', `Bearer ${nazhirToken}`)
+      .send({
+        location_name: 'Kota Banjarmasin, Kalimantan Selatan',
+        latitude: -3.3194,
+        longitude: 114.5908,
+      });
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.data.campaign.location_name).toBe('Kota Banjarmasin, Kalimantan Selatan');
+    expect(patchRes.body.data.campaign.latitude).toBeCloseTo(-3.3194);
+
+    // Reject latitude without longitude
+    const invalidGeo = await request(app)
+      .post('/api/campaigns')
+      .set('Authorization', `Bearer ${nazhirToken}`)
+      .send({
+        title: 'Wakaf Koordinat Tidak Lengkap',
+        description: 'Uji validasi koordinat parsial.',
+        target_amount: 1000000,
+        unit_name: '1 Paket',
+        unit_price: 100000,
+        deadline: '2026-12-31T23:59:59.000Z',
+        nazhir_contact: 'nazhir@wakafin.id',
+        latitude: -6.2,
+      });
+    expect(invalidGeo.status).toBe(400);
+  });
 });

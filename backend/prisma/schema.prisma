@@ -69,6 +69,9 @@ model Campaign {
   deadline        DateTime         @db.Timestamptz(6)
   closureNote     String?          @map("closure_note") @db.Text
   nazhirContact   String           @map("nazhir_contact") @db.VarChar(200)
+  locationName    String?          @map("location_name") @db.VarChar(160)
+  latitude        Float?
+  longitude       Float?
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
 
   donations       Donation[]

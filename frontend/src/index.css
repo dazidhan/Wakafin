@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color Consistency Lock — Forest Emerald + Clean Neutral */
-  --color-brand: #0f5132;
-  --color-brand-hover: #0b3d26;
-  --color-brand-soft: #ecfdf5;
-  --color-brand-border: #a7f3d0;
+  /* Color Consistency Lock — Warm Burnished Gold + Warm Ivory Editorial (WCAG AA) */
+  --color-brand: #9a6b16;
+  --color-brand-hover: #7c530e;
+  --color-brand-soft: #fbf5e6;
+  --color-brand-border: #e7d5a7;
+  --color-accent-honey: #f4c95d;
 
+  /* Warm Stone / Ivory Neutrals (harmonious with gold — no cool slate clash) */
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-surface-muted: #f1f5f9;
-  --color-border: #e2e8f0;
+  --color-surface-subtle: #faf7f0;
+  --color-surface-muted: #f2ece0;
+  --color-border: #e6dfd1;
 
-  --color-ink: #0f172a;
-  --color-ink-secondary: #334155;
-  --color-ink-muted: #64748b;
+  --color-ink: #1c1917;
+  --color-ink-secondary: #57534e;
+  --color-ink-muted: #78716c;
 
+  /* Semantic Status Tokens (gentle emerald reserved for Lunas / Terverifikasi / Aset Aktif) */
+  --color-status-success-bg: #ecfdf5;
+  --color-status-success-text: #166534;
+  --color-status-success-border: #bbf7d0;
   --color-status-amber-bg: #fef3c7;
   --color-status-amber-text: #92400e;
   --color-status-teal-bg: #e6f4f7;
@@ -34,6 +40,12 @@
     color: var(--color-ink);
     background-color: var(--color-surface);
     scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   .tabular-nums {
@@ -58,6 +70,6 @@
   }
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #1c1917 !important;
   }
 }

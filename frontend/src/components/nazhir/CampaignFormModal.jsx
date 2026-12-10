@@ -12,6 +12,9 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     unit_price: '',
     deadline: '',
     nazhir_contact: '',
+    location_name: '',
+    latitude: '',
+    longitude: '',
     banner_url: '',
   });
   const [file, setFile] = useState(null);
@@ -27,6 +30,15 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
         unit_price: String(initialData.unit_price || ''),
         deadline: initialData.deadline ? initialData.deadline.slice(0, 10) : '',
         nazhir_contact: initialData.nazhir_contact || '',
+        location_name: initialData.location_name || '',
+        latitude:
+          initialData.latitude !== null && initialData.latitude !== undefined
+            ? String(initialData.latitude)
+            : '',
+        longitude:
+          initialData.longitude !== null && initialData.longitude !== undefined
+            ? String(initialData.longitude)
+            : '',
         banner_url: initialData.banner_url || '',
       });
     } else {
@@ -38,6 +50,9 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
         unit_price: '',
         deadline: '',
         nazhir_contact: '',
+        location_name: '',
+        latitude: '',
+        longitude: '',
         banner_url: '',
       });
     }
@@ -69,6 +84,13 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     e.preventDefault();
     setLocalError('');
 
+    const hasLat = form.latitude.trim() !== '';
+    const hasLng = form.longitude.trim() !== '';
+    if (hasLat !== hasLng) {
+      setLocalError('Latitude dan longitude harus diisi bersamaan jika menyertakan titik peta');
+      return;
+    }
+
     const fd = new FormData();
     fd.append('title', form.title);
     fd.append('description', form.description);
@@ -77,6 +99,16 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     fd.append('unit_price', form.unit_price);
     fd.append('deadline', new Date(`${form.deadline}T23:59:59.000Z`).toISOString());
     fd.append('nazhir_contact', form.nazhir_contact);
+    if (form.location_name.trim() !== '' || initialData) {
+      fd.append('location_name', form.location_name.trim());
+    }
+    if (hasLat && hasLng) {
+      fd.append('latitude', form.latitude.trim());
+      fd.append('longitude', form.longitude.trim());
+    } else if (initialData) {
+      fd.append('latitude', '');
+      fd.append('longitude', '');
+    }
     if (file) {
       fd.append('banner', file);
     } else if (form.banner_url) {
@@ -227,6 +259,59 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               placeholder="Contoh: nazhir@wakafin.id | WA 0812-3456-7890"
               className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
+          </div>
+
+          <div className="space-y-3 rounded-md border border-border bg-surface-subtle p-3.5">
+            <p className="text-xs font-semibold text-ink">Lokasi &amp; Titik Peta Program (Opsional)</p>
+            <div className="space-y-1.5">
+              <label htmlFor="camp-location" className="block text-xs font-semibold text-ink-secondary">
+                Nama Wilayah / Kota
+              </label>
+              <input
+                id="camp-location"
+                type="text"
+                value={form.location_name}
+                onChange={(e) => setForm({ ...form, location_name: e.target.value })}
+                placeholder="Contoh: Kabupaten Bandung, Jawa Barat"
+                className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="camp-lat" className="block text-xs font-semibold text-ink-secondary">
+                  Latitude (-90 s.d. 90)
+                </label>
+                <input
+                  id="camp-lat"
+                  type="number"
+                  step="any"
+                  min={-90}
+                  max={90}
+                  value={form.latitude}
+                  onChange={(e) => setForm({ ...form, latitude: e.target.value })}
+                  placeholder="-7.0128"
+                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="camp-lng" className="block text-xs font-semibold text-ink-secondary">
+                  Longitude (-180 s.d. 180)
+                </label>
+                <input
+                  id="camp-lng"
+                  type="number"
+                  step="any"
+                  min={-180}
+                  max={180}
+                  value={form.longitude}
+                  onChange={(e) => setForm({ ...form, longitude: e.target.value })}
+                  placeholder="107.6144"
+                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="space-y-1.5">

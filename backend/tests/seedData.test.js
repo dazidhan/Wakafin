@@ -67,4 +67,18 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
       DEMO_MILESTONES.some((m) => m.campaignId === closed.id && m.phase === 'PENUTUPAN')
     ).toBe(true);
   });
+
+  it('provides valid Indonesian geo coordinates across 5 distinct regions for Peta Project', () => {
+    const locations = new Set();
+    for (const c of DEMO_CAMPAIGNS) {
+      expect(typeof c.locationName).toBe('string');
+      expect(c.locationName.length).toBeGreaterThanOrEqual(5);
+      expect(c.latitude).toBeGreaterThanOrEqual(-11);
+      expect(c.latitude).toBeLessThanOrEqual(6);
+      expect(c.longitude).toBeGreaterThanOrEqual(95);
+      expect(c.longitude).toBeLessThanOrEqual(141);
+      locations.add(c.locationName);
+    }
+    expect(locations.size).toBe(5);
+  });
 });

@@ -14,6 +14,12 @@ import { VerifyCertificatePage } from './pages/VerifyCertificatePage.jsx';
 const CampaignDetailPage = lazy(() =>
   import('./pages/CampaignDetailPage.jsx').then((m) => ({ default: m.CampaignDetailPage }))
 );
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage.jsx').then((m) => ({ default: m.AboutPage }))
+);
+const ProjectMapPage = lazy(() =>
+  import('./pages/ProjectMapPage.jsx').then((m) => ({ default: m.ProjectMapPage }))
+);
 const WakifDashboardPage = lazy(() =>
   import('./pages/WakifDashboardPage.jsx').then((m) => ({ default: m.WakifDashboardPage }))
 );
@@ -44,6 +50,8 @@ export function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/campaigns/:slug" element={<CampaignDetailPage />} />
+                <Route path="/peta-program" element={<ProjectMapPage />} />
+                <Route path="/tentang-kami" element={<AboutPage />} />
                 <Route path="/verify" element={<VerifySearchPage />} />
                 <Route path="/verify/:code" element={<VerifyCertificatePage />} />
                 <Route path="/login" element={<LoginPage />} />

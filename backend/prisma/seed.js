@@ -52,6 +52,9 @@ async function main() {
       deadline: new Date(c.deadline),
       closureNote: c.closureNote,
       nazhirContact: c.nazhirContact,
+      locationName: c.locationName ?? null,
+      latitude: c.latitude ?? null,
+      longitude: c.longitude ?? null,
       createdAt: new Date(c.createdAt),
     })),
   });
@@ -143,8 +146,8 @@ async function main() {
     })),
   });
 
-  // 7. Re-sync collectedAmount from actual SETTLEMENT donations for each demo campaign
-  //    (ensures incremental seeds like micro-wakaf additions stay 100% consistent in accounting)
+  // 7. Re-sync collectedAmount & geo coordinates for each demo campaign
+  //    (ensures incremental seeds like micro-wakaf & Peta Project stay 100% consistent)
   const settledAgg = await prisma.donation.groupBy({
     by: ['campaignId'],
     where: {
@@ -153,11 +156,18 @@ async function main() {
     },
     _sum: { amount: true },
   });
-  for (const row of settledAgg) {
-    const sumAmount = row._sum.amount ?? BigInt(0);
+  const settledByCampaign = new Map(
+    settledAgg.map((row) => [row.campaignId, row._sum.amount ?? BigInt(0)])
+  );
+  for (const c of DEMO_CAMPAIGNS) {
     await prisma.campaign.update({
-      where: { id: row.campaignId },
-      data: { collectedAmount: sumAmount },
+      where: { id: c.id },
+      data: {
+        collectedAmount: settledByCampaign.get(c.id) ?? BigInt(c.collectedAmount),
+        locationName: c.locationName ?? null,
+        latitude: c.latitude ?? null,
+        longitude: c.longitude ?? null,
+      },
     });
   }
 

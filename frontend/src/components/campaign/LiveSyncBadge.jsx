@@ -14,7 +14,7 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-subtle px-3.5 py-2.5 text-xs">
         <div className="flex items-center gap-2 text-ink-secondary">
           <span
-            className="inline-block h-2 w-2 rounded-full bg-brand"
+            className="inline-block h-2 w-2 rounded-full bg-status-success-text"
             aria-hidden="true"
           />
           <span className="font-semibold text-ink">Pembaruan Otomatis Aktif</span>

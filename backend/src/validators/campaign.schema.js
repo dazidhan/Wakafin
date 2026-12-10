@@ -5,6 +5,52 @@ const positiveMoney = z.coerce
   .int('Nominal harus berupa bilangan bulat rupiah.')
   .positive('Nominal harus lebih dari 0.');
 
+const optionalLocationName = z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val === null) return null;
+    const trimmed = String(val).trim();
+    return trimmed === '' ? null : trimmed;
+  },
+  z
+    .string()
+    .min(2, 'Nama lokasi minimal 2 karakter.')
+    .max(160, 'Nama lokasi maksimal 160 karakter.')
+    .nullable()
+    .optional()
+);
+
+function optionalCoordinate(min, max, label) {
+  return z.preprocess(
+    (val) => {
+      if (val === undefined) return undefined;
+      if (val === null || String(val).trim() === '') return null;
+      return val;
+    },
+    z.coerce
+      .number({ invalid_type_error: `${label} harus berupa angka desimal.` })
+      .min(min, `${label} harus di antara ${min} hingga ${max}.`)
+      .max(max, `${label} harus di antara ${min} hingga ${max}.`)
+      .nullable()
+      .optional()
+  );
+}
+
+const optionalLatitude = optionalCoordinate(-90, 90, 'Latitude');
+const optionalLongitude = optionalCoordinate(-180, 180, 'Longitude');
+
+function validateCoordinatePair(data, ctx) {
+  const hasLat = typeof data.latitude === 'number';
+  const hasLng = typeof data.longitude === 'number';
+  if (hasLat !== hasLng) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: [hasLat ? 'longitude' : 'latitude'],
+      message: 'Latitude dan longitude harus diisi bersamaan jika menyertakan titik peta.',
+    });
+  }
+}
+
 export const campaignQuerySchema = z.object({
   status: z.enum(['PENGGALANGAN', 'TERDANAI', 'AKTIF', 'DITUTUP']).optional(),
 });
@@ -36,10 +82,19 @@ export const createCampaignSchema = z
       .trim()
       .min(5, 'Kontak resmi Nazhir minimal 5 karakter.')
       .max(200),
+    location_name: optionalLocationName,
+    latitude: optionalLatitude,
+    longitude: optionalLongitude,
   })
-  .refine((data) => data.target_amount >= data.unit_price, {
-    message: 'Target dana harus lebih besar atau sama dengan harga per unit.',
-    path: ['target_amount'],
+  .superRefine((data, ctx) => {
+    if (data.target_amount < data.unit_price) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['target_amount'],
+        message: 'Target dana harus lebih besar atau sama dengan harga per unit.',
+      });
+    }
+    validateCoordinatePair(data, ctx);
   });
 
 export const updateCampaignSchema = z
@@ -55,5 +110,13 @@ export const updateCampaignSchema = z
       .refine((val) => !Number.isNaN(Date.parse(val)), 'Format tanggal deadline tidak valid.')
       .optional(),
     nazhir_contact: z.string().trim().min(5).max(200).optional(),
+    location_name: optionalLocationName,
+    latitude: optionalLatitude,
+    longitude: optionalLongitude,
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (data.latitude !== undefined || data.longitude !== undefined) {
+      validateCoordinatePair(data, ctx);
+    }
+  });

@@ -18,7 +18,7 @@ import {
   formatShortDateID,
 } from '../../utils/formatters.js';
 
-const BREAKDOWN_COLORS = ['#64748b', '#0f5132', '#0d9488', '#15803d'];
+const BREAKDOWN_COLORS = ['#78716c', '#9a6b16', '#0f766e', '#166534'];
 
 function truncateLabel(text, maxLen = 18) {
   const str = String(text || '');
@@ -225,17 +225,17 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
           <div className="mt-5 h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={activeTrend} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
                 <XAxis
                   dataKey={effectiveTrendMode === 'WEEKLY' ? 'label' : 'date'}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#78716c' }}
                   tickFormatter={(v) =>
                     effectiveTrendMode === 'DAILY' ? formatShortDateID(v) : v
                   }
                 />
                 <YAxis
                   width={68}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#78716c' }}
                   tickFormatter={(v) => formatRupiahCompact(v)}
                 />
                 <Tooltip content={<TrendTooltip mode={effectiveTrendMode} />} />
@@ -243,8 +243,8 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
                   type="monotone"
                   dataKey="amount"
                   name="Dana Masuk"
-                  stroke="#0f5132"
-                  fill="#ecfdf5"
+                  stroke="#9a6b16"
+                  fill="#fbf5e6"
                   strokeWidth={2}
                 />
               </AreaChart>
@@ -309,24 +309,24 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
                 layout="vertical"
                 margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
                 <XAxis
                   type="number"
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#78716c' }}
                   tickFormatter={(v) => formatRupiahCompact(v)}
                 />
                 <YAxis
                   type="category"
                   dataKey="region"
                   width={120}
-                  tick={{ fontSize: 11, fill: '#0f172a' }}
+                  tick={{ fontSize: 11, fill: '#1c1917' }}
                   tickFormatter={(v) => truncateLabel(v, 18)}
                 />
                 <Tooltip content={<RegionTooltip />} />
                 <Bar
                   dataKey="total_amount"
                   name="Total Wakaf"
-                  fill="#0f5132"
+                  fill="#9a6b16"
                   radius={[0, 4, 4, 0]}
                 />
               </BarChart>
@@ -348,11 +348,11 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
           <div className="mt-5 h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={fundBreakdown} margin={{ top: 8, right: 16, left: 4, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#334155' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#57534e' }} />
                 <YAxis
                   width={68}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#78716c' }}
                   tickFormatter={(v) => formatRupiahCompact(v)}
                 />
                 <Tooltip content={<BreakdownTooltip />} />

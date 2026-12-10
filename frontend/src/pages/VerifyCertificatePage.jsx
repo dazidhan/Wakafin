@@ -44,11 +44,16 @@ export function VerifyCertificatePage() {
           <div className="h-32 w-full animate-pulse rounded bg-surface-muted" />
         </div>
       ) : isValid && data ? (
-        <section className="rounded-lg border border-brand-border bg-surface p-6 sm:p-8">
+        <section className="rounded-lg border border-status-success-border bg-surface p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <CheckCircle size={28} weight="fill" className="shrink-0 text-brand" aria-hidden="true" />
+            <CheckCircle
+              size={28}
+              weight="fill"
+              className="shrink-0 text-status-success-text"
+              aria-hidden="true"
+            />
             <div>
-              <span className="inline-flex rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand">
+              <span className="inline-flex rounded-full bg-status-success-bg px-3 py-0.5 text-xs font-semibold text-status-success-text border border-status-success-border">
                 Sertifikat Sah &amp; Terverifikasi
               </span>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">

@@ -243,17 +243,17 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
             <div className="mt-5 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={activeTrend} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
                   <XAxis
                     dataKey={effectiveTrendMode === 'WEEKLY' ? 'label' : 'date'}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: '#78716c' }}
                     tickFormatter={(v) =>
                       effectiveTrendMode === 'DAILY' ? formatShortDateID(v) : v
                     }
                   />
                   <YAxis
                     width={68}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: '#78716c' }}
                     tickFormatter={(v) => formatRupiahCompact(v)}
                   />
                   <Tooltip content={<TrendTooltip mode={effectiveTrendMode} />} />
@@ -261,8 +261,8 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                     type="monotone"
                     dataKey="amount"
                     name="Dana Masuk"
-                    stroke="#0f5132"
-                    fill="#ecfdf5"
+                    stroke="#9a6b16"
+                    fill="#fbf5e6"
                     strokeWidth={2}
                   />
                 </AreaChart>
@@ -326,24 +326,24 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                   layout="vertical"
                   margin={{ top: 8, right: 16, left: 8, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
                   <XAxis
                     type="number"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
+                    tick={{ fontSize: 11, fill: '#78716c' }}
                     tickFormatter={(v) => formatRupiahCompact(v)}
                   />
                   <YAxis
                     type="category"
                     dataKey="region"
                     width={118}
-                    tick={{ fontSize: 11, fill: '#0f172a' }}
+                    tick={{ fontSize: 11, fill: '#1c1917' }}
                     tickFormatter={(v) => truncateLabel(v, 18)}
                   />
                   <Tooltip content={<RegionTooltip />} />
                   <Bar
                     dataKey="total_amount"
                     name="Total Wakaf"
-                    fill="#0f5132"
+                    fill="#9a6b16"
                     radius={[0, 4, 4, 0]}
                   />
                 </BarChart>
@@ -371,15 +371,15 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 data={campaignPerformance}
                 margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e6dfd1" />
                 <XAxis
                   dataKey="shortTitle"
-                  tick={{ fontSize: 11, fill: '#334155' }}
+                  tick={{ fontSize: 11, fill: '#57534e' }}
                   interval={0}
                 />
                 <YAxis
                   width={68}
-                  tick={{ fontSize: 11, fill: '#64748b' }}
+                  tick={{ fontSize: 11, fill: '#78716c' }}
                   tickFormatter={(v) => formatRupiahCompact(v)}
                 />
                 <Tooltip content={<ProgramTooltip />} />
@@ -387,13 +387,13 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 <Bar
                   dataKey="collected_amount"
                   name="Dana Terkumpul"
-                  fill="#0f5132"
+                  fill="#9a6b16"
                   radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="disbursed_amount"
                   name="Tersalurkan ke Aset"
-                  fill="#0d9488"
+                  fill="#0f766e"
                   radius={[4, 4, 0, 0]}
                 />
               </BarChart>
