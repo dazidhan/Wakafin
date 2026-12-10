@@ -11,6 +11,7 @@ datasource db {
 enum Role {
   WAKIF
   NAZHIR
+  SUPER_ADMIN
 }
 
 enum CampaignStatus {
@@ -46,11 +47,13 @@ model User {
   passwordHash String?    @map("password_hash") @db.VarChar(255)
   googleId     String?    @unique @map("google_id") @db.VarChar(255)
   role         Role       @default(WAKIF)
+  isActive     Boolean    @default(true) @map("is_active")
   province     String?    @db.VarChar(100)
   city         String?    @db.VarChar(100)
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
 
   donations    Donation[]
+  auditLogs    AuditLog[]
 
   @@map("users")
 }
@@ -151,4 +154,21 @@ model AssetMilestone {
 
   @@index([campaignId, createdAt(sort: Desc)])
   @@map("asset_milestones")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  actorRole  Role     @map("actor_role")
+  action     String   @db.VarChar(64)
+  targetType String   @map("target_type") @db.VarChar(64)
+  targetId   String?  @map("target_id") @db.VarChar(100)
+  summary    String   @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
 }

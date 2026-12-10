@@ -12,7 +12,7 @@ Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Naz
 - **Akad Ikrar & Midtrans Snap Sandbox:** Persetujuan wajib Lafaz Ikrar Wakaf Digital, opsi anonim publik (*Hamba Allah*, nama asli tetap sah di sertifikat), pembayaran Snap Sandbox, webhook SHA-512, tombol fallback **Cek Status Pembayaran**, serta transaksi ACID idempoten (`SELECT ... FOR UPDATE`).
 - **Sertifikat Digital & Verifikasi QR Publik:** Terbit otomatis saat transaksi lunas (`SETTLEMENT`), cetak/simpan PDF via CSS `@media print`, dan verifikasi publik tanpa login di `/verify` atau `/verify/:code`.
 - **Transparansi Program & Analitik Publik:** Buku Kas masuk-keluar (+ upload nota), Timeline Siklus Hidup Aset (+ upload foto lapangan & catatan penyesuaian penutupan), **Pembaruan Otomatis (*Short Polling* 15 detik + *Page Visibility API*)**, serta tab **Analitik Program** (Tren Harian/Mingguan, Top-5 Provinsi/Kota, dan Kesehatan Dana Program).
-- **Dashboard Wakif & Panel Nazhir:** Riwayat wakaf & sertifikat Wakif (`/dashboard`), serta Panel Pengelola Nazhir (`/nazhir`) untuk CRUD program (termasuk lokasi & koordinat), pencatatan pengeluaran + nota, update milestone, kelola tenggat/penutupan, dan analitik agregat lintas program.
+- **Dashboard Wakif, Panel Nazhir & Panel Super Admin:** Riwayat wakaf & sertifikat Wakif (`/dashboard`), Panel Pengelola Nazhir (`/nazhir`) untuk CRUD program (termasuk lokasi & koordinat), pencatatan pengeluaran + nota, update milestone, kelola tenggat/penutupan, dan analitik global, serta **Panel Super Admin (`/admin`)** untuk manajemen pengguna/Nazhir, *suspend* akun (*live session revocation*), monitor seluruh transaksi lintas program, dan **Log Audit** aktivitas sensitif.
 
 ---
 
@@ -108,7 +108,7 @@ npm run dev
 
 Verifikasi backend menyala dengan membuka `http://localhost:5000/api/health` (harus mengembalikan status `200 OK`).
 
-> **Catatan:** Perintah `npm run db:seed` bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Dataset awal mengisi 8 akun, 5 program wakaf lintas 5 wilayah Indonesia, 20 transaksi (termasuk contoh wakaf mikro Rp 10.000 & Rp 25.000), 17 sertifikat, 23 entri Buku Kas, dan 10 milestone aset.
+> **Catatan:** Perintah `npm run db:seed` bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Dataset awal mengisi 9 akun (1 Super Admin, 1 Nazhir, 7 Wakif), 5 program wakaf lintas 5 wilayah Indonesia, 20 transaksi (termasuk contoh wakaf mikro Rp 10.000 & Rp 25.000), 17 sertifikat, 23 entri Buku Kas, 10 milestone aset, dan 3 catatan awal Log Audit.
 
 ---
 
@@ -173,6 +173,7 @@ npm run dev
 
 | Role | Email | Password | Akses Utama |
 |---|---|---|---|
+| **Super Admin** | `superadmin@wakafin.id` | `SuperAdmin123!` | Panel Super Admin (`/admin`), Kelola Nazhir & Suspend Akun, Monitor Transaksi, Log Audit, & Pengawasan `/nazhir` |
 | **Admin / Nazhir** | `nazhir@wakafin.id` | `Nazhir123!` | Panel Nazhir (`/nazhir`), CRUD Program, Buku Kas, Milestone, Analitik Global |
 | **Wakif 1** | `wakif1@wakafin.id` | `Wakif123!` | Dashboard Wakif (`/dashboard`), punya transaksi `PENDING` & sertifikat `WKF-2026-DEMO01` / `DEMO17` |
 | **Wakif 2 – 7** | `wakif2@wakafin.id` s.d. `wakif7@wakafin.id` | `Wakif123!` | Simulasi Wakif lintas provinsi/kota |
@@ -186,7 +187,7 @@ npm run dev
 ## Pengujian Otomatis & Build Verification
 
 ```bash
-# Backend tests (7 file, 37 test — menggunakan in-memory store, tidak butuh koneksi DB)
+# Backend tests (8 file, 41 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 

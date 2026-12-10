@@ -52,6 +52,17 @@ export function formatDateID(dateStr) {
   }).format(new Date(dateStr));
 }
 
+export function formatDateTimeID(dateStr) {
+  if (!dateStr) return '-';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(dateStr));
+}
+
 export function hitungSisaHari(deadlineStr) {
   if (!deadlineStr) return 0;
   const now = new Date();
@@ -108,4 +119,5 @@ export const PAYMENT_STATUS_META = {
 export const ROLE_LABEL = {
   WAKIF: 'Wakif',
   NAZHIR: 'Nazhir',
+  SUPER_ADMIN: 'Super Admin',
 };

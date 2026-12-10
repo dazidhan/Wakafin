@@ -33,7 +33,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.post(
     '/',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     uploadSingleImage('banner'),
     validate(createCampaignSchema),
     asyncHandler((req, res) => campaignController.create(req, res))
@@ -42,7 +42,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.patch(
     '/:id',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     uploadSingleImage('banner'),
     validate(updateCampaignSchema),
     asyncHandler((req, res) => campaignController.update(req, res))
@@ -51,7 +51,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.delete(
     '/:id',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     asyncHandler((req, res) => campaignController.remove(req, res))
   );
 
@@ -59,7 +59,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.patch(
     '/:id/status',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     validate(updateCampaignStatusSchema),
     asyncHandler((req, res) => transparencyController.updateCampaignStatus(req, res))
   );
@@ -78,7 +78,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.post(
     '/:id/expenses',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     uploadSingleImage('receipt'),
     validate(createExpenseSchema),
     asyncHandler((req, res) => transparencyController.createExpense(req, res))
@@ -92,7 +92,7 @@ export function createCampaignRoutes(campaignController, transparencyController)
   router.post(
     '/:id/milestones',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     uploadSingleImage('photo'),
     validate(createMilestoneSchema),
     asyncHandler((req, res) => transparencyController.createMilestone(req, res))

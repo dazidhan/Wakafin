@@ -1,8 +1,10 @@
 import { AppError } from '../utils/response.js';
 import { prismaCampaignRepository } from '../repositories/campaignRepository.js';
 import { prismaTransparencyRepository } from '../repositories/transparencyRepository.js';
+import { prismaAuditRepository } from '../repositories/auditRepository.js';
 import { uploadImageBuffer } from '../lib/supabase.js';
 import { formatCampaignDTO } from './campaignService.js';
+import { formatRupiahID } from '../utils/wakafFormat.js';
 
 function formatLedgerEntryDTO(e) {
   return {
@@ -134,6 +136,9 @@ function aggregateDonationAnalytics(settledDonations) {
 export function createTransparencyService({
   campaignRepository = prismaCampaignRepository,
   transparencyRepository = prismaTransparencyRepository,
+  auditRepository = transparencyRepository === prismaTransparencyRepository
+    ? prismaAuditRepository
+    : null,
   uploadImage = uploadImageBuffer,
 } = {}) {
   async function resolveCampaign(idOrSlug) {
@@ -202,7 +207,7 @@ export function createTransparencyService({
       };
     },
 
-    async recordExpense(campaignId, payload, file) {
+    async recordExpense(campaignId, payload, file, actor = null) {
       const campaign = await campaignRepository.findById(campaignId);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
@@ -240,6 +245,17 @@ export function createTransparencyService({
         description: payload.description,
         receiptUrl,
       });
+
+      if (actor && auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'RECORD_EXPENSE',
+          targetType: 'LEDGER',
+          targetId: campaign.id,
+          summary: `Mencatat pengeluaran ${formatRupiahID(payload.amount)} pada "${campaign.title}".`,
+        });
+      }
 
       return formatLedgerEntryDTO(created);
     },
@@ -281,7 +297,7 @@ export function createTransparencyService({
       return formatMilestoneDTO(created);
     },
 
-    async updateCampaignStatus(campaignId, payload) {
+    async updateCampaignStatus(campaignId, payload, actor = null) {
       const campaign = await campaignRepository.findById(campaignId);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
@@ -325,6 +341,17 @@ export function createTransparencyService({
           campaignId: campaign.id,
           closureNote: note || 'Target penggalangan terpenuhi dan program ditutup resmi oleh Nazhir.',
         });
+
+      if (actor && auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'CLOSE_CAMPAIGN',
+          targetType: 'CAMPAIGN',
+          targetId: campaign.id,
+          summary: `Menutup program "${campaign.title}" (${collected < target ? 'sebelum 100% dengan catatan penyesuaian' : 'target terpenuhi'}).`,
+        });
+      }
 
       return {
         campaign: formatCampaignDTO(closedCampaign),

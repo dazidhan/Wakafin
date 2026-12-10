@@ -19,7 +19,12 @@ export function createTransparencyController(transparencyService) {
     },
 
     async createExpense(req, res) {
-      const entry = await transparencyService.recordExpense(req.params.id, req.body, req.file);
+      const entry = await transparencyService.recordExpense(
+        req.params.id,
+        req.body,
+        req.file,
+        req.user
+      );
       return sendSuccess(res, {
         statusCode: 201,
         message: 'Pengeluaran dana wakaf berhasil dicatat di Buku Kas.',
@@ -45,7 +50,11 @@ export function createTransparencyController(transparencyService) {
     },
 
     async updateCampaignStatus(req, res) {
-      const result = await transparencyService.updateCampaignStatus(req.params.id, req.body);
+      const result = await transparencyService.updateCampaignStatus(
+        req.params.id,
+        req.body,
+        req.user
+      );
       return sendSuccess(res, {
         message: 'Status program wakaf berhasil diperbarui.',
         data: result,

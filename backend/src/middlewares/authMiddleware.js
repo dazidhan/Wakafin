@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/response.js';
 
-export function requireAuth(req, _res, next) {
+export async function requireAuth(req, _res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return next(new AppError(401, 'UNAUTHORIZED', 'Token autentikasi diperlukan.'));
@@ -15,6 +15,31 @@ export function requireAuth(req, _res, next) {
 
   try {
     const payload = jwt.verify(token, env.JWT_SECRET);
+
+    // Live session revocation & role sync: ensures suspended or demoted users lose access immediately
+    if (req.authService?.findAuthUser) {
+      const liveUser = await req.authService.findAuthUser(payload.sub);
+      if (!liveUser) {
+        return next(new AppError(401, 'INVALID_TOKEN', 'Akun pengguna tidak ditemukan.'));
+      }
+      if (liveUser.isActive === false) {
+        return next(
+          new AppError(
+            403,
+            'ACCOUNT_SUSPENDED',
+            'Akun Anda sedang dinonaktifkan oleh pengelola platform. Hubungi layanan resmi Wakafin.'
+          )
+        );
+      }
+      req.user = {
+        id: liveUser.id,
+        email: liveUser.email,
+        role: liveUser.role,
+        name: liveUser.name,
+      };
+      return next();
+    }
+
     req.user = {
       id: payload.sub,
       email: payload.email,

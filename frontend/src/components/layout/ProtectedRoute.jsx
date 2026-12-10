@@ -21,16 +21,18 @@ export function ProtectedRoute({ children, allowedRoles }) {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
+    const isSuperAdminOnly = allowedRoles.length === 1 && allowedRoles[0] === 'SUPER_ADMIN';
     return (
       <main className="mx-auto max-w-xl px-4 py-20 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
           <LockKey size={24} weight="bold" aria-hidden="true" />
         </div>
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">
-          Halaman Khusus Pengelola Nazhir
+          {isSuperAdminOnly ? 'Halaman Khusus Super Admin' : 'Halaman Khusus Pengelola Nazhir'}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Halaman ini hanya dapat diakses oleh pengelola <strong>Nazhir</strong>, sedangkan akun
+          Halaman ini hanya dapat diakses oleh{' '}
+          <strong>{isSuperAdminOnly ? 'Super Admin' : 'pengelola Nazhir'}</strong>, sedangkan akun
           Anda saat ini masuk sebagai <strong>{ROLE_LABEL[user.role] || user.role}</strong>
         </p>
         <Link

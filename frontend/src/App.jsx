@@ -26,6 +26,11 @@ const WakifDashboardPage = lazy(() =>
 const NazhirDashboardPage = lazy(() =>
   import('./pages/NazhirDashboardPage.jsx').then((m) => ({ default: m.NazhirDashboardPage }))
 );
+const SuperAdminDashboardPage = lazy(() =>
+  import('./pages/SuperAdminDashboardPage.jsx').then((m) => ({
+    default: m.SuperAdminDashboardPage,
+  }))
+);
 const CertificatePage = lazy(() =>
   import('./pages/CertificatePage.jsx').then((m) => ({ default: m.CertificatePage }))
 );
@@ -59,7 +64,7 @@ export function App() {
                 <Route
                   path="/certificates/:code"
                   element={
-                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR']}>
+                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR', 'SUPER_ADMIN']}>
                       <CertificatePage />
                     </ProtectedRoute>
                   }
@@ -67,7 +72,7 @@ export function App() {
                 <Route
                   path="/dashboard"
                   element={
-                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR']}>
+                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR', 'SUPER_ADMIN']}>
                       <WakifDashboardPage />
                     </ProtectedRoute>
                   }
@@ -75,8 +80,16 @@ export function App() {
                 <Route
                   path="/nazhir"
                   element={
-                    <ProtectedRoute allowedRoles={['NAZHIR']}>
+                    <ProtectedRoute allowedRoles={['NAZHIR', 'SUPER_ADMIN']}>
                       <NazhirDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                      <SuperAdminDashboardPage />
                     </ProtectedRoute>
                   }
                 />

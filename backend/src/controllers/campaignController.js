@@ -19,7 +19,7 @@ export function createCampaignController(campaignService) {
     },
 
     async create(req, res) {
-      const campaign = await campaignService.createCampaign(req.body, req.file);
+      const campaign = await campaignService.createCampaign(req.body, req.file, req.user);
       return sendSuccess(res, {
         statusCode: 201,
         message: 'Program wakaf berhasil dibuat.',
@@ -36,7 +36,7 @@ export function createCampaignController(campaignService) {
     },
 
     async remove(req, res) {
-      const result = await campaignService.deleteCampaign(req.params.id);
+      const result = await campaignService.deleteCampaign(req.params.id, req.user);
       return sendSuccess(res, {
         message: 'Program wakaf berhasil dihapus.',
         data: result,

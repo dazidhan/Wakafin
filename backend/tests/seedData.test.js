@@ -5,16 +5,19 @@ import {
   DEMO_DONATIONS,
   DEMO_EXPENSES,
   DEMO_MILESTONES,
+  DEMO_AUDIT_LOGS,
 } from '../prisma/seedData.js';
 
 describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
-  it('covers 8 users across >= 5 unique provinces for Top-5 Regions analytics', () => {
-    expect(DEMO_USERS).toHaveLength(8);
+  it('covers 9 users (1 SUPER_ADMIN, 1 NAZHIR, 7 WAKIF) across >= 5 unique provinces for Top-5 Regions analytics', () => {
+    expect(DEMO_USERS).toHaveLength(9);
+    expect(DEMO_USERS.filter((u) => u.role === 'SUPER_ADMIN')).toHaveLength(1);
     expect(DEMO_USERS.filter((u) => u.role === 'NAZHIR')).toHaveLength(1);
     const wakifProvinces = new Set(
       DEMO_USERS.filter((u) => u.role === 'WAKIF').map((u) => u.province)
     );
     expect(wakifProvinces.size).toBeGreaterThanOrEqual(5);
+    expect(DEMO_AUDIT_LOGS.length).toBeGreaterThanOrEqual(3);
   });
 
   it('covers all 4 campaign statuses (PENGGALANGAN, TERDANAI, AKTIF, DITUTUP)', () => {

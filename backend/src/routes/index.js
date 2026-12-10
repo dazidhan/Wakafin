@@ -14,6 +14,9 @@ import { createTransparencyService } from '../services/transparencyService.js';
 import { createTransparencyController } from '../controllers/transparencyController.js';
 import { createCertificateRoutes } from './certificateRoutes.js';
 import { createAnalyticsRoutes } from './analyticsRoutes.js';
+import { createAdminService } from '../services/adminService.js';
+import { createAdminController } from '../controllers/adminController.js';
+import { createAdminRoutes } from './adminRoutes.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacMiddleware.js';
 import { sendSuccess } from '../utils/response.js';
@@ -23,12 +26,20 @@ export function createApiRouter({
   campaignService = createCampaignService(),
   donationService = createDonationService(),
   transparencyService = createTransparencyService(),
+  adminService = createAdminService(),
 } = {}) {
   const router = Router();
   const authController = createAuthController(authService);
   const campaignController = createCampaignController(campaignService);
   const donationController = createDonationController(donationService);
   const transparencyController = createTransparencyController(transparencyService);
+  const adminController = createAdminController(adminService);
+
+  // Attach authService so requireAuth performs live user active-status & role verification
+  router.use((req, _res, next) => {
+    req.authService = authService;
+    next();
+  });
 
   router.get('/health', (_req, res) => {
     return sendSuccess(res, {
@@ -48,9 +59,10 @@ export function createApiRouter({
   router.use('/payments', createPaymentRoutes(donationController));
   router.use('/certificates', createCertificateRoutes(transparencyController));
   router.use('/analytics', createAnalyticsRoutes(transparencyController));
+  router.use('/admin', createAdminRoutes(adminController));
 
-  // Endpoint ping khusus Nazhir untuk verifikasi RBAC (R1 / T9)
-  router.get('/nazhir/ping', requireAuth, requireRole('NAZHIR'), (req, res) => {
+  // Endpoint ping khusus Nazhir / Super Admin untuk verifikasi RBAC (R1 / T9)
+  router.get('/nazhir/ping', requireAuth, requireRole('NAZHIR', 'SUPER_ADMIN'), (req, res) => {
     return sendSuccess(res, {
       message: 'Akses Nazhir terverifikasi.',
       data: { role: req.user.role },

@@ -48,7 +48,12 @@ export function Navbar() {
           <NavLink to="/verify" className={navLinkClass}>
             Verifikasi Sertifikat
           </NavLink>
-          {isAuthenticated && user?.role === 'NAZHIR' && (
+          {isAuthenticated && user?.role === 'SUPER_ADMIN' && (
+            <NavLink to="/admin" className={navLinkClass}>
+              Panel Admin
+            </NavLink>
+          )}
+          {isAuthenticated && (user?.role === 'NAZHIR' || user?.role === 'SUPER_ADMIN') && (
             <NavLink to="/nazhir" className={navLinkClass}>
               Panel Nazhir
             </NavLink>
@@ -142,7 +147,16 @@ export function Navbar() {
             >
               Verifikasi Sertifikat
             </NavLink>
-            {isAuthenticated && user?.role === 'NAZHIR' && (
+            {isAuthenticated && user?.role === 'SUPER_ADMIN' && (
+              <NavLink
+                to="/admin"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+              >
+                Panel Admin
+              </NavLink>
+            )}
+            {isAuthenticated && (user?.role === 'NAZHIR' || user?.role === 'SUPER_ADMIN') && (
               <NavLink
                 to="/nazhir"
                 onClick={() => setMenuOpen(false)}

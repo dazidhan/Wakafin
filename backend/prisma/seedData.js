@@ -68,6 +68,14 @@ export const DEMO_USERS = [
     province: 'Sumatera Barat',
     city: 'Kota Padang',
   },
+  {
+    id: '10000000-0000-4000-8000-000000000009',
+    name: 'Super Admin Wakafin',
+    email: 'superadmin@wakafin.id',
+    role: 'SUPER_ADMIN',
+    province: 'DKI Jakarta',
+    city: 'Jakarta Selatan',
+  },
 ];
 
 export const DEMO_CAMPAIGNS = [
@@ -630,5 +638,40 @@ export const DEMO_MILESTONES = [
       '2 tandu lipat, 2 tabung oksigen portabel, dan kit P3K telah diserahterimakan dan aktif digunakan untuk penanganan darurat warga Cipayung.',
     photoUrl: 'https://picsum.photos/seed/wakafin-ms-medis/1200/750',
     createdAt: '2026-12-04T13:00:00.000Z',
+  },
+];
+
+export const DEMO_AUDIT_LOGS = [
+  {
+    id: '70000000-0000-4000-8000-000000000001',
+    actorId: DEMO_USERS[8].id,
+    actorRole: 'SUPER_ADMIN',
+    action: 'CREATE_NAZHIR_ACCOUNT',
+    targetType: 'USER',
+    targetId: DEMO_USERS[0].id,
+    summary: 'Membuat akun pengelola Nazhir resmi untuk Nazhir Amanah Nusantara (nazhir@wakafin.id).',
+    createdAt: '2026-11-14T08:00:00.000Z',
+  },
+  {
+    id: '70000000-0000-4000-8000-000000000002',
+    actorId: DEMO_USERS[0].id,
+    actorRole: 'NAZHIR',
+    action: 'CLOSE_CAMPAIGN',
+    targetType: 'CAMPAIGN',
+    targetId: DEMO_CAMPAIGNS[4].id,
+    summary:
+      'Menutup program Wakaf Pengadaan Ambulans Layanan Umat Cipayung sebelum 100% dengan catatan pengalihan aset medis sejenis.',
+    createdAt: '2026-12-02T09:00:00.000Z',
+  },
+  {
+    id: '70000000-0000-4000-8000-000000000003',
+    actorId: DEMO_USERS[0].id,
+    actorRole: 'NAZHIR',
+    action: 'RECORD_EXPENSE',
+    targetType: 'LEDGER',
+    targetId: DEMO_CAMPAIGNS[2].id,
+    summary:
+      'Mencatat pengeluaran Rp 2.300.000 pada Wakaf Renovasi Tempat Wudhu & Sanitasi Masjid Al-Ikhlas beserta bukti nota.',
+    createdAt: '2026-12-05T15:30:00.000Z',
   },
 ];

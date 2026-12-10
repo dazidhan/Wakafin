@@ -240,8 +240,12 @@ export function createDonationService({
         throw new AppError(404, 'DONATION_NOT_FOUND', 'Transaksi wakaf tidak ditemukan.');
       }
 
-      // Object-level authorization: hanya pemilik transaksi atau NAZHIR
-      if (actor.role !== 'NAZHIR' && donation.userId !== actor.id) {
+      // Object-level authorization: hanya pemilik transaksi, NAZHIR, atau SUPER_ADMIN
+      if (
+        actor.role !== 'NAZHIR' &&
+        actor.role !== 'SUPER_ADMIN' &&
+        donation.userId !== actor.id
+      ) {
         throw new AppError(
           403,
           'FORBIDDEN_RESOURCE',

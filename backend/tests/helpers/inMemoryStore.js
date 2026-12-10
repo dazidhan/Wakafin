@@ -14,6 +14,7 @@ export function createInMemoryRepositories() {
   const certificates = new Map();
   const ledgerEntries = new Map();
   const assetMilestones = new Map();
+  const auditLogs = new Map();
 
   const userRepository = {
     async findByEmail(email) {
@@ -26,7 +27,7 @@ export function createInMemoryRepositories() {
       return users.get(id) ?? null;
     },
     async create(data) {
-      const user = { id: crypto.randomUUID(), createdAt: new Date(), ...data };
+      const user = { id: crypto.randomUUID(), isActive: true, createdAt: new Date(), ...data };
       users.set(user.id, user);
       return user;
     },
@@ -233,14 +234,28 @@ export function createInMemoryRepositories() {
   };
 
   async function seedDefaultActors() {
-    const nazhirHash = await bcrypt.hash('Nazhir123!', 10);
-    const wakifHash = await bcrypt.hash('Wakif123!', 10);
+    const [nazhirHash, wakifHash, superAdminHash] = await Promise.all([
+      bcrypt.hash('Nazhir123!', 10),
+      bcrypt.hash('Wakif123!', 10),
+      bcrypt.hash('SuperAdmin123!', 10),
+    ]);
+
+    const superAdmin = await userRepository.create({
+      name: 'Super Admin Wakafin',
+      email: 'superadmin@wakafin.id',
+      passwordHash: superAdminHash,
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      province: 'DKI Jakarta',
+      city: 'Jakarta Selatan',
+    });
 
     const nazhir = await userRepository.create({
       name: 'Nazhir Amanah',
       email: 'nazhir@wakafin.id',
       passwordHash: nazhirHash,
       role: 'NAZHIR',
+      isActive: true,
       province: 'DKI Jakarta',
       city: 'Jakarta Selatan',
     });
@@ -250,6 +265,7 @@ export function createInMemoryRepositories() {
       email: 'wakif1@wakafin.id',
       passwordHash: wakifHash,
       role: 'WAKIF',
+      isActive: true,
       province: 'Jawa Barat',
       city: 'Kota Bandung',
     });
@@ -259,11 +275,12 @@ export function createInMemoryRepositories() {
       email: 'wakif2@wakafin.id',
       passwordHash: wakifHash,
       role: 'WAKIF',
+      isActive: true,
       province: 'Banten',
       city: 'Tangerang Selatan',
     });
 
-    return { nazhir, wakifA, wakifB };
+    return { superAdmin, nazhir, wakifA, wakifB };
   }
 
   const transparencyRepository = {
@@ -410,12 +427,109 @@ export function createInMemoryRepositories() {
     },
   };
 
+  const auditRepository = {
+    async logAction({ actorId, actorRole, action, targetType, targetId = null, summary }) {
+      const log = {
+        id: crypto.randomUUID(),
+        actorId: actorId ?? null,
+        actorRole,
+        action,
+        targetType,
+        targetId: targetId ? String(targetId) : null,
+        summary,
+        createdAt: new Date(),
+      };
+      auditLogs.set(log.id, log);
+      const actor = actorId ? users.get(actorId) : null;
+      return {
+        ...log,
+        actor: actor
+          ? { id: actor.id, name: actor.name, email: actor.email, role: actor.role }
+          : null,
+      };
+    },
+    async findLogs({ action, limit = 100 } = {}) {
+      return Array.from(auditLogs.values())
+        .filter((l) => (!action ? true : l.action === action))
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, limit)
+        .map((l) => {
+          const actor = l.actorId ? users.get(l.actorId) : null;
+          return {
+            ...l,
+            actor: actor
+              ? { id: actor.id, name: actor.name, email: actor.email, role: actor.role }
+              : null,
+          };
+        });
+    },
+  };
+
+  const adminRepository = {
+    async listUsers({ role, search } = {}) {
+      const q = search ? search.trim().toLowerCase() : '';
+      return Array.from(users.values())
+        .filter((u) => {
+          if (role && role !== 'ALL' && u.role !== role) return false;
+          if (q && !u.name.toLowerCase().includes(q) && !u.email.toLowerCase().includes(q)) {
+            return false;
+          }
+          return true;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((u) => ({
+          ...u,
+          _count: {
+            donations: Array.from(donations.values()).filter((d) => d.userId === u.id).length,
+          },
+        }));
+    },
+    async countActiveSuperAdmins() {
+      return Array.from(users.values()).filter(
+        (u) => u.role === 'SUPER_ADMIN' && u.isActive !== false
+      ).length;
+    },
+    async updateUserRole(id, role) {
+      const u = users.get(id);
+      if (!u) return null;
+      const updated = { ...u, role };
+      users.set(id, updated);
+      return updated;
+    },
+    async updateUserStatus(id, isActive) {
+      const u = users.get(id);
+      if (!u) return null;
+      const updated = { ...u, isActive };
+      users.set(id, updated);
+      return updated;
+    },
+    async listAllDonations({ status, campaignId, limit = 100 } = {}) {
+      return Array.from(donations.values())
+        .filter((d) => {
+          if (status && status !== 'ALL' && d.paymentStatus !== status) return false;
+          if (campaignId && d.campaignId !== campaignId) return false;
+          return true;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, limit)
+        .map((d) => ({
+          ...d,
+          user: users.get(d.userId) ?? null,
+          campaign: campaigns.get(d.campaignId) ?? null,
+          certificate:
+            Array.from(certificates.values()).find((c) => c.donationId === d.id) ?? null,
+        }));
+    },
+  };
+
   return {
-    stores: { users, campaigns, donations, certificates, ledgerEntries, assetMilestones },
+    stores: { users, campaigns, donations, certificates, ledgerEntries, assetMilestones, auditLogs },
     userRepository,
     campaignRepository,
     donationRepository,
     transparencyRepository,
+    auditRepository,
+    adminRepository,
     seedDefaultActors,
   };
 }

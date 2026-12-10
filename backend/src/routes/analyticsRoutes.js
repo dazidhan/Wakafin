@@ -9,7 +9,7 @@ export function createAnalyticsRoutes(transparencyController) {
   router.get(
     '/summary',
     requireAuth,
-    requireRole('NAZHIR'),
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
     asyncHandler((req, res) => transparencyController.analyticsSummary(req, res))
   );
 

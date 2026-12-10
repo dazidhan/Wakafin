@@ -13,6 +13,7 @@ export function sanitizeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    is_active: user.isActive !== false,
     province: user.province ?? null,
     city: user.city ?? null,
     created_at: user.createdAt ?? user.created_at ?? null,
@@ -71,11 +72,23 @@ export function createAuthService(userRepository = prismaUserRepository) {
         throw new AppError(401, 'INVALID_CREDENTIALS', 'Email atau password salah.');
       }
 
+      if (user.isActive === false) {
+        throw new AppError(
+          403,
+          'ACCOUNT_SUSPENDED',
+          'Akun Anda sedang dinonaktifkan oleh pengelola platform. Hubungi layanan resmi Wakafin.'
+        );
+      }
+
       const token = signAccessToken(user);
       return {
         token,
         user: sanitizeUser(user),
       };
+    },
+
+    async findAuthUser(userId) {
+      return userRepository.findById(userId);
     },
 
     async getMe(userId) {

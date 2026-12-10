@@ -20,7 +20,12 @@ export function LoginPage() {
 
     try {
       const user = await login(form);
-      const fallback = user.role === 'NAZHIR' ? '/nazhir' : '/dashboard';
+      const fallback =
+        user.role === 'SUPER_ADMIN'
+          ? '/admin'
+          : user.role === 'NAZHIR'
+            ? '/nazhir'
+            : '/dashboard';
       navigate(location.state?.from || fallback, { replace: true });
     } catch (err) {
       setError(extractErrorMessage(err, 'Gagal masuk, periksa email dan password Anda'));

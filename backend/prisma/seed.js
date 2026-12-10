@@ -7,15 +7,17 @@ import {
   DEMO_DONATIONS,
   DEMO_EXPENSES,
   DEMO_MILESTONES,
+  DEMO_AUDIT_LOGS,
 } from './seedData.js';
 import { formatWakafLedgerDescription } from '../src/utils/wakafFormat.js';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const [nazhirHash, wakifHash] = await Promise.all([
+  const [nazhirHash, wakifHash, superAdminHash] = await Promise.all([
     bcrypt.hash('Nazhir123!', 10),
     bcrypt.hash('Wakif123!', 10),
+    bcrypt.hash('SuperAdmin123!', 10),
   ]);
 
   const userById = new Map(DEMO_USERS.map((u) => [u.id, u]));
@@ -28,8 +30,14 @@ async function main() {
       id: u.id,
       name: u.name,
       email: u.email,
-      passwordHash: u.role === 'NAZHIR' ? nazhirHash : wakifHash,
+      passwordHash:
+        u.role === 'SUPER_ADMIN'
+          ? superAdminHash
+          : u.role === 'NAZHIR'
+            ? nazhirHash
+            : wakifHash,
       role: u.role,
+      isActive: true,
       province: u.province,
       city: u.city,
     })),
@@ -171,6 +179,21 @@ async function main() {
     });
   }
 
+  // 8. Audit Logs (1 bulk INSERT ... ON CONFLICT DO NOTHING)
+  await prisma.auditLog.createMany({
+    skipDuplicates: true,
+    data: DEMO_AUDIT_LOGS.map((log) => ({
+      id: log.id,
+      actorId: log.actorId,
+      actorRole: log.actorRole,
+      action: log.action,
+      targetType: log.targetType,
+      targetId: log.targetId,
+      summary: log.summary,
+      createdAt: new Date(log.createdAt),
+    })),
+  });
+
   const counts = {
     users: await prisma.user.count(),
     campaigns: await prisma.campaign.count(),
@@ -178,6 +201,7 @@ async function main() {
     certificates: await prisma.certificate.count(),
     ledger_entries: await prisma.ledgerEntry.count(),
     asset_milestones: await prisma.assetMilestone.count(),
+    audit_logs: await prisma.auditLog.count(),
   };
 
   console.log('Seed Wakafin berhasil! Ringkasan baris di database:', JSON.stringify(counts));

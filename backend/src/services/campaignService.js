@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { AppError } from '../utils/response.js';
 import { prismaCampaignRepository } from '../repositories/campaignRepository.js';
+import { prismaAuditRepository } from '../repositories/auditRepository.js';
 import { uploadImageBuffer } from '../lib/supabase.js';
 
 function slugify(text) {
@@ -67,6 +68,7 @@ export function formatCampaignDTO(campaign) {
 
 export function createCampaignService({
   campaignRepository = prismaCampaignRepository,
+  auditRepository = campaignRepository === prismaCampaignRepository ? prismaAuditRepository : null,
   uploadImage = uploadImageBuffer,
 } = {}) {
   return {
@@ -83,7 +85,7 @@ export function createCampaignService({
       return formatCampaignDTO(campaign);
     },
 
-    async createCampaign(payload, file) {
+    async createCampaign(payload, file, actor = null) {
       let bannerUrl = payload.banner_url;
       if (file) {
         bannerUrl = await uploadImage({
@@ -118,6 +120,17 @@ export function createCampaignService({
         latitude: payload.latitude ?? null,
         longitude: payload.longitude ?? null,
       });
+
+      if (actor && auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'CREATE_CAMPAIGN',
+          targetType: 'CAMPAIGN',
+          targetId: created.id,
+          summary: `Membuat program wakaf baru "${created.title}".`,
+        });
+      }
 
       return formatCampaignDTO(created);
     },
@@ -164,7 +177,7 @@ export function createCampaignService({
       return formatCampaignDTO(updated);
     },
 
-    async deleteCampaign(id) {
+    async deleteCampaign(id, actor = null) {
       const existing = await campaignRepository.findById(id);
       if (!existing) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
@@ -180,6 +193,18 @@ export function createCampaignService({
       }
 
       await campaignRepository.delete(id);
+
+      if (actor && auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'DELETE_CAMPAIGN',
+          targetType: 'CAMPAIGN',
+          targetId: existing.id,
+          summary: `Menghapus program wakaf kosong "${existing.title}".`,
+        });
+      }
+
       return { id, deleted: true };
     },
   };
