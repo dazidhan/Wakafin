@@ -1,6 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, MapPin, Phone, Users } from '@phosphor-icons/react';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  MapPin,
+  Phone,
+  ShareNetwork,
+  Users,
+  WhatsappLogo,
+} from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaignDetail } from '../services/campaignApi.js';
 import { createDonationCheckout } from '../services/donationApi.js';
@@ -50,6 +59,7 @@ export function CampaignDetailPage() {
   const [checkoutError, setCheckoutError] = useState('');
   const [campaignAnalytics, setCampaignAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Short Polling 15 detik + Page Visibility API (PRD 4.3 & T11)
   const {
@@ -154,6 +164,36 @@ export function CampaignDetailPage() {
   const statusInfo = STATUS_META[effectiveStatus] || STATUS_META.PENGGALANGAN;
   const totalAmount =
     calcMode === 'PACKAGE' ? qty * Number(campaign.unit_price || 0) : Number(customAmount || 0);
+
+  const shareUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/campaigns/${campaign.slug}`
+      : `/campaigns/${campaign.slug}`;
+
+  const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
+    `Mari ikut berwakaf mulai Rp 10.000 untuk program "${campaign.title}"${
+      campaign.location_name ? ` (${campaign.location_name})` : ''
+    } di Wakafin: ${shareUrl}`
+  )}`;
+
+  const handleCopyShareLink = async () => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const input = document.createElement('input');
+        input.value = shareUrl;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      setCopiedLink(false);
+    }
+  };
 
   const handleProceed = () => {
     if (!isAuthenticated) {
@@ -280,9 +320,9 @@ export function CampaignDetailPage() {
                     {campaign.recent_donors.map((donor) => (
                       <li
                         key={donor.id}
-                        className="flex items-center justify-between gap-3 py-3 text-sm"
+                        className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-start sm:justify-between"
                       >
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold text-ink">{donor.display_name}</p>
                           <p className="text-xs text-ink-muted">
                             {formatWakafPortion({
@@ -294,8 +334,13 @@ export function CampaignDetailPage() {
                             })}{' '}
                             · {formatDateID(donor.paid_at)}
                           </p>
+                          {donor.prayer_note && (
+                            <p className="mt-2 border-l-2 border-brand-border pl-3 text-xs italic leading-relaxed text-ink-secondary">
+                              &ldquo;{donor.prayer_note}&rdquo;
+                            </p>
+                          )}
                         </div>
-                        <span className="font-mono font-semibold text-brand tabular-nums">
+                        <span className="shrink-0 font-mono font-semibold text-brand tabular-nums">
                           {formatRupiah(donor.amount)}
                         </span>
                       </li>
@@ -306,7 +351,9 @@ export function CampaignDetailPage() {
             </div>
           )}
 
-          {activeTab === 'LEDGER' && <LedgerTab ledger={ledger} />}
+          {activeTab === 'LEDGER' && (
+            <LedgerTab ledger={ledger} campaignTitle={campaign.title} />
+          )}
 
           {activeTab === 'MILESTONES' && <MilestoneTab milestonesData={milestonesData} />}
 
@@ -344,6 +391,41 @@ export function CampaignDetailPage() {
                 <strong className="font-mono tabular-nums">{formatRupiah(sisaTarget)}</strong>
               </span>
               <span>Batas: {formatDateID(campaign.deadline)}</span>
+            </div>
+
+            <div className="mt-4 border-t border-border pt-4">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+                <ShareNetwork size={14} className="text-brand" aria-hidden="true" />
+                Bagikan Program Kebaikan Ini
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyShareLink}
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-surface-subtle px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 transition-colors cursor-pointer"
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check size={15} weight="bold" className="text-status-success-text" aria-hidden="true" />
+                      <span className="text-status-success-text">Tautan Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={15} className="text-brand" aria-hidden="true" />
+                      <span>Salin Tautan</span>
+                    </>
+                  )}
+                </button>
+                <a
+                  href={whatsappShareHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-status-success-border bg-status-success-bg px-3 text-xs font-semibold text-status-success-text hover:opacity-90 transition-opacity"
+                >
+                  <WhatsappLogo size={16} weight="fill" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
             </div>
           </div>
 

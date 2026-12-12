@@ -9,6 +9,7 @@ import {
   Receipt,
   FlagCheckered,
   ClockCountdown,
+  DownloadSimple,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
@@ -29,7 +30,9 @@ import { ExpenseFormModal } from '../components/nazhir/ExpenseFormModal.jsx';
 import { MilestoneFormModal } from '../components/nazhir/MilestoneFormModal.jsx';
 import { DeadlineActionModal } from '../components/nazhir/DeadlineActionModal.jsx';
 import { AnalyticsCharts } from '../components/nazhir/AnalyticsCharts.jsx';
-import { formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
+import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
+import { formatDateID, formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
+import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
 
 export function NazhirDashboardPage() {
   const { user } = useAuth();
@@ -42,6 +45,8 @@ export function NazhirDashboardPage() {
   const [expenseTarget, setExpenseTarget] = useState(null);
   const [milestoneTarget, setMilestoneTarget] = useState(null);
   const [deadlineTarget, setDeadlineTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -87,19 +92,43 @@ export function NazhirDashboardPage() {
     }
   };
 
-  const handleDelete = async (campaign) => {
-    if (!window.confirm(`Hapus program "${campaign.title}"?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     setBannerMsg(null);
     try {
-      await deleteCampaign(campaign.id);
-      setBannerMsg({ type: 'success', text: `Program "${campaign.title}" berhasil dihapus` });
+      await deleteCampaign(deleteTarget.id);
+      setBannerMsg({ type: 'success', text: `Program "${deleteTarget.title}" berhasil dihapus` });
+      setDeleteTarget(null);
       await loadAll();
     } catch (err) {
       setBannerMsg({
         type: 'error',
         text: extractErrorMessage(err, 'Gagal menghapus program wakaf'),
       });
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
     }
+  };
+
+  const handleExportCampaignsCsv = () => {
+    if (campaigns.length === 0) return;
+    downloadCsv({
+      filename: makeCsvFilename('daftar-program-wakafin'),
+      columns: [
+        { header: 'Judul Program', accessor: 'title' },
+        { header: 'Lokasi', accessor: (c) => c.location_name || '-' },
+        { header: 'Status', accessor: (c) => STATUS_META[c.status]?.label || c.status },
+        { header: 'Terkumpul (Rp)', accessor: (c) => Number(c.collected_amount || 0) },
+        { header: 'Target (Rp)', accessor: (c) => Number(c.target_amount || 0) },
+        { header: 'Progres (%)', accessor: (c) => hitungPersen(c.collected_amount, c.target_amount) },
+        { header: 'Unit Aset', accessor: 'unit_name' },
+        { header: 'Harga Unit (Rp)', accessor: (c) => Number(c.unit_price || 0) },
+        { header: 'Tenggat', accessor: (c) => formatDateID(c.deadline) },
+      ],
+      rows: campaigns,
+    });
   };
 
   const handleSubmitExpense = async (campaignId, formData) => {
@@ -207,7 +236,18 @@ export function NazhirDashboardPage() {
       {!loading && <AnalyticsCharts analytics={analytics} />}
 
       <section className="rounded-lg border border-border bg-surface p-6">
-        <h2 className="text-lg font-bold text-ink">Daftar Program Wakaf ({campaigns.length})</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-ink">Daftar Program Wakaf ({campaigns.length})</h2>
+          <button
+            type="button"
+            onClick={handleExportCampaignsCsv}
+            disabled={campaigns.length === 0}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+          >
+            <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
+            Unduh CSV
+          </button>
+        </div>
 
         {loading ? (
           <div className="mt-5 space-y-3">
@@ -294,7 +334,7 @@ export function NazhirDashboardPage() {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete(item)}
+                      onClick={() => setDeleteTarget(item)}
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-red-200 px-3 text-xs font-semibold text-danger hover:bg-danger-bg cursor-pointer"
                     >
                       <Trash size={15} aria-hidden="true" />
@@ -342,6 +382,21 @@ export function NazhirDashboardPage() {
         onSubmit={handleSubmitDeadline}
         submitting={submitting}
         error={modalError}
+      />
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Program Wakaf"
+        description={
+          deleteTarget
+            ? `Program "${deleteTarget.title}" akan dihapus permanen bila belum memiliki transaksi terverifikasi`
+            : ''
+        }
+        confirmLabel="Ya, Hapus Program"
+        variant="danger"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
       />
     </main>
   );

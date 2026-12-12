@@ -10,22 +10,22 @@ import {
 
 export function Footer() {
   return (
-    <footer className="no-print border-t border-border bg-surface-subtle">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+    <footer className="no-print border-t border-border/60 bg-surface-subtle">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Kolom 1: Brand & Kepatuhan */}
           <div className="lg:col-span-4">
             <Link to="/" className="inline-flex items-center gap-2.5 text-ink">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand text-white">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-xs">
                 <ShieldCheck size={20} weight="bold" aria-hidden="true" />
               </span>
-              <span className="text-lg font-bold tracking-tight">Wakafin</span>
+              <span className="font-display text-xl font-bold tracking-tight">Wakafin</span>
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-secondary">
+            <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-ink-secondary">
               Platform penyaluran dan pelaporan siklus hidup Wakaf Melalui Uang untuk pengadaan
               aset fisik kekal yang dikelola secara amanah, terukur, dan terbuka
             </p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary">
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary ring-1 ring-border/70">
               <Scales size={15} className="text-brand shrink-0" aria-hidden="true" />
               <span>Selaras Prinsip Wakaf · UU No. 41 Tahun 2004</span>
             </div>

@@ -17,6 +17,7 @@ export function IkrarCheckoutModal({
 }) {
   const [ikrarAccepted, setIkrarAccepted] = useState(false);
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [prayerNote, setPrayerNote] = useState('');
 
   if (!isOpen) return null;
 
@@ -33,20 +34,17 @@ export function IkrarCheckoutModal({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!ikrarAccepted || submitting) return;
+    const trimmedPrayer = prayerNote.trim();
+    const basePayload = {
+      campaign_id: campaign.id,
+      ikrar_accepted: true,
+      is_anonymous: isAnonymous,
+      ...(trimmedPrayer ? { prayer_note: trimmedPrayer } : {}),
+    };
     const payload =
       mode === 'PACKAGE'
-        ? {
-            campaign_id: campaign.id,
-            package_qty: packageQty,
-            ikrar_accepted: true,
-            is_anonymous: isAnonymous,
-          }
-        : {
-            campaign_id: campaign.id,
-            amount: totalAmount,
-            ikrar_accepted: true,
-            is_anonymous: isAnonymous,
-          };
+        ? { ...basePayload, package_qty: packageQty }
+        : { ...basePayload, amount: totalAmount };
     onConfirmPay(payload);
   };
 
@@ -57,7 +55,7 @@ export function IkrarCheckoutModal({
       aria-modal="true"
       aria-labelledby="ikrar-modal-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-border bg-surface shadow-xl">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div className="flex items-center gap-2">
             <ShieldCheck size={20} weight="bold" className="text-brand" aria-hidden="true" />
@@ -136,6 +134,30 @@ export function IkrarCheckoutModal({
                 milik Anda
               </span>
             </label>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="ikrar-prayer-note" className="text-xs font-semibold text-ink">
+                  Doa atau Harapan Anda (Opsional)
+                </label>
+                <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                  {prayerNote.length}/400
+                </span>
+              </div>
+              <textarea
+                id="ikrar-prayer-note"
+                rows={3}
+                maxLength={400}
+                value={prayerNote}
+                onChange={(e) => setPrayerNote(e.target.value)}
+                placeholder="Contoh: Semoga menjadi amal jariyah yang tidak terputus bagi orang tua dan keluarga kami"
+                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              />
+              <p className="text-[11px] text-ink-muted">
+                Doa yang dituliskan akan tampil di halaman program dan beranda setelah pembayaran
+                terverifikasi lunas
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">

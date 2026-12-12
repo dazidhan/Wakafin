@@ -3,20 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { extractErrorMessage } from '../services/api.js';
-
-const PROVINCES = [
-  'DKI Jakarta',
-  'Jawa Barat',
-  'Banten',
-  'Jawa Tengah',
-  'DI Yogyakarta',
-  'Jawa Timur',
-  'Sumatera Utara',
-  'Sumatera Barat',
-  'Sulawesi Selatan',
-  'Kalimantan Timur',
-  'Lainnya',
-];
+import { INDONESIA_PROVINCES } from '../utils/provinces.js';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -130,7 +117,7 @@ export function RegisterPage() {
                 onChange={(e) => setForm({ ...form, province: e.target.value })}
                 className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               >
-                {PROVINCES.map((prov) => (
+                {INDONESIA_PROVINCES.map((prov) => (
                   <option key={prov} value={prov}>
                     {prov}
                   </option>

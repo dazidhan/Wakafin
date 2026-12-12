@@ -7,6 +7,7 @@ import {
   CheckCircle,
   ClipboardText,
   Crown,
+  DownloadSimple,
   MagnifyingGlass,
   Prohibit,
   Receipt,
@@ -29,6 +30,8 @@ import { fetchAnalyticsSummary } from '../services/transparencyApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CreateNazhirModal } from '../components/admin/CreateNazhirModal.jsx';
 import { AnalyticsCharts } from '../components/analytics/AnalyticsCharts.jsx';
+import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
+import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
 import {
   formatDateID,
   formatDateTimeID,
@@ -53,6 +56,7 @@ const AUDIT_ACTION_LABELS = {
   CREATE_CAMPAIGN: 'Buat Program Wakaf',
   DELETE_CAMPAIGN: 'Hapus Program Kosong',
   RECORD_EXPENSE: 'Catat Pengeluaran Kas',
+  CHANGE_PASSWORD: 'Ubah Password Akun',
   CLOSE_CAMPAIGN: 'Tutup Program',
 };
 
@@ -89,6 +93,7 @@ export function SuperAdminDashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalError, setModalError] = useState('');
   const [submittingModal, setSubmittingModal] = useState(false);
+  const [confirmState, setConfirmState] = useState(null);
   const [bannerMsg, setBannerMsg] = useState(null);
 
   const loadUsers = useCallback(async () => {
@@ -157,59 +162,107 @@ export function SuperAdminDashboardPage() {
     }
   };
 
-  const handleToggleRole = async (targetUser) => {
+  const handleToggleRole = (targetUser) => {
     const nextRole = targetUser.role === 'NAZHIR' ? 'WAKIF' : 'NAZHIR';
-    const ok = window.confirm(
-      `Ubah role ${targetUser.name} (${targetUser.email}) menjadi ${ROLE_LABEL[nextRole]}?`
-    );
-    if (!ok) return;
+    setConfirmState({
+      type: 'ROLE',
+      targetUser,
+      nextRole,
+      title: 'Ubah Hak Akses Pengguna',
+      description: `Role akun ${targetUser.name} (${targetUser.email}) akan diubah menjadi ${ROLE_LABEL[nextRole]} dan tercatat pada Log Audit`,
+      confirmLabel: `Ubah ke ${ROLE_LABEL[nextRole]}`,
+      variant: 'warning',
+    });
+  };
 
+  const handleToggleStatus = (targetUser) => {
+    const nextActive = !targetUser.is_active;
+    setConfirmState({
+      type: 'STATUS',
+      targetUser,
+      nextActive,
+      title: nextActive ? 'Aktifkan Kembali Akun' : 'Nonaktifkan (Suspend) Akun',
+      description: nextActive
+        ? `Akun ${targetUser.name} (${targetUser.email}) akan kembali diizinkan masuk dan beraktivitas di Wakafin`
+        : `Akun ${targetUser.name} (${targetUser.email}) akan dinonaktifkan segera dan seluruh sesi aktifnya dicabut otomatis`,
+      confirmLabel: nextActive ? 'Aktifkan Akun' : 'Ya, Suspend Akun',
+      variant: nextActive ? 'brand' : 'danger',
+    });
+  };
+
+  const handleExecuteConfirm = async () => {
+    if (!confirmState) return;
+    const { type, targetUser, nextRole, nextActive } = confirmState;
     setBusyId(targetUser.id);
     setBannerMsg(null);
     try {
-      await updateAdminUserRole(targetUser.id, nextRole);
-      setBannerMsg({
-        type: 'success',
-        text: `Role ${targetUser.name} berhasil diubah menjadi ${ROLE_LABEL[nextRole]}`,
-      });
+      if (type === 'ROLE') {
+        await updateAdminUserRole(targetUser.id, nextRole);
+        setBannerMsg({
+          type: 'success',
+          text: `Role ${targetUser.name} berhasil diubah menjadi ${ROLE_LABEL[nextRole]}`,
+        });
+      } else {
+        await updateAdminUserStatus(targetUser.id, nextActive);
+        setBannerMsg({
+          type: 'success',
+          text: nextActive
+            ? `Akun ${targetUser.name} telah diaktifkan kembali`
+            : `Akun ${targetUser.name} telah dinonaktifkan dan sesi aktifnya dicabut`,
+        });
+      }
+      setConfirmState(null);
       await loadUsers();
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal memperbarui role pengguna'),
+        text: extractErrorMessage(
+          err,
+          type === 'ROLE' ? 'Gagal memperbarui role pengguna' : 'Gagal mengubah status akun'
+        ),
       });
+      setConfirmState(null);
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleToggleStatus = async (targetUser) => {
-    const nextActive = !targetUser.is_active;
-    const actionText = nextActive ? 'mengaktifkan kembali' : 'menonaktifkan (suspend)';
-    const ok = window.confirm(
-      `Yakin ingin ${actionText} akun ${targetUser.name} (${targetUser.email})?`
-    );
-    if (!ok) return;
+  const handleExportDonationsCsv = () => {
+    if (donationsData.donations.length === 0) return;
+    downloadCsv({
+      filename: makeCsvFilename(`monitor-transaksi-${donationStatusFilter.toLowerCase()}`),
+      columns: [
+        { header: 'Order ID', accessor: 'order_id' },
+        { header: 'Tanggal', accessor: (d) => formatDateTimeID(d.created_at) },
+        { header: 'Nama Wakif', accessor: 'wakif_name' },
+        { header: 'Email Wakif', accessor: 'wakif_email' },
+        { header: 'Program Wakaf', accessor: 'campaign_title' },
+        { header: 'Nominal (Rp)', accessor: (d) => Number(d.amount || 0) },
+        {
+          header: 'Status',
+          accessor: (d) => PAYMENT_STATUS_META[d.payment_status]?.label || d.payment_status,
+        },
+        { header: 'Anonim Publik', accessor: (d) => (d.is_anonymous ? 'Ya' : 'Tidak') },
+        { header: 'Kode Sertifikat', accessor: (d) => d.certificate_code || '-' },
+      ],
+      rows: donationsData.donations,
+    });
+  };
 
-    setBusyId(targetUser.id);
-    setBannerMsg(null);
-    try {
-      await updateAdminUserStatus(targetUser.id, nextActive);
-      setBannerMsg({
-        type: 'success',
-        text: nextActive
-          ? `Akun ${targetUser.name} telah diaktifkan kembali`
-          : `Akun ${targetUser.name} telah dinonaktifkan dan sesi aktifnya dicabut`,
-      });
-      await loadUsers();
-    } catch (err) {
-      setBannerMsg({
-        type: 'error',
-        text: extractErrorMessage(err, 'Gagal mengubah status akun'),
-      });
-    } finally {
-      setBusyId(null);
-    }
+  const handleExportAuditCsv = () => {
+    if (auditData.logs.length === 0) return;
+    downloadCsv({
+      filename: makeCsvFilename(`log-audit-${auditActionFilter.toLowerCase()}`),
+      columns: [
+        { header: 'Waktu', accessor: (l) => formatDateTimeID(l.created_at) },
+        { header: 'Aksi', accessor: (l) => AUDIT_ACTION_LABELS[l.action] || l.action },
+        { header: 'Aktor', accessor: 'actor_name' },
+        { header: 'Role', accessor: (l) => ROLE_LABEL[l.actor_role] || l.actor_role },
+        { header: 'Target', accessor: 'target_type' },
+        { header: 'Ringkasan', accessor: 'summary' },
+      ],
+      rows: auditData.logs,
+    });
   };
 
   const handleCheckDonation = async (orderId) => {
@@ -503,27 +556,38 @@ export function SuperAdminDashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: 'ALL', label: 'Semua' },
-                { key: 'SETTLEMENT', label: 'Terverifikasi' },
-                { key: 'PENDING', label: 'Menunggu' },
-                { key: 'EXPIRED', label: 'Kedaluwarsa' },
-                { key: 'FAILED', label: 'Dibatalkan' },
-              ].map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setDonationStatusFilter(f.key)}
-                  className={`min-h-10 rounded-lg px-3 text-xs font-semibold cursor-pointer ${
-                    donationStatusFilter === f.key
-                      ? 'bg-brand text-white'
-                      : 'border border-border bg-surface-subtle text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { key: 'ALL', label: 'Semua' },
+                  { key: 'SETTLEMENT', label: 'Terverifikasi' },
+                  { key: 'PENDING', label: 'Menunggu' },
+                  { key: 'EXPIRED', label: 'Kedaluwarsa' },
+                  { key: 'FAILED', label: 'Dibatalkan' },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setDonationStatusFilter(f.key)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+                      donationStatusFilter === f.key
+                        ? 'bg-brand text-white'
+                        : 'border border-border bg-surface-subtle text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={handleExportDonationsCsv}
+                disabled={donationsData.donations.length === 0}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+              >
+                <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
+                Unduh CSV
+              </button>
             </div>
           </div>
 
@@ -628,18 +692,29 @@ export function SuperAdminDashboardPage() {
               </p>
             </div>
 
-            <select
-              aria-label="Filter kategori log audit"
-              value={auditActionFilter}
-              onChange={(e) => setAuditActionFilter(e.target.value)}
-              className="min-h-10 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
-            >
-              {Object.entries(AUDIT_ACTION_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter kategori log audit"
+                value={auditActionFilter}
+                onChange={(e) => setAuditActionFilter(e.target.value)}
+                className="min-h-10 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
+              >
+                {Object.entries(AUDIT_ACTION_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={handleExportAuditCsv}
+                disabled={auditData.logs.length === 0}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+              >
+                <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
+                Unduh CSV
+              </button>
+            </div>
           </div>
 
           {loading ? (
@@ -686,6 +761,17 @@ export function SuperAdminDashboardPage() {
         onSubmit={handleCreateNazhir}
         submitting={submittingModal}
         error={modalError}
+      />
+
+      <ConfirmModal
+        open={Boolean(confirmState)}
+        title={confirmState?.title || ''}
+        description={confirmState?.description || ''}
+        confirmLabel={confirmState?.confirmLabel || 'Ya, Lanjutkan'}
+        variant={confirmState?.variant || 'warning'}
+        loading={Boolean(confirmState && busyId === confirmState.targetUser?.id)}
+        onConfirm={handleExecuteConfirm}
+        onCancel={() => setConfirmState(null)}
       />
     </main>
   );

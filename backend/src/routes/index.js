@@ -27,6 +27,7 @@ export function createApiRouter({
   donationService = createDonationService(),
   transparencyService = createTransparencyService(),
   adminService = createAdminService(),
+  rateLimitOptions = {},
 } = {}) {
   const router = Router();
   const authController = createAuthController(authService);
@@ -52,8 +53,8 @@ export function createApiRouter({
     });
   });
 
-  router.use('/auth', createAuthRoutes(authController));
-  router.use('/users', createUserRoutes(authController));
+  router.use('/auth', createAuthRoutes(authController, rateLimitOptions));
+  router.use('/users', createUserRoutes(authController, rateLimitOptions));
   router.use('/campaigns', createCampaignRoutes(campaignController, transparencyController));
   router.use('/donations', createDonationRoutes(donationController));
   router.use('/payments', createPaymentRoutes(donationController));

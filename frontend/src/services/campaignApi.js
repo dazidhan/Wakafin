@@ -6,6 +6,11 @@ export async function fetchCampaigns(status) {
   return res.data?.data?.campaigns ?? [];
 }
 
+export async function fetchPublicPrayers(limit = 6) {
+  const res = await api.get('/campaigns/prayers', { params: { limit } });
+  return res.data?.data?.prayers ?? [];
+}
+
 export async function fetchCampaignDetail(idOrSlug) {
   const res = await api.get(`/campaigns/${encodeURIComponent(idOrSlug)}`);
   return res.data?.data?.campaign ?? null;

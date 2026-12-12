@@ -1,11 +1,16 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { List, X, ShieldCheck, SignOut, UserCircle } from '@phosphor-icons/react';
+import { List, X, ShieldCheck, SignOut, UserCircle, GearSix } from '@phosphor-icons/react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { ROLE_LABEL } from '../../utils/formatters.js';
 
+const ProfileSettingsModal = lazy(() =>
+  import('../profile/ProfileSettingsModal.jsx').then((m) => ({ default: m.ProfileSettingsModal }))
+);
+
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -23,16 +28,17 @@ export function Navbar() {
   const roleText = ROLE_LABEL[user?.role] || user?.role;
 
   return (
-    <header className="no-print sticky top-0 z-40 h-16 border-b border-border bg-surface/95 backdrop-blur-sm">
+    <>
+    <header className="no-print sticky top-0 z-40 h-[72px] border-b border-border/60 bg-surface/92 backdrop-blur-md">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-md"
+          className="flex items-center gap-2.5 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-brand text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-xs">
             <ShieldCheck size={20} weight="bold" aria-hidden="true" />
           </span>
-          <span className="text-lg font-bold tracking-tight">Wakafin</span>
+          <span className="font-display text-xl font-bold tracking-tight">Wakafin</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6" aria-label="Navigasi Utama">
@@ -68,7 +74,13 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           {isAuthenticated ? (
             <>
-              <div className="flex items-center gap-2 rounded-md bg-surface-subtle px-3 py-1.5 border border-border">
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                title="Pengaturan Akun"
+                aria-label="Buka Pengaturan Akun"
+                className="flex min-h-10 items-center gap-2 rounded-full bg-surface-subtle pl-3 pr-3.5 py-1.5 ring-1 ring-border/70 hover:ring-brand-border hover:bg-brand-soft/40 transition-all cursor-pointer"
+              >
                 <UserCircle size={18} className="text-brand" aria-hidden="true" />
                 <span className="text-sm font-medium text-ink max-w-[140px] truncate">
                   {user?.name}
@@ -76,11 +88,12 @@ export function Navbar() {
                 <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">
                   {roleText}
                 </span>
-              </div>
+                <GearSix size={15} className="text-ink-muted" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border px-3.5 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors cursor-pointer"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border/80 px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors cursor-pointer"
               >
                 <SignOut size={16} aria-hidden="true" />
                 Keluar
@@ -90,13 +103,13 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="inline-flex min-h-10 items-center rounded-md px-3.5 text-sm font-medium text-ink-secondary hover:text-ink transition-colors"
+                className="inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-colors"
               >
                 Masuk
               </Link>
               <Link
                 to="/register"
-                className="inline-flex min-h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all whitespace-nowrap"
+                className="inline-flex min-h-10 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all whitespace-nowrap shadow-xs"
               >
                 Daftar Wakif
               </Link>
@@ -176,14 +189,27 @@ export function Navbar() {
             )}
             <div className="mt-2 border-t border-border pt-3 flex flex-col gap-2">
               {isAuthenticated ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border text-sm font-medium text-ink"
-                >
-                  <SignOut size={16} />
-                  Keluar ({user?.name})
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setProfileOpen(true);
+                    }}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-brand-border bg-brand-soft/60 text-sm font-semibold text-brand cursor-pointer"
+                  >
+                    <GearSix size={16} aria-hidden="true" />
+                    Pengaturan Akun
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border text-sm font-medium text-ink cursor-pointer"
+                  >
+                    <SignOut size={16} />
+                    Keluar ({user?.name})
+                  </button>
+                </>
               ) : (
                 <>
                   <Link
@@ -207,5 +233,11 @@ export function Navbar() {
         </div>
       )}
     </header>
+    {profileOpen && (
+      <Suspense fallback={null}>
+        <ProfileSettingsModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      </Suspense>
+    )}
+    </>
   );
 }

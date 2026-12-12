@@ -94,6 +94,7 @@ model Donation {
   amount        BigInt
   isAnonymous   Boolean       @default(false) @map("is_anonymous")
   ikrarAccepted Boolean       @map("ikrar_accepted")
+  prayerNote    String?       @map("prayer_note") @db.VarChar(400)
   paymentStatus PaymentStatus @default(PENDING) @map("payment_status")
   snapToken     String?       @map("snap_token") @db.VarChar(255)
   paidAt        DateTime?     @map("paid_at") @db.Timestamptz(6)

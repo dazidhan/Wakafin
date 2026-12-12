@@ -29,9 +29,15 @@
   --color-danger: #b91c1c;
   --color-danger-bg: #fef2f2;
 
-  /* Typography */
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  /* Typography — Humanist Display + Clean Body (Mono reserved strictly for technical codes) */
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Warm Organic Elevation Tokens */
+  --shadow-soft: 0 10px 30px -12px rgba(28, 25, 23, 0.08);
+  --shadow-hover: 0 20px 44px -16px rgba(28, 25, 23, 0.14);
+  --shadow-bubble: 0 14px 36px -12px rgba(28, 25, 23, 0.09);
 }
 
 @layer base {
@@ -45,7 +51,13 @@
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
   }
 
   .tabular-nums {

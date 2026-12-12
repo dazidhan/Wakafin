@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/response.js';
 import { prismaUserRepository } from '../repositories/userRepository.js';
+import { prismaAuditRepository } from '../repositories/auditRepository.js';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -32,7 +33,10 @@ function signAccessToken(user) {
   );
 }
 
-export function createAuthService(userRepository = prismaUserRepository) {
+export function createAuthService(
+  userRepository = prismaUserRepository,
+  auditRepository = userRepository === prismaUserRepository ? prismaAuditRepository : null
+) {
   return {
     async register({ name, email, password, province, city }) {
       const normalizedEmail = email.trim().toLowerCase();
@@ -109,6 +113,46 @@ export function createAuthService(userRepository = prismaUserRepository) {
         city: city.trim(),
       });
       return sanitizeUser(updated);
+    },
+
+    async changePassword(userId, { current_password, new_password }) {
+      const user = await userRepository.findById(userId);
+      if (!user) {
+        throw new AppError(404, 'USER_NOT_FOUND', 'Pengguna tidak ditemukan.');
+      }
+
+      if (!user.passwordHash) {
+        throw new AppError(
+          400,
+          'PASSWORD_NOT_SET',
+          'Akun ini belum memiliki password lokal.'
+        );
+      }
+
+      const isMatch = await bcrypt.compare(current_password, user.passwordHash);
+      if (!isMatch) {
+        throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Password saat ini tidak sesuai.');
+      }
+
+      const nextHash = await bcrypt.hash(new_password, BCRYPT_ROUNDS);
+      await userRepository.updatePasswordHash(userId, nextHash);
+
+      if (auditRepository) {
+        try {
+          await auditRepository.logAction({
+            actorId: user.id,
+            actorRole: user.role,
+            action: 'CHANGE_PASSWORD',
+            targetType: 'USER',
+            targetId: user.id,
+            summary: `Pengguna ${user.name} (${user.email}) memperbarui password akunnya.`,
+          });
+        } catch {
+          // Audit logging must never break a completed password update
+        }
+      }
+
+      return { updated: true };
     },
   };
 }

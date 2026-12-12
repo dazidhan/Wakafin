@@ -19,4 +19,11 @@ export const prismaUserRepository = {
       data: { province, city },
     });
   },
+
+  updatePasswordHash(id, passwordHash) {
+    return prisma.user.update({
+      where: { id },
+      data: { passwordHash },
+    });
+  },
 };

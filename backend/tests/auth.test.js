@@ -36,6 +36,13 @@ function createInMemoryUserRepository() {
       store.set(id, updated);
       return updated;
     },
+    async updatePasswordHash(id, passwordHash) {
+      const existing = store.get(id);
+      if (!existing) return null;
+      const updated = { ...existing, passwordHash };
+      store.set(id, updated);
+      return updated;
+    },
   };
 }
 
@@ -191,5 +198,111 @@ describe('Sprint 1 — Core Health, BigInt Serializer, Auth & RBAC (R1 / T9)', (
       .set('Authorization', `Bearer ${nazhirLogin.body.data.token}`);
     expect(allowed.status).toBe(200);
     expect(allowed.body.data.role).toBe('NAZHIR');
+  });
+
+  it('PATCH /api/users/password verifies current password, updates hash, logs audit, and allows login with new password', async () => {
+    const auditLogs = [];
+    const mockAuditRepo = {
+      async logAction(entry) {
+        auditLogs.push(entry);
+        return entry;
+      },
+    };
+    const authServiceWithAudit = createAuthService(userRepo, mockAuditRepo);
+    const appWithAudit = createApp({ authService: authServiceWithAudit });
+
+    const loginRes = await request(appWithAudit).post('/api/auth/login').send({
+      email: 'nazhir@wakafin.id',
+      password: 'Nazhir123!',
+    });
+    const token = loginRes.body.data.token;
+
+    // Salah password saat ini -> 400 INVALID_CURRENT_PASSWORD
+    const wrongCurrent = await request(appWithAudit)
+      .patch('/api/users/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ current_password: 'SalahPassword1', new_password: 'NewPassword123!' });
+    expect(wrongCurrent.status).toBe(400);
+    expect(wrongCurrent.body.error.code).toBe('INVALID_CURRENT_PASSWORD');
+
+    // Password baru sama dengan lama -> 400 VALIDATION_ERROR
+    const samePass = await request(appWithAudit)
+      .patch('/api/users/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ current_password: 'Nazhir123!', new_password: 'Nazhir123!' });
+    expect(samePass.status).toBe(400);
+    expect(samePass.body.error.code).toBe('VALIDATION_ERROR');
+
+    // Sukses ubah password
+    const changed = await request(appWithAudit)
+      .patch('/api/users/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ current_password: 'Nazhir123!', new_password: 'NazhirBaru456!' });
+    expect(changed.status).toBe(200);
+    expect(changed.body.data.updated).toBe(true);
+    expect(auditLogs).toHaveLength(1);
+    expect(auditLogs[0].action).toBe('CHANGE_PASSWORD');
+
+    // Password lama tidak lagi berlaku, password baru berhasil login
+    const oldLogin = await request(appWithAudit).post('/api/auth/login').send({
+      email: 'nazhir@wakafin.id',
+      password: 'Nazhir123!',
+    });
+    expect(oldLogin.status).toBe(401);
+
+    const newLogin = await request(appWithAudit).post('/api/auth/login').send({
+      email: 'nazhir@wakafin.id',
+      password: 'NazhirBaru456!',
+    });
+    expect(newLogin.status).toBe(200);
+    expect(newLogin.body.data.token).toBeTruthy();
+  });
+
+  it('Rate Limiting (HP-1): returns 429 RATE_LIMIT_EXCEEDED with Retry-After on repeated login & register attempts', async () => {
+    const authService = createAuthService(userRepo);
+    const limitedApp = createApp({
+      authService,
+      rateLimitOptions: {
+        login: { enabled: true, max: 3, windowMs: 60_000 },
+        register: { enabled: true, max: 2, windowMs: 60_000 },
+      },
+    });
+
+    for (let i = 0; i < 3; i += 1) {
+      const attempt = await request(limitedApp).post('/api/auth/login').send({
+        email: 'nazhir@wakafin.id',
+        password: 'WrongPassword!',
+      });
+      expect(attempt.status).toBe(401);
+    }
+
+    const blockedLogin = await request(limitedApp).post('/api/auth/login').send({
+      email: 'nazhir@wakafin.id',
+      password: 'WrongPassword!',
+    });
+    expect(blockedLogin.status).toBe(429);
+    expect(blockedLogin.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+    expect(Number(blockedLogin.headers['retry-after'])).toBeGreaterThan(0);
+
+    for (let i = 0; i < 2; i += 1) {
+      const reg = await request(limitedApp).post('/api/auth/register').send({
+        name: `Wakif ${i}`,
+        email: `rl-wakif-${i}@wakafin.id`,
+        password: 'Password123!',
+        province: 'DKI Jakarta',
+        city: 'Jakarta Selatan',
+      });
+      expect(reg.status).toBe(201);
+    }
+
+    const blockedRegister = await request(limitedApp).post('/api/auth/register').send({
+      name: 'Wakif Ketiga',
+      email: 'rl-wakif-2@wakafin.id',
+      password: 'Password123!',
+      province: 'DKI Jakarta',
+      city: 'Jakarta Selatan',
+    });
+    expect(blockedRegister.status).toBe(429);
+    expect(blockedRegister.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
   });
 });

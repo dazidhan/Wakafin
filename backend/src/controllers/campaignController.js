@@ -10,6 +10,14 @@ export function createCampaignController(campaignService) {
       });
     },
 
+    async prayers(req, res) {
+      const prayers = await campaignService.listPublicPrayers({ limit: req.query.limit });
+      return sendSuccess(res, {
+        message: 'Daftar doa wakif berhasil diambil.',
+        data: { prayers },
+      });
+    },
+
     async detail(req, res) {
       const campaign = await campaignService.getCampaignDetail(req.params.id);
       return sendSuccess(res, {

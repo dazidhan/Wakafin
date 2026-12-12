@@ -70,4 +70,20 @@ export const prismaCampaignRepository = {
   delete(id) {
     return prisma.campaign.delete({ where: { id } });
   },
+
+  findPublicPrayers({ limit = 6 } = {}) {
+    const take = Math.min(20, Math.max(1, Number(limit) || 6));
+    return prisma.donation.findMany({
+      where: {
+        paymentStatus: 'SETTLEMENT',
+        prayerNote: { not: null },
+      },
+      orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
+      take,
+      include: {
+        user: { select: { name: true, city: true, province: true } },
+        campaign: { select: { id: true, title: true, slug: true } },
+      },
+    });
+  },
 };

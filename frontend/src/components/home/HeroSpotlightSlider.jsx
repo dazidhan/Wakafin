@@ -1,270 +1,291 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  CaretLeft,
-  CaretRight,
-  MapPin,
-  Sparkle,
-} from '@phosphor-icons/react';
+import useEmblaCarousel from 'embla-carousel-react';
+import AutoScroll from 'embla-carousel-auto-scroll';
+import { ArrowRight, CaretLeft, CaretRight, MapPin } from '@phosphor-icons/react';
 import { formatRupiah, hitungPersen, STATUS_META } from '../../utils/formatters.js';
 
-const AUTOPLAY_MS = 6000;
-
 export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
-  // Prioritize open fundraising campaigns first, then active/funded campaigns (up to 4 slides)
-  const slides = campaigns
-    .slice()
-    .sort((a, b) => {
-      const rank = { PENGGALANGAN: 0, TERDANAI: 1, AKTIF: 2, DITUTUP: 3 };
-      return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
-    })
-    .slice(0, 4);
+  // Include up to 5 campaigns so center-mode peek (left + center + right) always loops continuously
+  const slides = useMemo(
+    () =>
+      campaigns
+        .slice()
+        .sort((a, b) => {
+          const rank = { PENGGALANGAN: 0, TERDANAI: 1, AKTIF: 2, DITUTUP: 3 };
+          return (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
+        })
+        .slice(0, 5),
+    [campaigns]
+  );
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const plugins = useMemo(() => {
+    if (slides.length <= 1) return [];
+    return [
+      AutoScroll({
+        playOnInit: true,
+        startDelay: 0,
+        speed: 0.7,
+        stopOnInteraction: false,
+        stopOnMouseEnter: true,
+        stopOnFocusIn: true,
+      }),
+    ];
+  }, [slides.length]);
 
-  const slideCount = slides.length;
-  const safeIndex = slideCount > 0 ? activeIndex % slideCount : 0;
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    {
+      loop: slides.length >= 2,
+      align: 'center',
+      dragFree: true,
+      skipSnaps: false,
+    },
+    plugins
+  );
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
 
   useEffect(() => {
-    if (slideCount <= 1 || isPaused) return undefined;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return undefined;
+    if (!emblaApi) return undefined;
+    onSelect();
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+    return () => {
+      emblaApi.off('select', onSelect);
+      emblaApi.off('reInit', onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slideCount);
-    }, AUTOPLAY_MS);
+  const runManualNav = useCallback(
+    (action) => {
+      if (!emblaApi) return;
+      const autoScroll = emblaApi.plugins()?.autoScroll;
+      if (autoScroll?.isPlaying()) {
+        autoScroll.stop();
+        action();
+        autoScroll.play(1200);
+      } else {
+        action();
+      }
+    },
+    [emblaApi]
+  );
 
-    return () => clearInterval(timer);
-  }, [slideCount, isPaused]);
-
-  const goPrev = () => {
-    if (slideCount <= 1) return;
-    setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
-  };
-
-  const goNext = () => {
-    if (slideCount <= 1) return;
-    setActiveIndex((prev) => (prev + 1) % slideCount);
-  };
+  const scrollPrev = useCallback(
+    () => runManualNav(() => emblaApi?.scrollPrev()),
+    [emblaApi, runManualNav]
+  );
+  const scrollNext = useCallback(
+    () => runManualNav(() => emblaApi?.scrollNext()),
+    [emblaApi, runManualNav]
+  );
+  const scrollTo = useCallback(
+    (idx) => runManualNav(() => emblaApi?.scrollTo(idx)),
+    [emblaApi, runManualNav]
+  );
 
   if (loading) {
     return (
-      <section className="border-b border-border bg-surface-subtle">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-          <div className="h-[420px] w-full animate-pulse rounded-2xl bg-surface-muted sm:h-[460px]" />
+      <section className="bg-surface py-14 sm:py-16 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-8 text-center">
+          <div className="mx-auto h-8 w-72 animate-pulse rounded-lg bg-surface-muted" />
+        </div>
+        <div className="mx-auto flex max-w-[1440px] items-center justify-center gap-5 px-4">
+          <div className="hidden lg:block h-[310px] w-[18%] shrink-0 animate-pulse rounded-[24px] bg-surface-muted/70" />
+          <div className="h-[310px] sm:h-[340px] lg:h-[360px] w-full lg:w-[60%] shrink-0 animate-pulse rounded-[24px] bg-surface-muted" />
+          <div className="hidden lg:block h-[310px] w-[18%] shrink-0 animate-pulse rounded-[24px] bg-surface-muted/70" />
         </div>
       </section>
     );
   }
 
-  const current = slides[safeIndex];
-  const nextSlide = slideCount > 1 ? slides[(safeIndex + 1) % slideCount] : null;
-  const persen = current ? hitungPersen(current.collected_amount, current.target_amount) : 0;
-  const statusInfo = current
-    ? STATUS_META[current.status] || STATUS_META.PENGGALANGAN
-    : STATUS_META.PENGGALANGAN;
+  if (slides.length === 0) return null;
 
   return (
     <section
-      className="border-b border-border bg-surface-subtle"
+      className="group/hero relative bg-surface py-10 sm:py-12 overflow-hidden"
       aria-roledescription="carousel"
-      aria-label="Sorotan Program Wakaf Pilihan"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocusCapture={() => setIsPaused(true)}
-      onBlurCapture={() => setIsPaused(false)}
+      aria-label="Sorotan Program Wakaf Berjalan"
     >
-      <div className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-8 lg:pb-12">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
-          {/* Slide Utama */}
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-ink lg:col-span-9 min-h-[400px] sm:min-h-[450px] flex flex-col justify-end">
-            {current && (
-              <>
-                <img
-                  key={current.id}
-                  src={current.banner_url}
-                  alt={current.title}
-                  className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
-                />
-                {/* Warm charcoal gradient scrim for guaranteed WCAG AA legibility */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl leading-tight">
+            Sorotan program yang sedang berjalan
+          </h2>
+          <p className="mt-1.5 text-sm text-ink-secondary">
+            Geser bebas atau arahkan kursor untuk berhenti sejenak dan melihat detail program
+          </p>
+        </div>
+        <a
+          href="#program"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline whitespace-nowrap"
+        >
+          Lihat seluruh katalog
+          <ArrowRight size={15} weight="bold" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div className="relative mx-auto max-w-[1600px]">
+        {/* Embla Continuous Auto-Scroll + Manual Drag Viewport */}
+        <div className="overflow-hidden cursor-grab active:cursor-grabbing" ref={emblaRef}>
+          <div className="flex touch-pan-y -ml-4 sm:-ml-5">
+            {slides.map((slide, idx) => {
+              const isActive = idx === selectedIndex;
+              const persen = hitungPersen(slide.collected_amount, slide.target_amount);
+              const statusInfo = STATUS_META[slide.status] || STATUS_META.PENGGALANGAN;
+
+              return (
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#1c1917]/95 via-[#1c1917]/65 to-[#1c1917]/20"
-                  aria-hidden="true"
-                />
+                  key={slide.id}
+                  className="min-w-0 flex-[0_0_88%] pl-4 sm:flex-[0_0_78%] sm:pl-5 lg:flex-[0_0_62%] xl:flex-[0_0_58%]"
+                >
+                  <article
+                    className={`relative h-[320px] sm:h-[345px] lg:h-[365px] w-full overflow-hidden rounded-[24px] bg-ink select-none transition-all duration-500 ease-out ${
+                      isActive
+                        ? 'scale-100 opacity-100 shadow-[0_22px_48px_-16px_rgba(28,25,23,0.24)]'
+                        : 'scale-[0.96] opacity-85 hover:opacity-100 shadow-[var(--shadow-soft)]'
+                    }`}
+                  >
+                    <img
+                      src={slide.banner_url}
+                      alt={slide.title}
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
 
-                <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-honey px-3 py-1 text-xs font-bold text-ink">
-                      <Sparkle size={13} weight="fill" aria-hidden="true" />
-                      Program Pilihan
-                    </span>
-                    <span
-                      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
-                    >
-                      {statusInfo.label}
-                    </span>
-                    {current.location_name && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
-                        <MapPin size={13} weight="fill" aria-hidden="true" />
-                        {current.location_name}
-                      </span>
-                    )}
-                  </div>
+                    {/* Soft directional scrim — keeps right portion of photo bright and natural */}
+                    <div
+                      className="absolute inset-0 bg-gradient-to-t from-[#1c1917]/92 via-[#1c1917]/55 to-[#1c1917]/15 sm:bg-gradient-to-r sm:from-[#1c1917]/90 sm:via-[#1c1917]/58 sm:to-[#1c1917]/10"
+                      aria-hidden="true"
+                    />
 
-                  <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-white sm:text-4xl leading-[1.15]">
-                    {current.title}
-                  </h1>
+                    <div className="relative z-10 flex h-full flex-col justify-end sm:justify-center p-6 sm:p-9 lg:p-11 max-w-xl">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
+                        >
+                          {statusInfo.label}
+                        </span>
+                        {slide.location_name && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/16 px-3 py-1 text-xs font-medium text-white backdrop-blur-xs">
+                            <MapPin size={12} weight="fill" aria-hidden="true" />
+                            {slide.location_name}
+                          </span>
+                        )}
+                      </div>
 
-                  <p className="mt-3 max-w-[56ch] text-sm leading-relaxed text-white/85 sm:text-base line-clamp-2">
-                    {current.description}
-                  </p>
+                      <h3 className="mt-3 text-xl font-bold leading-[1.18] text-white sm:text-2xl lg:text-[30px]">
+                        {slide.title}
+                      </h3>
 
-                  {/* Mini Progress Bar */}
-                  <div className="mt-5 max-w-md rounded-xl bg-white/10 p-3.5 backdrop-blur-xs border border-white/15">
-                    <div className="flex items-baseline justify-between gap-2 text-xs text-white/90">
-                      <span>
-                        Terkumpul{' '}
-                        <strong className="font-mono text-sm font-bold text-accent-honey tabular-nums">
-                          {formatRupiah(current.collected_amount)}
-                        </strong>
-                      </span>
-                      <span className="font-mono font-semibold text-white tabular-nums">
-                        {persen}%
-                      </span>
+                      <p className="mt-2.5 max-w-[46ch] text-sm leading-relaxed text-white/85 line-clamp-2">
+                        {slide.description}
+                      </p>
+
+                      {/* Slim translucent progress bar */}
+                      <div className="mt-4 max-w-sm">
+                        <div className="flex items-baseline justify-between gap-2 text-xs text-white/90">
+                          <span>
+                            Terkumpul{' '}
+                            <strong className="font-display text-sm font-bold text-accent-honey tabular-nums">
+                              {formatRupiah(slide.collected_amount)}
+                            </strong>
+                          </span>
+                          <span className="font-semibold text-white tabular-nums">{persen}%</span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/22">
+                          <div
+                            className="h-full rounded-full bg-accent-honey transition-all duration-500"
+                            style={{ width: `${persen}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <Link
+                          to={`/campaigns/${slide.slug}`}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-honey px-5 text-sm font-bold text-ink hover:bg-[#f7d577] active:scale-[0.98] transition-all whitespace-nowrap shadow-sm"
+                        >
+                          Wakaf Mulai Rp 10.000
+                          <ArrowRight size={16} weight="bold" aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/20">
-                      <div
-                        className="h-full rounded-full bg-accent-honey transition-all duration-500"
-                        style={{ width: `${persen}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Link
-                      to={`/campaigns/${current.slug}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all whitespace-nowrap"
-                    >
-                      Wakaf Mulai Rp 10.000
-                      <ArrowRight size={16} weight="bold" aria-hidden="true" />
-                    </Link>
-                    <Link
-                      to="/tentang-kami"
-                      className="inline-flex min-h-11 items-center rounded-lg border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white hover:bg-white/20 backdrop-blur-xs transition-colors whitespace-nowrap"
-                    >
-                      Kenali Wakafin
-                    </Link>
-                  </div>
+                  </article>
                 </div>
-              </>
-            )}
-
-            {/* Slider Controls */}
-            {slideCount > 1 && (
-              <div className="absolute right-4 top-4 z-20 flex items-center gap-2 sm:right-6 sm:top-6">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="Slide program sebelumnya"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#1c1917]/55 text-white hover:bg-[#1c1917]/80 backdrop-blur-xs transition-colors cursor-pointer"
-                >
-                  <CaretLeft size={18} weight="bold" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="Slide program berikutnya"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#1c1917]/55 text-white hover:bg-[#1c1917]/80 backdrop-blur-xs transition-colors cursor-pointer"
-                >
-                  <CaretRight size={18} weight="bold" aria-hidden="true" />
-                </button>
-              </div>
-            )}
+              );
+            })}
           </div>
-
-          {/* Kartu Peek Slide Berikutnya (Desktop — gaya editorial Wakaf Salman) */}
-          <aside className="hidden lg:flex lg:col-span-3 flex-col justify-between gap-4">
-            <div className="rounded-2xl border border-brand-border bg-brand-soft p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
-                  Kebaikan yang Abadi
-                </p>
-                <h2 className="mt-2 text-lg font-extrabold tracking-tight text-ink leading-snug">
-                  Titipkan kebaikan yang manfaatnya terus mengalir
-                </h2>
-                <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-                  Patungan ringan mulai Rp 10.000 untuk pengadaan air bersih, ruang ibadah, dan
-                  fasilitas belajar masyarakat Indonesia
-                </p>
-              </div>
-              <a
-                href="#program"
-                className="mt-4 inline-flex min-h-10 items-center justify-between rounded-lg border border-brand-border bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
-              >
-                Lihat Semua Program
-                <ArrowRight size={14} weight="bold" aria-hidden="true" />
-              </a>
-            </div>
-
-            {nextSlide && (
-              <button
-                type="button"
-                onClick={goNext}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-ink p-4 text-left min-h-[168px] flex flex-col justify-end cursor-pointer"
-              >
-                <img
-                  src={nextSlide.banner_url}
-                  alt={nextSlide.title}
-                  className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-300 group-hover:scale-105"
-                />
-                <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#1c1917]/95 via-[#1c1917]/55 to-transparent"
-                  aria-hidden="true"
-                />
-                <div className="relative z-10">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-honey">
-                    Berikutnya
-                  </span>
-                  <p className="mt-1 text-sm font-bold text-white line-clamp-2 leading-snug">
-                    {nextSlide.title}
-                  </p>
-                </div>
-              </button>
-            )}
-          </aside>
         </div>
 
-        {/* Dot Indicators & Counter */}
-        {slideCount > 1 && (
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2" role="tablist" aria-label="Pilih slide sorotan">
-              {slides.map((item, idx) => {
-                const active = idx === safeIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={`Tampilkan sorotan ${idx + 1}: ${item.title}`}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      active ? 'w-8 bg-brand' : 'w-2.5 bg-border hover:bg-ink-muted'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-            <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
-              {safeIndex + 1} / {slideCount}
-            </span>
-          </div>
+        {/* Soft edge fade masks */}
+        <div
+          className="pointer-events-none hidden md:block absolute inset-y-0 left-0 z-10 w-16 lg:w-28 bg-gradient-to-r from-surface via-surface/70 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none hidden md:block absolute inset-y-0 right-0 z-10 w-16 lg:w-28 bg-gradient-to-l from-surface via-surface/70 to-transparent"
+          aria-hidden="true"
+        />
+
+        {/* Manual Prev/Next Controls */}
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={scrollPrev}
+              aria-label="Slide program sebelumnya"
+              className="hidden md:inline-flex absolute left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ink shadow-md ring-1 ring-border/70 opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-surface hover:text-brand transition-all cursor-pointer"
+            >
+              <CaretLeft size={19} weight="bold" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={scrollNext}
+              aria-label="Slide program berikutnya"
+              className="hidden md:inline-flex absolute right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ink shadow-md ring-1 ring-border/70 opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-surface hover:text-brand transition-all cursor-pointer"
+            >
+              <CaretRight size={19} weight="bold" aria-hidden="true" />
+            </button>
+          </>
         )}
       </div>
+
+      {/* Centered Minimalist Gold Dots */}
+      {slides.length > 1 && (
+        <div
+          className="mt-4 flex items-center justify-center gap-2.5"
+          role="tablist"
+          aria-label="Pilih slide program pilihan"
+        >
+          {slides.map((item, idx) => {
+            const active = idx === selectedIndex;
+            const distance = Math.abs(idx - selectedIndex);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Tampilkan sorotan ${idx + 1}: ${item.title}`}
+                onClick={() => scrollTo(idx)}
+                className={`rounded-full transition-all duration-300 cursor-pointer ${
+                  active
+                    ? 'h-3 w-3 bg-[#D49B2A] ring-4 ring-brand-soft'
+                    : distance === 1
+                      ? 'h-2.5 w-2.5 bg-ink-muted/35 hover:bg-brand/60'
+                      : 'h-2 w-2 bg-ink-muted/25 hover:bg-brand/50'
+                }`}
+              />
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

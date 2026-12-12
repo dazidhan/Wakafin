@@ -3,6 +3,9 @@
  * Dipakai oleh prisma/seed.js (idempoten via upsert) dan diverifikasi oleh tests/seedData.test.js.
  */
 
+export const DEMO_ASSET_BASE =
+  'https://wrkmcwwjekbycyehqyux.supabase.co/storage/v1/object/public/wakafin-assets/demo';
+
 export const DEMO_USERS = [
   {
     id: '10000000-0000-4000-8000-000000000001',
@@ -85,7 +88,7 @@ export const DEMO_CAMPAIGNS = [
     slug: 'wakaf-sumur-bor-desa-sukamaju',
     description:
       'Pengadaan sumur bor kedalaman 60 meter lengkap dengan pompa submersible dan tandon 5.000 liter untuk melayani 180 kepala keluarga di Desa Sukamaju.',
-    bannerUrl: 'https://picsum.photos/seed/wakafin-sumur-bor/1200/750',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
     targetAmount: 15000000,
     collectedAmount: 10225000,
     unitName: '1 Meter Pengeboran & Pipa',
@@ -105,7 +108,7 @@ export const DEMO_CAMPAIGNS = [
     slug: 'wakaf-karpet-musholla-al-falah',
     description:
       'Pengadaan karpet sajadah tebal 50 meter dan perangkat audio khutbah jernih untuk menunjang kenyamanan ibadah jamaah Musholla Al-Falah.',
-    bannerUrl: 'https://picsum.photos/seed/wakafin-musholla-alfalah/1200/750',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-musholla-alfalah.jpg`,
     targetAmount: 5000000,
     collectedAmount: 4510000,
     unitName: '1 Meter Karpet Sajadah',
@@ -125,7 +128,7 @@ export const DEMO_CAMPAIGNS = [
     slug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
     description:
       'Pembangunan ulang 16 keran wudhu ramah lansia dan saluran drainase permanen di Masjid Al-Ikhlas agar jamaah dapat beribadah dengan nyaman.',
-    bannerUrl: 'https://picsum.photos/seed/wakafin-masjid-wudhu/1200/750',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-wudhu-alikhlas.jpg`,
     targetAmount: 10000000,
     collectedAmount: 10000000,
     unitName: '1 Sak Semen & Keramik',
@@ -145,7 +148,7 @@ export const DEMO_CAMPAIGNS = [
     slug: 'wakaf-perpustakaan-madrasah-nurul-huda',
     description:
       'Pengadaan 20 set meja belajar kayu jati, 4 rak buku permanen, dan koleksi buku referensi Islam-sains untuk 120 santri Madrasah Nurul Huda.',
-    bannerUrl: 'https://picsum.photos/seed/wakafin-madrasah-buku/1200/750',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-perpustakaan-madrasah.jpg`,
     targetAmount: 12000000,
     collectedAmount: 12000000,
     unitName: '1 Paket Rak & Buku Referensi',
@@ -165,7 +168,7 @@ export const DEMO_CAMPAIGNS = [
     slug: 'wakaf-ambulans-layanan-umat-cipayung',
     description:
       'Program penghimpunan dana armada layanan kesehatan darurat untuk warga Kecamatan Cipayung dan sekitarnya.',
-    bannerUrl: 'https://picsum.photos/seed/wakafin-ambulans-umat/1200/750',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-poskes-cipayung.jpg`,
     targetAmount: 20000000,
     collectedAmount: 6000000,
     unitName: '1 Paket Operasional Medis',
@@ -193,6 +196,8 @@ export const DEMO_DONATIONS = [
     amount: 3000000,
     isAnonymous: true,
     ikrarAccepted: true,
+    prayerNote:
+      'Semoga setiap tetes air bersih yang mengalir untuk warga desa menjadi amal jariyah yang tidak terputus bagi orang tua kami',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-12-01T09:30:00.000Z',
     createdAt: '2026-12-01T09:25:00.000Z',
@@ -249,6 +254,8 @@ export const DEMO_DONATIONS = [
     amount: 25000,
     isAnonymous: false,
     ikrarAccepted: true,
+    prayerNote:
+      'Bismillah, semoga ikhtiar kecil ini ikut melancarkan pengadaan air bersih dan membawa keberkahan bagi warga Desa Sukamaju',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-12-08T09:15:00.000Z',
     createdAt: '2026-12-08T09:10:00.000Z',
@@ -265,6 +272,8 @@ export const DEMO_DONATIONS = [
     amount: 1500000,
     isAnonymous: false,
     ikrarAccepted: true,
+    prayerNote:
+      'Semoga jamaah Musholla Al-Falah semakin khusyuk beribadah di atas saf yang nyaman dan penuh berkah',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-12-03T10:05:00.000Z',
     createdAt: '2026-12-03T10:00:00.000Z',
@@ -307,6 +316,8 @@ export const DEMO_DONATIONS = [
     amount: 10000,
     isAnonymous: false,
     ikrarAccepted: true,
+    prayerNote:
+      'Alhamdulillah bisa ikut patungan wakaf mulai sepuluh ribu, semoga jadi ladang pahala yang terus mengalir untuk keluarga kami',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-12-08T10:30:00.000Z',
     createdAt: '2026-12-08T10:25:00.000Z',
@@ -337,6 +348,8 @@ export const DEMO_DONATIONS = [
     amount: 3500000,
     isAnonymous: false,
     ikrarAccepted: true,
+    prayerNote:
+      'Semoga tempat wudhu ramah lansia di Masjid Al-Ikhlas memudahkan para orang tua beribadah dengan tenang setiap hari',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-11-30T10:30:00.000Z',
     createdAt: '2026-11-30T10:25:00.000Z',
@@ -381,6 +394,8 @@ export const DEMO_DONATIONS = [
     amount: 4000000,
     isAnonymous: false,
     ikrarAccepted: true,
+    prayerNote:
+      'Melihat para santri belajar dengan fasilitas buku dan meja baru membuat hati tenang, semoga lahir generasi berilmu dan berakhlak mulia',
     paymentStatus: 'SETTLEMENT',
     paidAt: '2026-11-26T12:00:00.000Z',
     createdAt: '2026-11-26T11:55:00.000Z',
@@ -483,7 +498,7 @@ export const DEMO_EXPENSES = [
     campaignId: DEMO_CAMPAIGNS[2].id,
     amount: 3200000,
     description: 'Pembelian 40 sak semen, keramik anti-slip, dan 16 keran kuningan (TB Berkah)',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-keramik/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-keramik-alikhlas.svg`,
     createdAt: '2026-12-02T10:00:00.000Z',
   },
   {
@@ -491,7 +506,7 @@ export const DEMO_EXPENSES = [
     campaignId: DEMO_CAMPAIGNS[2].id,
     amount: 2300000,
     description: 'Upah tukang tahap 1 & pemasangan instalasi pipa saluran pembuangan',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-tukang/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-tukang-alikhlas.svg`,
     createdAt: '2026-12-05T15:30:00.000Z',
   },
 
@@ -501,7 +516,7 @@ export const DEMO_EXPENSES = [
     campaignId: DEMO_CAMPAIGNS[3].id,
     amount: 5200000,
     description: 'Pengadaan 20 set meja belajar kayu jati dari pengrajin Jepara',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-meja/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-meja-nurulhuda.svg`,
     createdAt: '2026-11-29T11:00:00.000Z',
   },
   {
@@ -509,7 +524,7 @@ export const DEMO_EXPENSES = [
     campaignId: DEMO_CAMPAIGNS[3].id,
     amount: 3400000,
     description: 'Pembuatan 4 rak buku permanen dan pencahayaan ruang baca',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-rak/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-rak-nurulhuda.svg`,
     createdAt: '2026-12-01T14:00:00.000Z',
   },
   {
@@ -517,7 +532,7 @@ export const DEMO_EXPENSES = [
     campaignId: DEMO_CAMPAIGNS[3].id,
     amount: 2800000,
     description: 'Pembelian 160 eksemplar buku referensi Islam, sains, dan literasi santri',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-buku/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-buku-nurulhuda.svg`,
     createdAt: '2026-12-03T16:15:00.000Z',
   },
 
@@ -528,7 +543,7 @@ export const DEMO_EXPENSES = [
     amount: 6000000,
     description:
       'Pengalihan aset sejenis: pembelian 2 tandu lipat, 2 tabung oksigen portabel & kit P3K Pos Kesehatan Cipayung',
-    receiptUrl: 'https://picsum.photos/seed/wakafin-nota-medis/900/1200',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-medis-cipayung.svg`,
     createdAt: '2026-12-03T11:00:00.000Z',
   },
 ];
@@ -542,7 +557,7 @@ export const DEMO_MILESTONES = [
     title: 'Survei Geolistrik & Penetapan Titik Pengeboran',
     description:
       'Tim teknis bersama tokoh masyarakat Desa Sukamaju telah menetapkan titik sumber air bersih pada kedalaman estimasi 60 meter di samping musholla desa.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-survei/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
     createdAt: '2026-12-03T09:00:00.000Z',
   },
   // Campaign 2 (Musholla Al-Falah)
@@ -553,7 +568,7 @@ export const DEMO_MILESTONES = [
     title: 'Pengukuran Ruang Shalat & Pemilihan Sampel Karpet',
     description:
       'Pengurus DKM Al-Falah telah menyelesaikan pengukuran saf shalat seluas 50 meter persegi dan memilih karpet tebal standar masjid.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-karpet/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-musholla-alfalah.jpg`,
     createdAt: '2026-12-05T10:30:00.000Z',
   },
   // Campaign 3 (Masjid Al-Ikhlas)
@@ -564,7 +579,7 @@ export const DEMO_MILESTONES = [
     title: 'Pembongkaran Area Wudhu Lama & Pengiriman Material',
     description:
       'Seluruh 40 sak semen, keramik anti-slip, dan 16 keran kuningan sudah tiba di Masjid Al-Ikhlas. Pembongkaran saluran lama selesai 100%.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-material/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-wudhu-alikhlas.jpg`,
     createdAt: '2026-12-02T14:00:00.000Z',
   },
   {
@@ -574,7 +589,7 @@ export const DEMO_MILESTONES = [
     title: 'Pemasangan Pipa Drainase & Dudukan Wudhu Ramah Lansia',
     description:
       'Pengerjaan pipa pembuangan permanen dan 4 titik dudukan wudhu khusus jamaah lansia telah mencapai progres fisik 65%.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-pipa/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-masjid-courtyard.jpg`,
     createdAt: '2026-12-06T16:00:00.000Z',
   },
   // Campaign 4 (Perpustakaan Nurul Huda — lengkap 4 milestone)
@@ -585,7 +600,7 @@ export const DEMO_MILESTONES = [
     title: 'Pengiriman 20 Set Meja Belajar & 4 Rak Buku Permanen',
     description:
       'Seluruh mebel kayu jati dan rak buku telah tiba serta dirakit di ruang perpustakaan Madrasah Nurul Huda.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-meja/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-perpustakaan-madrasah.jpg`,
     createdAt: '2026-11-30T11:30:00.000Z',
   },
   {
@@ -595,7 +610,7 @@ export const DEMO_MILESTONES = [
     title: 'Katalogisasi 160 Koleksi Buku Referensi Santri',
     description:
       'Pengurus madrasah menata koleksi kitab fikih, sains, bahasa, dan buku bacaan anak berdasarkan jenjang kelas.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-buku/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-perpustakaan-madrasah.jpg`,
     createdAt: '2026-12-03T17:00:00.000Z',
   },
   {
@@ -605,7 +620,7 @@ export const DEMO_MILESTONES = [
     title: 'Peresmian Perpustakaan Wakaf Madrasah Nurul Huda',
     description:
       'Aset wakaf resmi beroperasi penuh dan mulai dimanfaatkan setiap hari oleh 120 santri untuk belajar kelompok dan membaca.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-aktif/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-perpustakaan-madrasah.jpg`,
     createdAt: '2026-12-05T09:00:00.000Z',
   },
   {
@@ -615,7 +630,7 @@ export const DEMO_MILESTONES = [
     title: 'Laporan Pemeliharaan & Pemanfaatan Pekan Pertama',
     description:
       'Tercatat 94 kunjungan baca santri pada pekan pertama. Seluruh meja, rak, dan penerangan dalam kondisi terawat baik.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-rawat/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-masjid-courtyard.jpg`,
     createdAt: '2026-12-07T15:00:00.000Z',
   },
   // Campaign 5 (Ambulans Cipayung DITUTUP — audit trail T8)
@@ -636,7 +651,7 @@ export const DEMO_MILESTONES = [
     title: 'Serah Terima Peralatan Medis Darurat ke Pos Kesehatan Warga',
     description:
       '2 tandu lipat, 2 tabung oksigen portabel, dan kit P3K telah diserahterimakan dan aktif digunakan untuk penanganan darurat warga Cipayung.',
-    photoUrl: 'https://picsum.photos/seed/wakafin-ms-medis/1200/750',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-poskes-cipayung.jpg`,
     createdAt: '2026-12-04T13:00:00.000Z',
   },
 ];

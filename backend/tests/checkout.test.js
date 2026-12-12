@@ -211,4 +211,34 @@ describe('Sprint 2 Fase 2B — Checkout Ikrar (T1), Overfunding Guard (T2), Pend
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('OVERFUNDING_EXCEEDED');
   });
+
+  it('Prayer Note (HP-2): Stores optional trimmed prayer_note on checkout and rejects notes > 400 chars', async () => {
+    const okRes = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        amount: 25000,
+        ikrar_accepted: true,
+        prayer_note: '  Semoga menjadi amal jariyah untuk orang tua kami  ',
+      });
+
+    expect(okRes.status).toBe(201);
+    expect(okRes.body.data.donation.prayer_note).toBe(
+      'Semoga menjadi amal jariyah untuk orang tua kami'
+    );
+
+    const tooLong = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: openCampaign.id,
+        amount: 25000,
+        ikrar_accepted: true,
+        prayer_note: 'a'.repeat(401),
+      });
+
+    expect(tooLong.status).toBe(400);
+    expect(tooLong.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { env } from '../config/env.js';
 import { AppError } from '../utils/response.js';
 import { prismaCampaignRepository } from '../repositories/campaignRepository.js';
 import { prismaAuditRepository } from '../repositories/auditRepository.js';
@@ -59,6 +60,7 @@ export function formatCampaignDTO(campaign) {
       province: d.user?.province || null,
       package_qty: d.packageQty,
       amount: Number(d.amount),
+      prayer_note: d.prayerNote ?? d.prayer_note ?? null,
       paid_at: d.paidAt ?? d.createdAt,
     }));
   }
@@ -75,6 +77,25 @@ export function createCampaignService({
     async listCampaigns({ status } = {}) {
       const campaigns = await campaignRepository.findAll({ status });
       return campaigns.map(formatCampaignDTO);
+    },
+
+    async listPublicPrayers({ limit = 6 } = {}) {
+      if (typeof campaignRepository.findPublicPrayers !== 'function') {
+        return [];
+      }
+      const rows = await campaignRepository.findPublicPrayers({ limit });
+      return rows
+        .filter((d) => typeof (d.prayerNote ?? d.prayer_note) === 'string' && (d.prayerNote ?? d.prayer_note).trim().length > 0)
+        .map((d) => ({
+          id: d.id,
+          wakif_name: d.isAnonymous ?? d.is_anonymous ? 'Hamba Allah' : d.user?.name || 'Wakif',
+          city: d.user?.city || null,
+          province: d.user?.province || null,
+          campaign_title: d.campaign?.title || 'Program Wakaf',
+          campaign_slug: d.campaign?.slug || null,
+          prayer_note: (d.prayerNote ?? d.prayer_note).trim(),
+          paid_at: d.paidAt ?? d.paid_at ?? d.createdAt ?? null,
+        }));
     },
 
     async getCampaignDetail(idOrSlug) {
@@ -95,7 +116,11 @@ export function createCampaignService({
         });
       }
       if (!bannerUrl) {
-        bannerUrl = `https://picsum.photos/seed/wakafin-${crypto.randomBytes(3).toString('hex')}/1200/750`;
+        const storageBase = (
+          env.SUPABASE_URL || 'https://wrkmcwwjekbycyehqyux.supabase.co'
+        ).replace(/\/+$/, '');
+        const bucket = env.SUPABASE_BUCKET || 'wakafin-assets';
+        bannerUrl = `${storageBase}/storage/v1/object/public/${bucket}/demo/banner-masjid-courtyard.jpg`;
       }
 
       let slug = slugify(payload.title);

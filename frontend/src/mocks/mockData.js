@@ -2,6 +2,9 @@
  * Mock fallback Sprint 1-3 — selaras dengan 5 program di backend/prisma/seedData.js.
  * Hanya tampil jika server Backend (localhost:5000) sedang mati.
  */
+const DEMO_ASSET_BASE =
+  'https://wrkmcwwjekbycyehqyux.supabase.co/storage/v1/object/public/wakafin-assets/demo';
+
 export const MOCK_CAMPAIGNS = [
   {
     id: '20000000-0000-4000-8000-000000000001',
@@ -9,7 +12,7 @@ export const MOCK_CAMPAIGNS = [
     slug: 'wakaf-sumur-bor-desa-sukamaju',
     description:
       'Pengadaan sumur bor kedalaman 60 meter lengkap dengan pompa submersible dan tandon 5.000 liter untuk melayani 180 kepala keluarga di Desa Sukamaju.',
-    banner_url: 'https://picsum.photos/seed/wakafin-sumur-bor/1200/750',
+    banner_url: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
     target_amount: 15000000,
     collected_amount: 10225000,
     sisa_target: 4775000,
@@ -31,7 +34,7 @@ export const MOCK_CAMPAIGNS = [
     slug: 'wakaf-karpet-musholla-al-falah',
     description:
       'Pengadaan karpet sajadah tebal 50 meter dan perangkat audio khutbah jernih untuk menunjang kenyamanan ibadah jamaah Musholla Al-Falah.',
-    banner_url: 'https://picsum.photos/seed/wakafin-musholla-alfalah/1200/750',
+    banner_url: `${DEMO_ASSET_BASE}/banner-musholla-alfalah.jpg`,
     target_amount: 5000000,
     collected_amount: 4510000,
     sisa_target: 490000,
@@ -53,7 +56,7 @@ export const MOCK_CAMPAIGNS = [
     slug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
     description:
       'Pembangunan ulang 16 keran wudhu ramah lansia dan saluran drainase permanen di Masjid Al-Ikhlas agar jamaah dapat beribadah dengan nyaman.',
-    banner_url: 'https://picsum.photos/seed/wakafin-masjid-wudhu/1200/750',
+    banner_url: `${DEMO_ASSET_BASE}/banner-wudhu-alikhlas.jpg`,
     target_amount: 10000000,
     collected_amount: 10000000,
     sisa_target: 0,
@@ -75,7 +78,7 @@ export const MOCK_CAMPAIGNS = [
     slug: 'wakaf-perpustakaan-madrasah-nurul-huda',
     description:
       'Pengadaan 20 set meja belajar kayu jati, 4 rak buku permanen, dan koleksi buku referensi Islam-sains untuk 120 santri Madrasah Nurul Huda.',
-    banner_url: 'https://picsum.photos/seed/wakafin-madrasah-buku/1200/750',
+    banner_url: `${DEMO_ASSET_BASE}/banner-perpustakaan-madrasah.jpg`,
     target_amount: 12000000,
     collected_amount: 12000000,
     sisa_target: 0,
@@ -97,7 +100,7 @@ export const MOCK_CAMPAIGNS = [
     slug: 'wakaf-ambulans-layanan-umat-cipayung',
     description:
       'Program penghimpunan dana armada layanan kesehatan darurat untuk warga Kecamatan Cipayung dan sekitarnya.',
-    banner_url: 'https://picsum.photos/seed/wakafin-ambulans-umat/1200/750',
+    banner_url: `${DEMO_ASSET_BASE}/banner-poskes-cipayung.jpg`,
     target_amount: 20000000,
     collected_amount: 6000000,
     sisa_target: 14000000,

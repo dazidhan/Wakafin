@@ -26,6 +26,11 @@ export function createCampaignRoutes(campaignController, transparencyController)
   );
 
   router.get(
+    '/prayers',
+    asyncHandler((req, res) => campaignController.prayers(req, res))
+  );
+
+  router.get(
     '/:id',
     asyncHandler((req, res) => campaignController.detail(req, res))
   );

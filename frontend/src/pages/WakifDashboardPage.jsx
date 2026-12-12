@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MapPin,
@@ -8,19 +8,30 @@ import {
   Certificate,
   CheckCircle,
   WarningCircle,
+  GearSix,
+  CreditCard,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { fetchMyDonations, checkDonationStatus } from '../services/donationApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { formatDateID, formatRupiah, PAYMENT_STATUS_META } from '../utils/formatters.js';
 import { formatWakafPortion } from '../utils/calculator.js';
+import { openMidtransSnap } from '../utils/midtransSnap.js';
+
+const ProfileSettingsModal = lazy(() =>
+  import('../components/profile/ProfileSettingsModal.jsx').then((m) => ({
+    default: m.ProfileSettingsModal,
+  }))
+);
 
 export function WakifDashboardPage() {
   const { user } = useAuth();
   const [summary, setSummary] = useState({ total_settled_amount: 0, settled_count: 0, donations: [] });
   const [loading, setLoading] = useState(true);
   const [checkingOrderId, setCheckingOrderId] = useState(null);
+  const [resumingOrderId, setResumingOrderId] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
 
   const loadDonations = useCallback(async () => {
     setLoading(true);
@@ -63,6 +74,51 @@ export function WakifDashboardPage() {
     }
   };
 
+  const handleResumePayment = async (item) => {
+    setFeedback(null);
+    if (!item.snap_token || item.snap_token.startsWith('demo-snap-')) {
+      setFeedback({
+        type: 'error',
+        text: `Transaksi contoh ${item.order_id} tidak memiliki sesi Midtrans aktif, silakan buat ikrar wakaf baru pada katalog program untuk mencoba pembayaran Midtrans Sandbox`,
+      });
+      return;
+    }
+
+    setResumingOrderId(item.order_id);
+    try {
+      await openMidtransSnap(item.snap_token, {
+        onSuccess: () => {
+          handleCheckStatus(item.order_id);
+        },
+        onPending: () => {
+          setFeedback({
+            type: 'success',
+            text: `Instruksi pembayaran untuk ${item.order_id} telah dibuka, klik Cek Status Pembayaran setelah transfer selesai`,
+          });
+        },
+        onError: () => {
+          setFeedback({
+            type: 'error',
+            text: `Sesi pembayaran ${item.order_id} tidak dapat dibuka atau sudah kedaluwarsa, klik Cek Status Pembayaran untuk memperbarui statusnya`,
+          });
+        },
+        onClose: () => {
+          setResumingOrderId(null);
+        },
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: extractErrorMessage(
+          err,
+          'Gagal membuka jendela Midtrans Snap, silakan coba tombol Cek Status Pembayaran'
+        ),
+      });
+    } finally {
+      setResumingOrderId(null);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
       <section className="rounded-lg border border-border bg-surface p-6">
@@ -82,11 +138,21 @@ export function WakifDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-md border border-border bg-surface-subtle px-4 py-2.5">
-            <p className="text-xs text-ink-muted">Total Wakaf Terverifikasi</p>
-            <p className="font-mono text-lg font-bold text-brand tabular-nums">
-              {formatRupiah(summary.total_settled_amount)}
-            </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setProfileModalOpen(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 transition-colors cursor-pointer"
+            >
+              <GearSix size={16} className="text-brand" aria-hidden="true" />
+              Pengaturan Akun
+            </button>
+            <div className="rounded-md border border-border bg-surface-subtle px-4 py-2.5">
+              <p className="text-xs text-ink-muted">Total Wakaf Terverifikasi</p>
+              <p className="font-mono text-lg font-bold text-brand tabular-nums">
+                {formatRupiah(summary.total_settled_amount)}
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -168,19 +234,37 @@ export function WakifDashboardPage() {
                     </span>{' '}
                     · {formatDateID(item.created_at)}
                   </p>
+                  {item.prayer_note && (
+                    <p className="mt-1.5 border-l-2 border-brand-border pl-2.5 text-xs italic text-ink-secondary">
+                      &ldquo;{item.prayer_note}&rdquo;
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {item.payment_status === 'PENDING' && (
-                    <button
-                      type="button"
-                      onClick={() => handleCheckStatus(item.order_id)}
-                      disabled={checkingOrderId === item.order_id}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
-                    >
-                      <ArrowsClockwise size={15} aria-hidden="true" />
-                      {checkingOrderId === item.order_id ? 'Mengecek...' : 'Cek Status Pembayaran'}
-                    </button>
+                    <>
+                      {item.snap_token && (
+                        <button
+                          type="button"
+                          onClick={() => handleResumePayment(item)}
+                          disabled={resumingOrderId === item.order_id || checkingOrderId === item.order_id}
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                        >
+                          <CreditCard size={15} weight="bold" aria-hidden="true" />
+                          {resumingOrderId === item.order_id ? 'Membuka...' : 'Lanjutkan Bayar'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleCheckStatus(item.order_id)}
+                        disabled={checkingOrderId === item.order_id}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
+                      >
+                        <ArrowsClockwise size={15} aria-hidden="true" />
+                        {checkingOrderId === item.order_id ? 'Mengecek...' : 'Cek Status Pembayaran'}
+                      </button>
+                    </>
                   )}
 
                   {item.payment_status === 'SETTLEMENT' && item.certificate && (
@@ -199,6 +283,15 @@ export function WakifDashboardPage() {
           </div>
         )}
       </section>
+
+      {profileModalOpen && (
+        <Suspense fallback={null}>
+          <ProfileSettingsModal
+            open={profileModalOpen}
+            onClose={() => setProfileModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }

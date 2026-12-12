@@ -51,3 +51,18 @@ export const domicileSchema = z.object({
     .min(2, 'Kota/Kabupaten minimal 2 karakter.')
     .max(100),
 });
+
+export const changePasswordSchema = z
+  .object({
+    current_password: z
+      .string({ required_error: 'Password saat ini wajib diisi.' })
+      .min(1, 'Password saat ini wajib diisi.'),
+    new_password: z
+      .string({ required_error: 'Password baru wajib diisi.' })
+      .min(8, 'Password baru minimal 8 karakter.')
+      .max(100, 'Password baru maksimal 100 karakter.'),
+  })
+  .refine((data) => data.current_password !== data.new_password, {
+    message: 'Password baru tidak boleh sama dengan password saat ini.',
+    path: ['new_password'],
+  });

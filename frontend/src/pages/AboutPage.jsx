@@ -59,10 +59,10 @@ export function AboutPage() {
       <section className="border-b border-border bg-surface-subtle py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3.5 py-1 text-xs font-semibold text-brand">
+            {/* <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3.5 py-1 text-xs font-semibold text-brand">
               <ShieldCheck size={14} weight="bold" aria-hidden="true" />
               Tentang Wakafin
-            </span>
+            </span> */}
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl leading-tight">
               Amanah menjaga kebaikan agar manfaatnya mengalir lintas generasi
             </h1>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Receipt, X } from '@phosphor-icons/react';
+import { ArrowDownLeft, ArrowUpRight, DownloadSimple, Receipt, X } from '@phosphor-icons/react';
 import { formatDateID, formatRupiah } from '../../utils/formatters.js';
+import { downloadCsv, makeCsvFilename } from '../../utils/csvExport.js';
 
 const FILTERS = [
   { key: 'ALL', label: 'Semua' },
@@ -8,7 +9,7 @@ const FILTERS = [
   { key: 'KELUAR', label: 'Dana Keluar' },
 ];
 
-export function LedgerTab({ ledger }) {
+export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
   const [filter, setFilter] = useState('ALL');
   const [previewUrl, setPreviewUrl] = useState(null);
 
@@ -19,6 +20,21 @@ export function LedgerTab({ ledger }) {
   }, [ledger, filter]);
 
   const summary = ledger?.summary || { total_masuk: 0, total_keluar: 0, saldo_tersisa: 0 };
+
+  const handleExportCsv = () => {
+    if (filteredEntries.length === 0) return;
+    downloadCsv({
+      filename: makeCsvFilename(`buku-kas-${campaignTitle}`),
+      columns: [
+        { header: 'Tanggal', accessor: (e) => formatDateID(e.created_at) },
+        { header: 'Tipe', accessor: (e) => (e.type === 'MASUK' ? 'Dana Masuk' : 'Dana Keluar') },
+        { header: 'Keterangan', accessor: 'description' },
+        { header: 'Nominal (Rp)', accessor: (e) => Number(e.amount || 0) },
+        { header: 'Bukti Nota', accessor: (e) => e.receipt_url || '-' },
+      ],
+      rows: filteredEntries,
+    });
+  };
 
   return (
     <div className="space-y-5">
@@ -48,23 +64,34 @@ export function LedgerTab({ ledger }) {
           Pemasukan tercatat otomatis begitu pembayaran terverifikasi lunas; setiap pengeluaran wajib
           dilampiri bukti nota resmi pengelola
         </p>
-        <div className="flex gap-1.5" role="tablist" aria-label="Filter Buku Kas">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              role="tab"
-              aria-selected={filter === f.key}
-              onClick={() => setFilter(f.key)}
-              className={`min-h-9 rounded-md px-3 text-xs font-semibold transition-colors cursor-pointer ${
-                filter === f.key
-                  ? 'bg-brand text-white'
-                  : 'border border-border bg-surface text-ink-secondary hover:text-ink'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1.5" role="tablist" aria-label="Filter Buku Kas">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className={`min-h-9 rounded-md px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                  filter === f.key
+                    ? 'bg-brand text-white'
+                    : 'border border-border bg-surface text-ink-secondary hover:text-ink'
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredEntries.length === 0}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+          >
+            <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
+            Unduh CSV
+          </button>
         </div>
       </div>
 

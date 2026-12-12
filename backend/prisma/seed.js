@@ -79,12 +79,21 @@ async function main() {
       amount: BigInt(d.amount),
       isAnonymous: d.isAnonymous,
       ikrarAccepted: d.ikrarAccepted,
+      prayerNote: d.prayerNote ?? null,
       paymentStatus: d.paymentStatus,
       snapToken: d.paymentStatus === 'PENDING' ? `demo-snap-${d.orderId}` : null,
       paidAt: d.paidAt ? new Date(d.paidAt) : null,
       createdAt: new Date(d.createdAt),
     })),
   });
+
+  // Sync demo prayer_note onto existing seeded donations when re-running seed
+  for (const d of DEMO_DONATIONS.filter((item) => item.prayerNote)) {
+    await prisma.donation.updateMany({
+      where: { id: d.id, prayerNote: null },
+      data: { prayerNote: d.prayerNote },
+    });
+  }
 
   const settledDonations = DEMO_DONATIONS.filter((d) => d.paymentStatus === 'SETTLEMENT');
 
@@ -171,11 +180,26 @@ async function main() {
     await prisma.campaign.update({
       where: { id: c.id },
       data: {
+        bannerUrl: c.bannerUrl,
         collectedAmount: settledByCampaign.get(c.id) ?? BigInt(c.collectedAmount),
         locationName: c.locationName ?? null,
         latitude: c.latitude ?? null,
         longitude: c.longitude ?? null,
       },
+    });
+  }
+
+  // Sync contextual receiptUrl & milestone photoUrl on existing demo rows
+  for (const exp of DEMO_EXPENSES) {
+    await prisma.ledgerEntry.updateMany({
+      where: { id: exp.id },
+      data: { receiptUrl: exp.receiptUrl },
+    });
+  }
+  for (const ms of DEMO_MILESTONES) {
+    await prisma.assetMilestone.updateMany({
+      where: { id: ms.id },
+      data: { photoUrl: ms.photoUrl },
     });
   }
 

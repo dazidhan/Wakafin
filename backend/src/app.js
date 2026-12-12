@@ -8,6 +8,7 @@ import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 export function createApp(deps = {}) {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(
     cors({

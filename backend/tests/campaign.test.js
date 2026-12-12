@@ -216,4 +216,57 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
       });
     expect(invalidGeo.status).toBe(400);
   });
+
+  it('Public Prayers (HP-2): GET /api/campaigns/prayers returns only settled prayers, masks anonymous donor, and leaks zero PII', async () => {
+    const createRes = await request(app)
+      .post('/api/campaigns')
+      .set('Authorization', `Bearer ${nazhirToken}`)
+      .send({
+        title: 'Wakaf Sumur Bor Doa',
+        description: 'Pengadaan sumur bor untuk uji daftar doa publik.',
+        target_amount: 5000000,
+        unit_name: '1 Meter Pipa',
+        unit_price: 100000,
+        deadline: '2026-12-31T23:59:59.000Z',
+        nazhir_contact: 'nazhir@wakafin.id',
+      });
+    const campaign = createRes.body.data.campaign;
+
+    // 1. Settled anonymous prayer
+    const anonCheckout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: campaign.id,
+        amount: 50000,
+        ikrar_accepted: true,
+        is_anonymous: true,
+        prayer_note: 'Semoga air bersihnya membawa berkah bagi seluruh warga',
+      });
+    await request(app)
+      .post(`/api/donations/${anonCheckout.body.data.order_id}/check-status`)
+      .set('Authorization', `Bearer ${wakifToken}`);
+
+    // 2. Pending prayer (must NOT appear publicly)
+    await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifToken}`)
+      .send({
+        campaign_id: campaign.id,
+        amount: 20000,
+        ikrar_accepted: true,
+        is_anonymous: false,
+        prayer_note: 'Doa pending yang tidak boleh muncul di publik',
+      });
+
+    const prayersRes = await request(app).get('/api/campaigns/prayers?limit=6');
+    expect(prayersRes.status).toBe(200);
+    const list = prayersRes.body.data.prayers;
+    expect(list).toHaveLength(1);
+    expect(list[0].wakif_name).toBe('Hamba Allah');
+    expect(list[0].prayer_note).toBe('Semoga air bersihnya membawa berkah bagi seluruh warga');
+    expect(list[0].campaign_slug).toBe(campaign.slug);
+    expect(list[0].email).toBeUndefined();
+    expect(list[0].user_id).toBeUndefined();
+  });
 });

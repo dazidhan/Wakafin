@@ -37,5 +37,14 @@ export function createAuthController(authService) {
         data: { user },
       });
     },
+
+    async changePassword(req, res) {
+      const result = await authService.changePassword(req.user.id, req.body);
+      return sendSuccess(res, {
+        statusCode: 200,
+        message: 'Password akun berhasil diperbarui.',
+        data: result,
+      });
+    },
   };
 }

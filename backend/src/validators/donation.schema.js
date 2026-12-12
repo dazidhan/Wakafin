@@ -17,6 +17,13 @@ export const checkoutSchema = z
       .optional(),
     ikrar_accepted: z.boolean({ required_error: 'Persetujuan Lafaz Ikrar Wakaf wajib diisi.' }),
     is_anonymous: z.boolean().optional().default(false),
+    prayer_note: z
+      .string()
+      .trim()
+      .max(400, 'Doa atau harapan maksimal 400 karakter.')
+      .optional()
+      .nullable()
+      .transform((val) => (val && val.length > 0 ? val : null)),
   })
   .superRefine((data, ctx) => {
     const hasQty = data.package_qty !== undefined;

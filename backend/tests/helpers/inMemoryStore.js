@@ -109,6 +109,27 @@ export function createInMemoryRepositories() {
       campaigns.delete(id);
       return existing;
     },
+    async findPublicPrayers({ limit = 6 } = {}) {
+      const take = Math.min(20, Math.max(1, Number(limit) || 6));
+      return Array.from(donations.values())
+        .filter(
+          (d) =>
+            d.paymentStatus === 'SETTLEMENT' &&
+            typeof d.prayerNote === 'string' &&
+            d.prayerNote.trim().length > 0
+        )
+        .sort((a, b) => (b.paidAt ?? b.createdAt) - (a.paidAt ?? a.createdAt))
+        .slice(0, take)
+        .map((d) => {
+          const u = users.get(d.userId);
+          const c = campaigns.get(d.campaignId);
+          return {
+            ...d,
+            user: u ? { name: u.name, city: u.city, province: u.province } : null,
+            campaign: c ? { id: c.id, title: c.title, slug: c.slug } : null,
+          };
+        });
+    },
   };
 
   const donationRepository = {

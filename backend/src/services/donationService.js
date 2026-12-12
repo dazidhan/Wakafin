@@ -31,6 +31,7 @@ export function formatDonationDTO(d) {
     amount: Number(d.amount),
     is_anonymous: Boolean(d.isAnonymous ?? d.is_anonymous),
     ikrar_accepted: Boolean(d.ikrarAccepted ?? d.ikrar_accepted),
+    prayer_note: d.prayerNote ?? d.prayer_note ?? null,
     payment_status: d.paymentStatus ?? d.payment_status,
     snap_token: d.snapToken ?? d.snap_token ?? null,
     paid_at: d.paidAt ?? d.paid_at ?? null,
@@ -61,7 +62,14 @@ export function createDonationService({
   return {
     async createCheckout(
       userId,
-      { campaign_id, package_qty, amount: customAmount, ikrar_accepted, is_anonymous = false }
+      {
+        campaign_id,
+        package_qty,
+        amount: customAmount,
+        ikrar_accepted,
+        is_anonymous = false,
+        prayer_note = null,
+      }
     ) {
       // T1: Wajib menyetujui Lafaz Ikrar Wakaf Digital
       if (ikrar_accepted !== true) {
@@ -175,6 +183,7 @@ export function createDonationService({
         amount,
         isAnonymous: Boolean(is_anonymous),
         ikrarAccepted: true,
+        prayerNote: typeof prayer_note === 'string' && prayer_note.trim() ? prayer_note.trim() : null,
         paymentStatus: 'PENDING',
         snapToken: snap.token,
       });

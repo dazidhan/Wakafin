@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { Navbar } from './components/layout/Navbar.jsx';
 import { Footer } from './components/layout/Footer.jsx';
@@ -33,6 +33,9 @@ const SuperAdminDashboardPage = lazy(() =>
 );
 const CertificatePage = lazy(() =>
   import('./pages/CertificatePage.jsx').then((m) => ({ default: m.CertificatePage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage.jsx').then((m) => ({ default: m.NotFoundPage }))
 );
 
 function RouteFallback() {
@@ -93,7 +96,7 @@ export function App() {
                     </ProtectedRoute>
                   }
                 />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
           </div>

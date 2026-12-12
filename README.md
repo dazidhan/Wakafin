@@ -6,13 +6,13 @@ Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Naz
 
 ## Fitur Utama yang Sudah Aktif
 
-- **Beranda Editorial & Profil Lembaga:** Hero Spotlight Slider dinamis dari database, katalog program wakaf dengan lokasi 5 wilayah Nusantara, pencapaian nyata real-time, cerita & doa para wakif, serta halaman **Tentang Kami** (`/tentang-kami`).
+- **Beranda Editorial, Pencarian & Profil Lembaga:** Hero Spotlight Slider dinamis dari database, katalog program wakaf dengan pencarian instan & filter status lintas 5 wilayah Nusantara, pencapaian nyata real-time, cerita & doa wakif dinamis dari database (`/api/campaigns/prayers`), serta halaman **Tentang Kami** (`/tentang-kami`) dan halaman **404** bermerek.
 - **Peta Sebaran Program Nusantara (`/peta-program`):** Peta Indonesia interaktif berbasis **Leaflet** (gratis tanpa API key) dengan pin warna per status program, filter wilayah, popup kartu program lengkap, dan daftar lokasi dengan navigasi *flyTo*.
-- **Kalkulator Wakaf Hibrida:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** (`−/+`), dilengkapi pencegahan *overfunding* (`sisa_target`).
-- **Akad Ikrar & Midtrans Snap Sandbox:** Persetujuan wajib Lafaz Ikrar Wakaf Digital, opsi anonim publik (*Hamba Allah*, nama asli tetap sah di sertifikat), pembayaran Snap Sandbox, webhook SHA-512, tombol fallback **Cek Status Pembayaran**, serta transaksi ACID idempoten (`SELECT ... FOR UPDATE`).
+- **Kalkulator Wakaf Hibrida & Berbagi Program:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** (`−/+`), pencegahan *overfunding* (`sisa_target`), serta tombol **Bagikan Program** (Salin Tautan + WhatsApp).
+- **Akad Ikrar, Doa Wakif & Midtrans Snap Sandbox:** Persetujuan wajib Lafaz Ikrar Wakaf Digital, kolom opsional **Doa/Harapan Wakif** (`prayer_note`), opsi anonim publik (*Hamba Allah*, nama asli tetap sah di sertifikat), pembayaran Snap Sandbox, tombol **Lanjutkan Bayar** & **Cek Status Pembayaran** untuk transaksi `PENDING`, webhook SHA-512, serta transaksi ACID idempoten (`SELECT ... FOR UPDATE`).
 - **Sertifikat Digital & Verifikasi QR Publik:** Terbit otomatis saat transaksi lunas (`SETTLEMENT`), cetak/simpan PDF via CSS `@media print`, dan verifikasi publik tanpa login di `/verify` atau `/verify/:code`.
-- **Transparansi Program & Analitik Publik:** Buku Kas masuk-keluar (+ upload nota), Timeline Siklus Hidup Aset (+ upload foto lapangan & catatan penyesuaian penutupan), **Pembaruan Otomatis (*Short Polling* 15 detik + *Page Visibility API*)**, serta tab **Analitik Program** (Tren Harian/Mingguan, Top-5 Provinsi/Kota, dan Kesehatan Dana Program).
-- **Dashboard Wakif, Panel Nazhir & Panel Super Admin:** Riwayat wakaf & sertifikat Wakif (`/dashboard`), Panel Pengelola Nazhir (`/nazhir`) untuk CRUD program (termasuk lokasi & koordinat), pencatatan pengeluaran + nota, update milestone, kelola tenggat/penutupan, dan analitik global, serta **Panel Super Admin (`/admin`)** untuk manajemen pengguna/Nazhir, *suspend* akun (*live session revocation*), monitor seluruh transaksi lintas program, dan **Log Audit** aktivitas sensitif.
+- **Transparansi Program, Analitik Publik & Ekspor CSV:** Buku Kas masuk-keluar (+ bukti nota resmi di Supabase Storage & ekspor CSV 1-klik anti-*formula injection*), Timeline Siklus Hidup Aset (+ foto lapangan & catatan penyesuaian penutupan), **Pembaruan Otomatis (*Short Polling* 15 detik + *Page Visibility API*)**, serta tab **Analitik Program** (Tren Harian/Mingguan, Top-5 Provinsi/Kota, dan Kesehatan Dana Program).
+- **Keamanan & Panel 3-Role (`/dashboard`, `/nazhir`, `/admin`):** Proteksi *rate limiting* (`429`) pada `/auth/login`, `/auth/register`, & `/users/password`, modal **Pengaturan Akun** (edit domisili & ubah password untuk semua role), modal konfirmasi bermerek (`ConfirmModal`), Dashboard Wakif (`/dashboard`), Panel Pengelola Nazhir (`/nazhir` + ekspor CSV program), serta **Panel Super Admin (`/admin`)** untuk manajemen pengguna/Nazhir, *suspend* akun (*live session revocation*), monitor seluruh transaksi (+ ekspor CSV), dan **Log Audit** (+ ekspor CSV).
 
 ---
 
@@ -187,11 +187,11 @@ npm run dev
 ## Pengujian Otomatis & Build Verification
 
 ```bash
-# Backend tests (8 file, 41 test — menggunakan in-memory store, tidak butuh koneksi DB)
+# Backend tests (8 file, 45 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 
-# Frontend tests (4 file, 15 test) & Production Build
+# Frontend tests (5 file, 18 test) & Production Build
 cd frontend
 npm test
 npm run build
