@@ -100,6 +100,9 @@ export const DEMO_CAMPAIGNS = [
     locationName: 'Kabupaten Tanah Datar, Sumatera Barat',
     latitude: -0.4642,
     longitude: 100.588,
+    createdById: DEMO_USERS[0].id,
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-28T09:00:00.000Z',
     createdAt: '2026-11-28T08:00:00.000Z',
   },
   {
@@ -120,6 +123,9 @@ export const DEMO_CAMPAIGNS = [
     locationName: 'Kabupaten Bandung, Jawa Barat',
     latitude: -7.0128,
     longitude: 107.6144,
+    createdById: DEMO_USERS[0].id,
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-12-01T09:00:00.000Z',
     createdAt: '2026-12-01T08:00:00.000Z',
   },
   {
@@ -140,6 +146,9 @@ export const DEMO_CAMPAIGNS = [
     locationName: 'Kota Banjarmasin, Kalimantan Selatan',
     latitude: -3.3194,
     longitude: 114.5908,
+    createdById: DEMO_USERS[0].id,
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-24T09:00:00.000Z',
     createdAt: '2026-11-24T08:00:00.000Z',
   },
   {
@@ -160,6 +169,9 @@ export const DEMO_CAMPAIGNS = [
     locationName: 'Kabupaten Gowa, Sulawesi Selatan',
     latitude: -5.2072,
     longitude: 119.4619,
+    createdById: DEMO_USERS[0].id,
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-18T09:00:00.000Z',
     createdAt: '2026-11-18T08:00:00.000Z',
   },
   {
@@ -181,7 +193,34 @@ export const DEMO_CAMPAIGNS = [
     locationName: 'Jakarta Timur, DKI Jakarta',
     latitude: -6.3227,
     longitude: 106.8998,
+    createdById: DEMO_USERS[0].id,
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-15T09:00:00.000Z',
     createdAt: '2026-11-15T08:00:00.000Z',
+  },
+  {
+    id: '20000000-0000-4000-8000-000000000006',
+    title: 'Wakaf Panel Surya & Penerangan Masjid Al-Hidayah Sleman',
+    slug: 'wakaf-panel-surya-masjid-al-hidayah-sleman',
+    description:
+      'Pengadaan sistem panel surya 3 kWp beserta lampu LED hemat energi agar kegiatan shalat berjamaah dan TPA anak-anak Masjid Al-Hidayah tetap terang tanpa khawatir pemadaman listrik.',
+    bannerUrl: `${DEMO_ASSET_BASE}/banner-masjid-courtyard.jpg`,
+    targetAmount: 18000000,
+    collectedAmount: 0,
+    unitName: '1 Paket Sel Surya & Baterai',
+    unitPrice: 150000,
+    status: 'MENUNGGU_PERSETUJUAN',
+    deadline: '2027-02-28T23:59:59.000Z',
+    closureNote: null,
+    nazhirContact: 'dkm.alhidayah@wakafin.id | WA 0818-5544-3322',
+    locationName: 'Kabupaten Sleman, DI Yogyakarta',
+    latitude: -7.7156,
+    longitude: 110.3556,
+    createdById: DEMO_USERS[0].id,
+    reviewNote: null,
+    reviewedById: null,
+    reviewedAt: null,
+    createdAt: '2026-12-10T07:30:00.000Z',
   },
 ];
 
@@ -688,5 +727,48 @@ export const DEMO_AUDIT_LOGS = [
     summary:
       'Mencatat pengeluaran Rp 2.300.000 pada Wakaf Renovasi Tempat Wudhu & Sanitasi Masjid Al-Ikhlas beserta bukti nota.',
     createdAt: '2026-12-05T15:30:00.000Z',
+  },
+];
+
+export const DEMO_NAZHIR_APPLICATIONS = [
+  {
+    id: '80000000-0000-4000-8000-000000000001',
+    userId: DEMO_USERS[0].id, // Nazhir Amanah Nusantara (sudah terverifikasi)
+    organizationName: 'Nazhir Amanah Nusantara',
+    organizationType: 'LEMBAGA_WAKAF',
+    legalNumber: 'BWI-3.3.00412/2025',
+    province: 'DKI Jakarta',
+    city: 'Jakarta Selatan',
+    address: 'Jl. Kemang Timur Raya No. 28, Pasar Minggu, Jakarta Selatan',
+    phone: '0812-3456-7890',
+    profileSummary:
+      'Lembaga nazhir terdaftar yang berfokus pada pengelolaan aset fisik air bersih, fasilitas ibadah, dan sarana pendidikan masyarakat di seluruh Indonesia secara transparan.',
+    legalDocumentUrl: `${DEMO_ASSET_BASE}/legal-bwi-amanah-nusantara.svg`,
+    integrityAccepted: true,
+    status: 'APPROVED',
+    reviewNote: 'Dokumen legalitas lembaga dan verifikasi lapangan telah dinyatakan lengkap.',
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-14T08:00:00.000Z',
+    createdAt: '2026-11-13T10:00:00.000Z',
+  },
+  {
+    id: '80000000-0000-4000-8000-000000000002',
+    userId: DEMO_USERS[5].id, // Ridwan Pratama (wakif5@wakafin.id — antrean PENDING demo)
+    organizationName: 'DKM Masjid Al-Hidayah Sleman',
+    organizationType: 'DKM_MASJID',
+    legalNumber: 'SK-DKM/042/KUA-SLM/XI/2026',
+    province: 'DI Yogyakarta',
+    city: 'Kabupaten Sleman',
+    address: 'Dusun Kaliurang Selatan RT 04 RW 02, Pakem, Kabupaten Sleman',
+    phone: '0818-5544-3322',
+    profileSummary:
+      'Dewan Kemakmuran Masjid Al-Hidayah yang menaungi kegiatan ibadah harian, TPA 85 santri, serta program pengadaan fasilitas air bersih dan penerangan mandiri bagi warga sekitar.',
+    legalDocumentUrl: `${DEMO_ASSET_BASE}/legal-dkm-alhidayah.svg`,
+    integrityAccepted: true,
+    status: 'PENDING',
+    reviewNote: null,
+    reviewedById: null,
+    reviewedAt: null,
+    createdAt: '2026-12-10T08:15:00.000Z',
   },
 ];

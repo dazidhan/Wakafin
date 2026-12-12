@@ -15,10 +15,24 @@ enum Role {
 }
 
 enum CampaignStatus {
+  MENUNGGU_PERSETUJUAN
+  DITOLAK
   PENGGALANGAN
   TERDANAI
   AKTIF
   DITUTUP
+}
+
+enum NazhirOrgType {
+  DKM_MASJID
+  YAYASAN
+  LEMBAGA_WAKAF
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum PaymentStatus {
@@ -52,8 +66,12 @@ model User {
   city         String?    @db.VarChar(100)
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  donations    Donation[]
-  auditLogs    AuditLog[]
+  donations            Donation[]
+  auditLogs            AuditLog[]
+  createdCampaigns     Campaign[]          @relation("CreatedCampaigns")
+  reviewedCampaigns    Campaign[]          @relation("ReviewedCampaigns")
+  nazhirApplications   NazhirApplication[] @relation("ApplicantApplications")
+  reviewedApplications NazhirApplication[] @relation("ReviewerApplications")
 
   @@map("users")
 }
@@ -75,13 +93,20 @@ model Campaign {
   locationName    String?          @map("location_name") @db.VarChar(160)
   latitude        Float?
   longitude       Float?
+  createdById     String?          @map("created_by_id") @db.Uuid
+  reviewNote      String?          @map("review_note") @db.Text
+  reviewedById    String?          @map("reviewed_by_id") @db.Uuid
+  reviewedAt      DateTime?        @map("reviewed_at") @db.Timestamptz(6)
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
 
+  createdBy       User?            @relation("CreatedCampaigns", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedBy      User?            @relation("ReviewedCampaigns", fields: [reviewedById], references: [id], onDelete: SetNull)
   donations       Donation[]
   ledgerEntries   LedgerEntry[]
   assetMilestones AssetMilestone[]
 
   @@index([status, createdAt(sort: Desc)])
+  @@index([createdById, status])
   @@map("campaigns")
 }
 
@@ -172,4 +197,32 @@ model AuditLog {
   @@index([createdAt(sort: Desc)])
   @@index([action, createdAt(sort: Desc)])
   @@map("audit_logs")
+}
+
+model NazhirApplication {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @map("user_id") @db.Uuid
+  organizationName  String            @map("organization_name") @db.VarChar(160)
+  organizationType  NazhirOrgType     @map("organization_type")
+  legalNumber       String            @map("legal_number") @db.VarChar(120)
+  province          String            @db.VarChar(100)
+  city              String            @db.VarChar(100)
+  address           String            @db.Text
+  phone             String            @db.VarChar(40)
+  profileSummary    String            @map("profile_summary") @db.Text
+  legalDocumentUrl  String            @map("legal_document_url") @db.Text
+  integrityAccepted Boolean           @map("integrity_accepted")
+  status            ApplicationStatus @default(PENDING)
+  reviewNote        String?           @map("review_note") @db.Text
+  reviewedById      String?           @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?         @map("reviewed_at") @db.Timestamptz(6)
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user              User              @relation("ApplicantApplications", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy        User?             @relation("ReviewerApplications", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("nazhir_applications")
 }

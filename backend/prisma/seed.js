@@ -8,6 +8,7 @@ import {
   DEMO_EXPENSES,
   DEMO_MILESTONES,
   DEMO_AUDIT_LOGS,
+  DEMO_NAZHIR_APPLICATIONS,
 } from './seedData.js';
 import { formatWakafLedgerDescription } from '../src/utils/wakafFormat.js';
 
@@ -63,6 +64,10 @@ async function main() {
       locationName: c.locationName ?? null,
       latitude: c.latitude ?? null,
       longitude: c.longitude ?? null,
+      createdById: c.createdById ?? null,
+      reviewNote: c.reviewNote ?? null,
+      reviewedById: c.reviewedById ?? null,
+      reviewedAt: c.reviewedAt ? new Date(c.reviewedAt) : null,
       createdAt: new Date(c.createdAt),
     })),
   });
@@ -185,6 +190,9 @@ async function main() {
         locationName: c.locationName ?? null,
         latitude: c.latitude ?? null,
         longitude: c.longitude ?? null,
+        createdById: c.createdById ?? null,
+        reviewedById: c.reviewedById ?? null,
+        reviewedAt: c.reviewedAt ? new Date(c.reviewedAt) : null,
       },
     });
   }
@@ -218,6 +226,30 @@ async function main() {
     })),
   });
 
+  // 9. Nazhir Applications (1 APPROVED default Nazhir + 1 PENDING demo queue)
+  await prisma.nazhirApplication.createMany({
+    skipDuplicates: true,
+    data: DEMO_NAZHIR_APPLICATIONS.map((app) => ({
+      id: app.id,
+      userId: app.userId,
+      organizationName: app.organizationName,
+      organizationType: app.organizationType,
+      legalNumber: app.legalNumber,
+      province: app.province,
+      city: app.city,
+      address: app.address,
+      phone: app.phone,
+      profileSummary: app.profileSummary,
+      legalDocumentUrl: app.legalDocumentUrl,
+      integrityAccepted: app.integrityAccepted,
+      status: app.status,
+      reviewNote: app.reviewNote ?? null,
+      reviewedById: app.reviewedById ?? null,
+      reviewedAt: app.reviewedAt ? new Date(app.reviewedAt) : null,
+      createdAt: new Date(app.createdAt),
+    })),
+  });
+
   const counts = {
     users: await prisma.user.count(),
     campaigns: await prisma.campaign.count(),
@@ -226,6 +258,7 @@ async function main() {
     ledger_entries: await prisma.ledgerEntry.count(),
     asset_milestones: await prisma.assetMilestone.count(),
     audit_logs: await prisma.auditLog.count(),
+    nazhir_applications: await prisma.nazhirApplication.count(),
   };
 
   console.log('Seed Wakafin berhasil! Ringkasan baris di database:', JSON.stringify(counts));

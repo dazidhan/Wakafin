@@ -6,6 +6,7 @@ import {
   DEMO_EXPENSES,
   DEMO_MILESTONES,
   DEMO_AUDIT_LOGS,
+  DEMO_NAZHIR_APPLICATIONS,
 } from '../prisma/seedData.js';
 
 describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
@@ -20,12 +21,18 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
     expect(DEMO_AUDIT_LOGS.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('covers all 4 campaign statuses (PENGGALANGAN, TERDANAI, AKTIF, DITUTUP)', () => {
+  it('covers all 4 public campaign statuses plus MENUNGGU_PERSETUJUAN and links every campaign to a Nazhir owner', () => {
     const statuses = new Set(DEMO_CAMPAIGNS.map((c) => c.status));
     expect(statuses.has('PENGGALANGAN')).toBe(true);
     expect(statuses.has('TERDANAI')).toBe(true);
     expect(statuses.has('AKTIF')).toBe(true);
     expect(statuses.has('DITUTUP')).toBe(true);
+    expect(statuses.has('MENUNGGU_PERSETUJUAN')).toBe(true);
+    for (const c of DEMO_CAMPAIGNS) {
+      expect(c.createdById).toBeTruthy();
+    }
+    expect(DEMO_NAZHIR_APPLICATIONS.some((a) => a.status === 'PENDING')).toBe(true);
+    expect(DEMO_NAZHIR_APPLICATIONS.some((a) => a.status === 'APPROVED')).toBe(true);
   });
 
   it('matches collectedAmount === SUM(SETTLEMENT donations) and keeps every ledger balance >= 0', () => {
@@ -82,6 +89,6 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
       expect(c.longitude).toBeLessThanOrEqual(141);
       locations.add(c.locationName);
     }
-    expect(locations.size).toBe(5);
+    expect(locations.size).toBeGreaterThanOrEqual(5);
   });
 });
