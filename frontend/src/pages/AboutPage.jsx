@@ -63,7 +63,7 @@ export function AboutPage() {
               <ShieldCheck size={14} weight="bold" aria-hidden="true" />
               Tentang Wakafin
             </span> */}
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl leading-tight">
+            <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl leading-tight">
               Amanah menjaga kebaikan agar manfaatnya mengalir lintas generasi
             </h1>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-ink-secondary">
