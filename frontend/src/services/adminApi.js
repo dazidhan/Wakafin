@@ -44,3 +44,25 @@ export async function fetchAuditLogs({ action = 'ALL' } = {}) {
   const res = await api.get('/admin/audit-logs', { params });
   return res.data?.data ?? { total_count: 0, logs: [] };
 }
+
+export async function fetchAdminNazhirApplications({ status = 'ALL' } = {}) {
+  const params = {};
+  if (status && status !== 'ALL') params.status = status;
+  const res = await api.get('/admin/nazhir-applications', { params });
+  return (
+    res.data?.data ?? {
+      summary: { total: 0, pending: 0, approved: 0, rejected: 0 },
+      applications: [],
+    }
+  );
+}
+
+export async function reviewAdminNazhirApplication(id, payload) {
+  const res = await api.patch(`/admin/nazhir-applications/${encodeURIComponent(id)}/review`, payload);
+  return res.data?.data?.application;
+}
+
+export async function reviewAdminCampaign(id, payload) {
+  const res = await api.patch(`/admin/campaigns/${encodeURIComponent(id)}/review`, payload);
+  return res.data?.data?.campaign;
+}

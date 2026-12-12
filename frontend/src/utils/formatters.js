@@ -77,6 +77,14 @@ export function hitungPersen(collected, target) {
 }
 
 export const STATUS_META = {
+  MENUNGGU_PERSETUJUAN: {
+    label: 'Menunggu Persetujuan',
+    badgeClass: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
+  },
+  DITOLAK: {
+    label: 'Perlu Revisi',
+    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+  },
   PENGGALANGAN: {
     label: 'Penggalangan',
     badgeClass: 'bg-brand-soft text-brand border border-brand-border',
@@ -93,6 +101,29 @@ export const STATUS_META = {
   DITUTUP: {
     label: 'Ditutup',
     badgeClass: 'bg-surface-muted text-ink-secondary border border-border',
+  },
+};
+
+export const NAZHIR_ORG_TYPE_LABEL = {
+  DKM_MASJID: 'DKM / Masjid',
+  YAYASAN: 'Yayasan',
+  LEMBAGA_WAKAF: 'Lembaga Wakaf',
+  PLATFORM_PUSAT: 'Pengelola Pusat Wakafin',
+};
+
+export const APPLICATION_STATUS_META = {
+  PENDING: {
+    label: 'Menunggu Verifikasi',
+    badgeClass: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
+  },
+  APPROVED: {
+    label: 'Disetujui',
+    badgeClass:
+      'bg-status-success-bg text-status-success-text border border-status-success-border',
+  },
+  REJECTED: {
+    label: 'Perlu Revisi',
+    badgeClass: 'bg-danger-bg text-danger border border-red-200',
   },
 };
 

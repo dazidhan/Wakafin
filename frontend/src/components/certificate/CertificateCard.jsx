@@ -1,10 +1,14 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { Printer, ShieldCheck } from '@phosphor-icons/react';
+import { Printer, SealCheck, ShieldCheck } from '@phosphor-icons/react';
 import { formatDateID, formatRupiah } from '../../utils/formatters.js';
 import { formatWakafPortion } from '../../utils/calculator.js';
 
 export function CertificateCard({ certificate, showPrintButton = true }) {
   const verifyUrl = `${window.location.origin}/verify/${certificate.certificate_code}`;
+  const nazhirName =
+    certificate.campaign?.nazhir_name ||
+    certificate.campaign?.nazhir?.organization_name ||
+    'Nazhir Amanah Nusantara';
 
   return (
     <div className="space-y-4">
@@ -85,9 +89,19 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
               <strong className="font-mono tabular-nums">
                 {formatRupiah(certificate.amount)}
               </strong>{' '}
-              melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
-              <strong>{certificate.campaign?.title || 'Program Wakaf Wakafin'}</strong> karena
-              Allah SWT&rdquo;
+              melalui Nazhir terverifikasi <strong>{nazhirName}</strong> untuk pengadaan aset fisik
+              kekal pada program{' '}
+              <strong>{certificate.campaign?.title || 'Program Wakaf Wakafin'}</strong> karena Allah
+              SWT&rdquo;
+            </p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
+              <SealCheck
+                size={15}
+                weight="fill"
+                className="shrink-0 text-status-success-text"
+                aria-hidden="true"
+              />
+              <span>Nazhir Penerima Amanah: {nazhirName}</span>
             </p>
           </div>
         </div>

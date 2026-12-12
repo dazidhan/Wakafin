@@ -10,6 +10,8 @@ import {
   WarningCircle,
   GearSix,
   CreditCard,
+  ShieldCheck,
+  ArrowRight,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { fetchMyDonations, checkDonationStatus } from '../services/donationApi.js';
@@ -156,6 +158,34 @@ export function WakifDashboardPage() {
           </div>
         </div>
       </section>
+
+      {user?.role === 'WAKIF' && (
+        <section className="rounded-xl border border-brand-border bg-brand-soft/40 p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
+                <ShieldCheck size={20} weight="bold" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-ink">
+                  Ingin Mengelola Program Wakaf untuk Masjid atau Yayasan Anda?
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
+                  Ajukan pendaftaran lembaga Anda sebagai Nazhir terverifikasi melalui verifikasi
+                  dokumen resmi bersama tim pusat Wakafin
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/ajukan-nazhir"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover transition-colors whitespace-nowrap"
+            >
+              Ajukan Menjadi Nazhir
+              <ArrowRight size={14} weight="bold" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      )}
 
       {feedback && (
         <div

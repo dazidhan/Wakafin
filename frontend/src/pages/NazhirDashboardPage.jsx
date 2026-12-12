@@ -10,13 +10,16 @@ import {
   FlagCheckered,
   ClockCountdown,
   DownloadSimple,
+  PaperPlaneTilt,
+  Clock,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
-  fetchCampaigns,
+  fetchMyCampaigns,
   createCampaign,
   updateCampaign,
   deleteCampaign,
+  resubmitCampaign,
 } from '../services/campaignApi.js';
 import {
   createCampaignExpense,
@@ -47,6 +50,7 @@ export function NazhirDashboardPage() {
   const [deadlineTarget, setDeadlineTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [resubmittingId, setResubmittingId] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -55,7 +59,7 @@ export function NazhirDashboardPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [list, summary] = await Promise.all([fetchCampaigns(), fetchAnalyticsSummary()]);
+      const [list, summary] = await Promise.all([fetchMyCampaigns(), fetchAnalyticsSummary()]);
       setCampaigns(list);
       setAnalytics(summary);
     } catch (err) {
@@ -80,8 +84,14 @@ export function NazhirDashboardPage() {
         await updateCampaign(editing.id, formData);
         setBannerMsg({ type: 'success', text: 'Program wakaf berhasil diperbarui' });
       } else {
-        await createCampaign(formData);
-        setBannerMsg({ type: 'success', text: 'Program wakaf baru berhasil dibuat' });
+        const created = await createCampaign(formData);
+        setBannerMsg({
+          type: 'success',
+          text:
+            created?.status === 'MENUNGGU_PERSETUJUAN'
+              ? 'Draf program wakaf berhasil dikirim dan menunggu persetujuan tim pusat'
+              : 'Program wakaf baru berhasil dibuat dan langsung ditayangkan',
+        });
       }
       setCampaignModalOpen(false);
       await loadAll();
@@ -89,6 +99,26 @@ export function NazhirDashboardPage() {
       setModalError(extractErrorMessage(err, 'Gagal menyimpan program wakaf'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResubmitCampaign = async (item) => {
+    setResubmittingId(item.id);
+    setBannerMsg(null);
+    try {
+      await resubmitCampaign(item.id);
+      setBannerMsg({
+        type: 'success',
+        text: `Program "${item.title}" berhasil diajukan ulang untuk persetujuan tim pusat`,
+      });
+      await loadAll();
+    } catch (err) {
+      setBannerMsg({
+        type: 'error',
+        text: extractErrorMessage(err, 'Gagal mengajukan ulang program wakaf'),
+      });
+    } finally {
+      setResubmittingId(null);
     }
   };
 
@@ -263,6 +293,9 @@ export function NazhirDashboardPage() {
             {campaigns.map((item) => {
               const statusInfo = STATUS_META[item.status] || STATUS_META.PENGGALANGAN;
               const persen = hitungPersen(item.collected_amount, item.target_amount);
+              const isUnapproved =
+                item.status === 'MENUNGGU_PERSETUJUAN' || item.status === 'DITOLAK';
+
               return (
                 <div key={item.id} className="flex flex-col gap-4 py-5">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -282,14 +315,53 @@ export function NazhirDashboardPage() {
                     </div>
                   </div>
 
+                  {item.status === 'MENUNGGU_PERSETUJUAN' && (
+                    <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-status-amber-bg/50 px-3.5 py-2.5 text-xs text-status-amber-text">
+                      <Clock size={15} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Draf program ini sedang menunggu pemeriksaan dan persetujuan Super Admin
+                        sebelum tayang di katalog publik
+                      </span>
+                    </div>
+                  )}
+
+                  {item.status === 'DITOLAK' && (
+                    <div className="rounded-lg border border-red-200 bg-danger-bg/60 px-3.5 py-3 text-xs space-y-1.5">
+                      <p className="font-bold text-danger">
+                        Program Perlu Revisi Sebelum Dapat Ditayangkan
+                      </p>
+                      <p className="text-ink">
+                        {item.review_note || 'Silakan perbaiki detail program lalu ajukan ulang'}
+                      </p>
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center gap-2">
+                    {item.status === 'DITOLAK' && (
+                      <button
+                        type="button"
+                        disabled={resubmittingId === item.id}
+                        onClick={() => handleResubmitCampaign(item)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                      >
+                        <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
+                        {resubmittingId === item.id ? 'Mengajukan...' : 'Ajukan Ulang'}
+                      </button>
+                    )}
+
                     <button
                       type="button"
+                      disabled={isUnapproved}
+                      title={
+                        isUnapproved
+                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          : 'Catat pengeluaran dana wakaf'
+                      }
                       onClick={() => {
                         setModalError('');
                         setExpenseTarget(item);
                       }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-brand-soft/60 px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-brand-soft/60 px-3 text-xs font-semibold text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                     >
                       <Receipt size={15} aria-hidden="true" />
                       Catat Pengeluaran
@@ -297,11 +369,17 @@ export function NazhirDashboardPage() {
 
                     <button
                       type="button"
+                      disabled={isUnapproved}
+                      title={
+                        isUnapproved
+                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          : 'Publikasikan perkembangan aset'
+                      }
                       onClick={() => {
                         setModalError('');
                         setMilestoneTarget(item);
                       }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                     >
                       <FlagCheckered size={15} aria-hidden="true" />
                       Update Milestone
@@ -309,11 +387,17 @@ export function NazhirDashboardPage() {
 
                     <button
                       type="button"
+                      disabled={isUnapproved}
+                      title={
+                        isUnapproved
+                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          : 'Perpanjang tenggat atau tutup program'
+                      }
                       onClick={() => {
                         setModalError('');
                         setDeadlineTarget(item);
                       }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                     >
                       <ClockCountdown size={15} aria-hidden="true" />
                       Tenggat / Tutup

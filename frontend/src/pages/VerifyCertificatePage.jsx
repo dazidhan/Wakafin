@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle, XCircle, ArrowRight } from '@phosphor-icons/react';
+import { CheckCircle, XCircle, ArrowRight, SealCheck } from '@phosphor-icons/react';
 import { verifyCertificateByCode } from '../services/transparencyApi.js';
 import { formatDateID, formatRupiah } from '../utils/formatters.js';
 import { formatWakafPortion } from '../utils/calculator.js';
@@ -74,6 +74,22 @@ export function VerifyCertificatePage() {
             <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
               <dt className="text-ink-muted">Program Wakaf</dt>
               <dd className="font-semibold text-ink sm:text-right">{data.campaign?.title || '-'}</dd>
+            </div>
+            <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
+              <dt className="text-ink-muted">Nazhir Pengelola</dt>
+              <dd className="inline-flex items-center gap-1.5 font-semibold text-ink sm:justify-end">
+                <SealCheck
+                  size={16}
+                  weight="fill"
+                  className="shrink-0 text-status-success-text"
+                  aria-hidden="true"
+                />
+                <span>
+                  {data.campaign?.nazhir_name ||
+                    data.campaign?.nazhir?.organization_name ||
+                    'Nazhir Amanah Nusantara'}
+                </span>
+              </dd>
             </div>
             <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
               <dt className="text-ink-muted">Nominal &amp; Porsi</dt>

@@ -2,19 +2,26 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowsClockwise,
+  ArrowSquareOut,
+  Buildings,
   Certificate,
   ChartLineUp,
   CheckCircle,
   ClipboardText,
   Crown,
   DownloadSimple,
+  FileText,
+  FolderSimpleStar,
   MagnifyingGlass,
+  MapPin,
   Prohibit,
   Receipt,
+  SealCheck,
   ShieldCheck,
   UserPlus,
   UsersThree,
   WarningCircle,
+  XCircle,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
@@ -24,24 +31,34 @@ import {
   updateAdminUserStatus,
   fetchAdminDonations,
   fetchAuditLogs,
+  fetchAdminNazhirApplications,
+  reviewAdminNazhirApplication,
+  reviewAdminCampaign,
 } from '../services/adminApi.js';
+import { fetchMyCampaigns } from '../services/campaignApi.js';
 import { checkDonationStatus } from '../services/donationApi.js';
 import { fetchAnalyticsSummary } from '../services/transparencyApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CreateNazhirModal } from '../components/admin/CreateNazhirModal.jsx';
+import { RejectReasonModal } from '../components/admin/RejectReasonModal.jsx';
 import { AnalyticsCharts } from '../components/analytics/AnalyticsCharts.jsx';
 import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
 import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
 import {
+  APPLICATION_STATUS_META,
   formatDateID,
   formatDateTimeID,
   formatRupiah,
+  NAZHIR_ORG_TYPE_LABEL,
   PAYMENT_STATUS_META,
   ROLE_LABEL,
+  STATUS_META,
 } from '../utils/formatters.js';
 import { formatWakafPortion } from '../utils/calculator.js';
 
 const ADMIN_TABS = [
+  { key: 'NAZHIR_APPS', label: 'Pengajuan Nazhir', icon: Buildings },
+  { key: 'CAMPAIGN_APPROVALS', label: 'Persetujuan Program', icon: FolderSimpleStar },
   { key: 'USERS', label: 'Pengguna & Nazhir', icon: UsersThree },
   { key: 'DONATIONS', label: 'Monitor Transaksi', icon: Receipt },
   { key: 'AUDIT', label: 'Log Audit', icon: ClipboardText },
@@ -50,6 +67,12 @@ const ADMIN_TABS = [
 
 const AUDIT_ACTION_LABELS = {
   ALL: 'Semua Aktivitas',
+  SUBMIT_NAZHIR_APPLICATION: 'Pengajuan Nazhir Baru',
+  APPROVE_NAZHIR_APPLICATION: 'Setujui Pengajuan Nazhir',
+  REJECT_NAZHIR_APPLICATION: 'Tolak Pengajuan Nazhir',
+  APPROVE_CAMPAIGN: 'Setujui & Tayangkan Program',
+  REJECT_CAMPAIGN: 'Tolak Program (Revisi)',
+  RESUBMIT_CAMPAIGN: 'Ajukan Ulang Program',
   CREATE_NAZHIR_ACCOUNT: 'Buat Akun Nazhir',
   UPDATE_USER_ROLE: 'Ubah Role Pengguna',
   TOGGLE_USER_STATUS: 'Suspend / Aktifkan Akun',
@@ -62,7 +85,24 @@ const AUDIT_ACTION_LABELS = {
 
 export function SuperAdminDashboardPage() {
   const { user: currentUser } = useAuth();
-  const [activeTab, setActiveTab] = useState('USERS');
+  const [activeTab, setActiveTab] = useState('NAZHIR_APPS');
+
+  // Pending badges count
+  const [pendingBadges, setPendingBadges] = useState({
+    nazhirApps: 0,
+    campaigns: 0,
+  });
+
+  // Nazhir applications tab state
+  const [appsData, setAppsData] = useState({
+    summary: { total: 0, pending: 0, approved: 0, rejected: 0 },
+    applications: [],
+  });
+  const [appStatusFilter, setAppStatusFilter] = useState('ALL');
+
+  // Campaign approval tab state
+  const [reviewCampaigns, setReviewCampaigns] = useState([]);
+  const [campaignStatusFilter, setCampaignStatusFilter] = useState('MENUNGGU_PERSETUJUAN');
 
   // Users tab state
   const [usersData, setUsersData] = useState({
@@ -94,7 +134,47 @@ export function SuperAdminDashboardPage() {
   const [modalError, setModalError] = useState('');
   const [submittingModal, setSubmittingModal] = useState(false);
   const [confirmState, setConfirmState] = useState(null);
+  const [rejectState, setRejectState] = useState(null);
+  const [rejectError, setRejectError] = useState('');
   const [bannerMsg, setBannerMsg] = useState(null);
+
+  const loadPendingCounts = useCallback(async () => {
+    try {
+      const [appsRes, pendingCamps] = await Promise.all([
+        fetchAdminNazhirApplications({ status: 'PENDING' }),
+        fetchMyCampaigns('MENUNGGU_PERSETUJUAN'),
+      ]);
+      setPendingBadges({
+        nazhirApps: appsRes.summary?.pending ?? appsRes.applications?.length ?? 0,
+        campaigns: Array.isArray(pendingCamps) ? pendingCamps.length : 0,
+      });
+    } catch {
+      // Abaikan diam-diam agar tidak mengganggu tab utama
+    }
+  }, []);
+
+  const loadNazhirApps = useCallback(async () => {
+    const data = await fetchAdminNazhirApplications({ status: appStatusFilter });
+    setAppsData(data);
+    setPendingBadges((prev) => ({ ...prev, nazhirApps: data.summary?.pending ?? 0 }));
+  }, [appStatusFilter]);
+
+  const loadReviewCampaigns = useCallback(async () => {
+    const [filtered, pendingOnly] = await Promise.all([
+      fetchMyCampaigns(campaignStatusFilter),
+      campaignStatusFilter === 'MENUNGGU_PERSETUJUAN'
+        ? Promise.resolve(null)
+        : fetchMyCampaigns('MENUNGGU_PERSETUJUAN'),
+    ]);
+    setReviewCampaigns(filtered);
+    setPendingBadges((prev) => ({
+      ...prev,
+      campaigns:
+        campaignStatusFilter === 'MENUNGGU_PERSETUJUAN'
+          ? filtered.length
+          : (pendingOnly?.length ?? prev.campaigns),
+    }));
+  }, [campaignStatusFilter]);
 
   const loadUsers = useCallback(async () => {
     const data = await fetchAdminUsers({ role: roleFilter, search: searchQuery });
@@ -117,11 +197,17 @@ export function SuperAdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    loadPendingCounts();
+  }, [loadPendingCounts]);
+
+  useEffect(() => {
     let cancelled = false;
     async function loadTab() {
       setLoading(true);
       try {
-        if (activeTab === 'USERS') await loadUsers();
+        if (activeTab === 'NAZHIR_APPS') await loadNazhirApps();
+        else if (activeTab === 'CAMPAIGN_APPROVALS') await loadReviewCampaigns();
+        else if (activeTab === 'USERS') await loadUsers();
         else if (activeTab === 'DONATIONS') await loadDonations();
         else if (activeTab === 'AUDIT') await loadAudit();
         else if (activeTab === 'ANALYTICS') await loadAnalytics();
@@ -140,7 +226,15 @@ export function SuperAdminDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, loadUsers, loadDonations, loadAudit, loadAnalytics]);
+  }, [
+    activeTab,
+    loadNazhirApps,
+    loadReviewCampaigns,
+    loadUsers,
+    loadDonations,
+    loadAudit,
+    loadAnalytics,
+  ]);
 
   const handleCreateNazhir = async (form) => {
     setSubmittingModal(true);
@@ -190,18 +284,96 @@ export function SuperAdminDashboardPage() {
     });
   };
 
-  const handleExecuteConfirm = async () => {
-    if (!confirmState) return;
-    const { type, targetUser, nextRole, nextActive } = confirmState;
-    setBusyId(targetUser.id);
+  const handleApproveNazhirApp = (app) => {
+    setConfirmState({
+      type: 'APPROVE_NAZHIR_APP',
+      targetId: app.id,
+      app,
+      title: 'Setujui & Angkat Lembaga Nazhir',
+      description: `Pengajuan "${app.organization_name}" akan disetujui dan akun ${app.applicant?.name || ''} (${app.applicant?.email || ''}) otomatis diangkat menjadi NAZHIR`,
+      confirmLabel: 'Ya, Setujui & Angkat Nazhir',
+      variant: 'brand',
+    });
+  };
+
+  const handleApproveCampaign = (camp) => {
+    setConfirmState({
+      type: 'APPROVE_CAMPAIGN',
+      targetId: camp.id,
+      campaign: camp,
+      title: 'Setujui & Tayangkan Program Wakaf',
+      description: `Program "${camp.title}" oleh ${camp.nazhir?.organization_name || 'Nazhir'} akan berubah menjadi status Penggalangan dan langsung tayang di katalog publik`,
+      confirmLabel: 'Ya, Tayangkan ke Publik',
+      variant: 'brand',
+    });
+  };
+
+  const handleExecuteReject = async (reviewNote) => {
+    if (!rejectState) return;
+    setBusyId(rejectState.targetId);
+    setRejectError('');
     setBannerMsg(null);
     try {
-      if (type === 'ROLE') {
+      if (rejectState.type === 'REJECT_NAZHIR_APP') {
+        await reviewAdminNazhirApplication(rejectState.targetId, {
+          decision: 'REJECT',
+          review_note: reviewNote,
+        });
+        setBannerMsg({
+          type: 'success',
+          text: `Pengajuan Nazhir "${rejectState.label}" ditolak dengan catatan revisi`,
+        });
+        setRejectState(null);
+        await loadNazhirApps();
+      } else if (rejectState.type === 'REJECT_CAMPAIGN') {
+        await reviewAdminCampaign(rejectState.targetId, {
+          decision: 'REJECT',
+          review_note: reviewNote,
+        });
+        setBannerMsg({
+          type: 'success',
+          text: `Program "${rejectState.label}" ditolak dan dikembalikan ke Nazhir untuk revisi`,
+        });
+        setRejectState(null);
+        await loadReviewCampaigns();
+      }
+    } catch (err) {
+      setRejectError(extractErrorMessage(err, 'Gagal mengirim keputusan penolakan'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleExecuteConfirm = async () => {
+    if (!confirmState) return;
+    const { type, targetUser, nextRole, nextActive, app, campaign, targetId } = confirmState;
+    setBusyId(targetId || targetUser?.id);
+    setBannerMsg(null);
+    try {
+      if (type === 'APPROVE_NAZHIR_APP') {
+        await reviewAdminNazhirApplication(app.id, { decision: 'APPROVE' });
+        setBannerMsg({
+          type: 'success',
+          text: `Pengajuan "${app.organization_name}" disetujui dan akun resmi diangkat sebagai Nazhir`,
+        });
+        setConfirmState(null);
+        await loadNazhirApps();
+      } else if (type === 'APPROVE_CAMPAIGN') {
+        await reviewAdminCampaign(campaign.id, { decision: 'APPROVE' });
+        setBannerMsg({
+          type: 'success',
+          text: `Program "${campaign.title}" telah disetujui dan resmi tayang di katalog publik`,
+        });
+        setConfirmState(null);
+        await loadReviewCampaigns();
+      } else if (type === 'ROLE') {
         await updateAdminUserRole(targetUser.id, nextRole);
         setBannerMsg({
           type: 'success',
           text: `Role ${targetUser.name} berhasil diubah menjadi ${ROLE_LABEL[nextRole]}`,
         });
+        setConfirmState(null);
+        await loadUsers();
       } else {
         await updateAdminUserStatus(targetUser.id, nextActive);
         setBannerMsg({
@@ -210,16 +382,13 @@ export function SuperAdminDashboardPage() {
             ? `Akun ${targetUser.name} telah diaktifkan kembali`
             : `Akun ${targetUser.name} telah dinonaktifkan dan sesi aktifnya dicabut`,
         });
+        setConfirmState(null);
+        await loadUsers();
       }
-      setConfirmState(null);
-      await loadUsers();
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(
-          err,
-          type === 'ROLE' ? 'Gagal memperbarui role pengguna' : 'Gagal mengubah status akun'
-        ),
+        text: extractErrorMessage(err, 'Gagal memproses keputusan Super Admin'),
       });
       setConfirmState(null);
     } finally {
@@ -348,7 +517,7 @@ export function SuperAdminDashboardPage() {
         </div>
       )}
 
-      {/* Navigasi 4 Tab */}
+      {/* Navigasi Tab Super Admin */}
       <div
         className="flex flex-wrap gap-2 border-b border-border pb-3"
         role="tablist"
@@ -357,6 +526,12 @@ export function SuperAdminDashboardPage() {
         {ADMIN_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
+          const badgeCount =
+            tab.key === 'NAZHIR_APPS'
+              ? pendingBadges.nazhirApps
+              : tab.key === 'CAMPAIGN_APPROVALS'
+                ? pendingBadges.campaigns
+                : 0;
           return (
             <button
               key={tab.key}
@@ -371,11 +546,339 @@ export function SuperAdminDashboardPage() {
               }`}
             >
               <Icon size={16} weight="bold" aria-hidden="true" />
-              {tab.label}
+              <span>{tab.label}</span>
+              {badgeCount > 0 && (
+                <span
+                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                    active ? 'bg-white text-brand' : 'bg-amber-100 text-amber-800'
+                  }`}
+                >
+                  {badgeCount}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
+
+      {/* TAB BARU 1: PENGAJUAN NAZHIR */}
+      {activeTab === 'NAZHIR_APPS' && (
+        <section className="space-y-5">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Total Pengajuan</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+                {appsData.summary.total}
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-status-amber-bg/40 p-4">
+              <p className="text-xs text-status-amber-text">Menunggu Verifikasi</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-status-amber-text tabular-nums">
+                {appsData.summary.pending}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Disetujui (Nazhir)</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-status-success-text tabular-nums">
+                {appsData.summary.approved}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Ditolak / Revisi</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-danger tabular-nums">
+                {appsData.summary.rejected}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Antrean Verifikasi Lembaga Nazhir
+                </h2>
+                <p className="text-xs text-ink-secondary">
+                  Periksa legalitas lembaga dan dokumen SK/Akta sebelum mengangkat akun menjadi
+                  pengelola Nazhir
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { key: 'ALL', label: 'Semua' },
+                  { key: 'PENDING', label: 'Menunggu' },
+                  { key: 'APPROVED', label: 'Disetujui' },
+                  { key: 'REJECTED', label: 'Ditolak' },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setAppStatusFilter(f.key)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+                      appStatusFilter === f.key
+                        ? 'bg-brand text-white'
+                        : 'border border-border bg-surface-subtle text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+                <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+              </div>
+            ) : appsData.applications.length === 0 ? (
+              <p className="py-8 text-center text-sm text-ink-muted">
+                Tidak ada pengajuan Nazhir pada filter status ini
+              </p>
+            ) : (
+              <div className="divide-y divide-border">
+                {appsData.applications.map((app) => {
+                  const statusMeta =
+                    APPLICATION_STATUS_META[app.status] || APPLICATION_STATUS_META.PENDING;
+                  const isBusy = busyId === app.id;
+                  return (
+                    <article key={app.id} className="py-5 space-y-3">
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                            <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary">
+                              {NAZHIR_ORG_TYPE_LABEL[app.organization_type] || app.organization_type}
+                            </span>
+                            <span className="font-mono text-xs text-ink-muted">
+                              {app.legal_number}
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-bold text-ink">{app.organization_name}</h3>
+
+                          <p className="text-xs text-ink-secondary">
+                            Pengaju: <strong>{app.applicant?.name || '-'}</strong> (
+                            {app.applicant?.email || '-'}) · {app.city}, {app.province} · Telp/WA{' '}
+                            {app.phone}
+                          </p>
+                          <p className="text-xs text-ink-muted">Alamat: {app.address}</p>
+                          <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+                            {app.profile_summary}
+                          </p>
+                          {app.review_note && (
+                            <p className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
+                              <strong>Catatan Review:</strong> {app.review_note}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <a
+                            href={app.legal_document_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                          >
+                            <FileText size={15} weight="bold" aria-hidden="true" />
+                            Lihat Dokumen Legalitas
+                          </a>
+
+                          {app.status === 'PENDING' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleApproveNazhirApp(app)}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                              >
+                                <CheckCircle size={15} weight="bold" aria-hidden="true" />
+                                Setujui &amp; Angkat Nazhir
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setRejectError('');
+                                  setRejectState({
+                                    type: 'REJECT_NAZHIR_APP',
+                                    targetId: app.id,
+                                    label: app.organization_name,
+                                    title: 'Tolak Pengajuan Nazhir',
+                                    description: `Tuliskan catatan perbaikan untuk ${app.organization_name} agar pemohon dapat melengkapi dokumen legalitasnya`,
+                                  });
+                                }}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                              >
+                                <XCircle size={15} weight="bold" aria-hidden="true" />
+                                Tolak
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* TAB BARU 2: PERSETUJUAN PROGRAM WAKAF */}
+      {activeTab === 'CAMPAIGN_APPROVALS' && (
+        <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-bold text-ink">
+                Gerbang Persetujuan Tayang Program Wakaf
+              </h2>
+              <p className="text-xs text-ink-secondary">
+                Setiap draf program dari Nazhir wajib disetujui pusat terlebih dahulu sebelum tampil
+                di katalog dan menerima wakaf publik
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { key: 'MENUNGGU_PERSETUJUAN', label: 'Menunggu Persetujuan' },
+                { key: 'DITOLAK', label: 'Perlu Revisi' },
+                { key: 'ALL', label: 'Semua Program' },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setCampaignStatusFilter(f.key)}
+                  className={`min-h-10 rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+                    campaignStatusFilter === f.key
+                      ? 'bg-brand text-white'
+                      : 'border border-border bg-surface-subtle text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="space-y-3">
+              <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+              <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+            </div>
+          ) : reviewCampaigns.length === 0 ? (
+            <p className="py-8 text-center text-sm text-ink-muted">
+              Tidak ada program wakaf pada filter antrean ini
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {reviewCampaigns.map((camp) => {
+                const statusInfo = STATUS_META[camp.status] || STATUS_META.PENGGALANGAN;
+                const isBusy = busyId === camp.id;
+                return (
+                  <article key={camp.id} className="py-5">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="flex flex-col gap-4 sm:flex-row">
+                        <img
+                          src={camp.banner_url}
+                          alt={camp.title}
+                          className="h-28 w-full shrink-0 rounded-xl border border-border object-cover sm:w-44"
+                        />
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusInfo.badgeClass}`}
+                            >
+                              {statusInfo.label}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
+                              <SealCheck size={14} weight="fill" aria-hidden="true" />
+                              {camp.nazhir?.organization_name || 'Nazhir Wakafin'}
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-bold text-ink">{camp.title}</h3>
+
+                          <p className="text-xs text-ink-secondary">
+                            Target{' '}
+                            <strong className="font-mono text-ink tabular-nums">
+                              {formatRupiah(camp.target_amount)}
+                            </strong>{' '}
+                            · Unit {camp.unit_name} ({formatRupiah(camp.unit_price)}) · Tenggat{' '}
+                            {formatDateID(camp.deadline)}
+                          </p>
+
+                          {camp.location_name && (
+                            <p className="inline-flex items-center gap-1 text-xs text-ink-muted">
+                              <MapPin size={13} className="text-brand" aria-hidden="true" />
+                              {camp.location_name}
+                            </p>
+                          )}
+
+                          <p className="max-w-2xl text-xs leading-relaxed text-ink-secondary line-clamp-2">
+                            {camp.description}
+                          </p>
+
+                          {camp.review_note && (
+                            <p className="rounded-lg border border-red-200 bg-danger-bg/60 px-3 py-2 text-xs text-danger">
+                              <strong>Catatan Revisi:</strong> {camp.review_note}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <Link
+                          to={`/campaigns/${camp.slug}`}
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                        >
+                          <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
+                          Pratinjau
+                        </Link>
+
+                        {camp.status === 'MENUNGGU_PERSETUJUAN' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => handleApproveCampaign(camp)}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                            >
+                              <CheckCircle size={15} weight="bold" aria-hidden="true" />
+                              Setujui &amp; Tayangkan
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => {
+                                setRejectError('');
+                                setRejectState({
+                                  type: 'REJECT_CAMPAIGN',
+                                  targetId: camp.id,
+                                  label: camp.title,
+                                  title: 'Tolak Tayang Program Wakaf',
+                                  description: `Berikan catatan revisi yang jelas untuk program "${camp.title}" agar Nazhir dapat memperbaikinya lalu mengajukan ulang`,
+                                });
+                              }}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                            >
+                              <XCircle size={15} weight="bold" aria-hidden="true" />
+                              Tolak
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* TAB 1: PENGGUNA & NAZHIR */}
       {activeTab === 'USERS' && (
@@ -769,9 +1272,24 @@ export function SuperAdminDashboardPage() {
         description={confirmState?.description || ''}
         confirmLabel={confirmState?.confirmLabel || 'Ya, Lanjutkan'}
         variant={confirmState?.variant || 'warning'}
-        loading={Boolean(confirmState && busyId === confirmState.targetUser?.id)}
+        loading={Boolean(
+          confirmState && busyId === (confirmState.targetId || confirmState.targetUser?.id)
+        )}
         onConfirm={handleExecuteConfirm}
         onCancel={() => setConfirmState(null)}
+      />
+
+      <RejectReasonModal
+        open={Boolean(rejectState)}
+        title={rejectState?.title || ''}
+        description={rejectState?.description || ''}
+        loading={Boolean(rejectState && busyId === rejectState.targetId)}
+        error={rejectError}
+        onConfirm={handleExecuteReject}
+        onCancel={() => {
+          setRejectState(null);
+          setRejectError('');
+        }}
       />
     </main>
   );

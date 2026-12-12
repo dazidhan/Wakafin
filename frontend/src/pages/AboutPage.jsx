@@ -88,6 +88,13 @@ export function AboutPage() {
               <QrCode size={17} className="text-brand" aria-hidden="true" />
               Verifikasi Sertifikat Ikrar
             </Link>
+            <Link
+              to="/ajukan-nazhir"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-border bg-brand-soft px-5 text-sm font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+            >
+              <ShieldCheck size={17} weight="bold" aria-hidden="true" />
+              Daftar Jadi Nazhir
+            </Link>
           </div>
         </div>
       </section>

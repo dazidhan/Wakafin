@@ -37,6 +37,11 @@ const CertificatePage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage.jsx').then((m) => ({ default: m.NotFoundPage }))
 );
+const NazhirApplicationPage = lazy(() =>
+  import('./pages/NazhirApplicationPage.jsx').then((m) => ({
+    default: m.NazhirApplicationPage,
+  }))
+);
 
 function RouteFallback() {
   return (
@@ -77,6 +82,14 @@ export function App() {
                   element={
                     <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR', 'SUPER_ADMIN']}>
                       <WakifDashboardPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/ajukan-nazhir"
+                  element={
+                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR', 'SUPER_ADMIN']}>
+                      <NazhirApplicationPage />
                     </ProtectedRoute>
                   }
                 />

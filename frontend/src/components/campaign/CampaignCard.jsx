@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarBlank, ArrowRight, Users, MapPin } from '@phosphor-icons/react';
+import { CalendarBlank, ArrowRight, Users, MapPin, SealCheck } from '@phosphor-icons/react';
 import {
   formatRupiah,
   hitungPersen,
@@ -39,6 +39,21 @@ export function CampaignCard({ campaign }) {
         <h3 className="text-[19px] font-bold leading-snug text-ink line-clamp-2 group-hover:text-brand transition-colors">
           {campaign.title}
         </h3>
+
+        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-secondary">
+          <SealCheck
+            size={15}
+            weight="fill"
+            className="shrink-0 text-status-success-text"
+            aria-hidden="true"
+          />
+          <span className="truncate">
+            Dikelola oleh{' '}
+            <strong className="font-semibold text-ink">
+              {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
+            </strong>
+          </span>
+        </p>
 
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary line-clamp-2">
           {campaign.description}

@@ -6,6 +6,7 @@ import {
   Copy,
   MapPin,
   Phone,
+  SealCheck,
   ShareNetwork,
   Users,
   WhatsappLogo,
@@ -23,7 +24,13 @@ import { LiveSyncBadge } from '../components/campaign/LiveSyncBadge.jsx';
 import { LedgerTab } from '../components/campaign/LedgerTab.jsx';
 import { MilestoneTab } from '../components/campaign/MilestoneTab.jsx';
 import { IkrarCheckoutModal } from '../components/checkout/IkrarCheckoutModal.jsx';
-import { formatDateID, formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
+import {
+  formatDateID,
+  formatRupiah,
+  hitungPersen,
+  NAZHIR_ORG_TYPE_LABEL,
+  STATUS_META,
+} from '../utils/formatters.js';
 import {
   MIN_WAKAF_AMOUNT,
   formatWakafPortion,
@@ -262,6 +269,21 @@ export function CampaignDetailPage() {
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {campaign.title}
             </h1>
+            <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 text-sm text-ink-secondary">
+              <SealCheck
+                size={17}
+                weight="fill"
+                className="shrink-0 text-status-success-text"
+                aria-hidden="true"
+              />
+              <span>Dikelola oleh</span>
+              <strong className="font-semibold text-ink">
+                {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
+              </strong>
+              <span className="rounded-full border border-status-success-border bg-status-success-bg px-2 py-0.5 text-[11px] font-semibold text-status-success-text">
+                Terverifikasi
+              </span>
+            </p>
           </div>
 
           <LiveSyncBadge
@@ -302,11 +324,30 @@ export function CampaignDetailPage() {
             <div className="space-y-6">
               <p className="text-sm leading-relaxed text-ink-secondary">{campaign.description}</p>
 
-              <div className="rounded-lg border border-border bg-surface-subtle p-4 text-sm text-ink-secondary">
-                <p className="font-semibold text-ink">Informasi &amp; Kanal Kontak Resmi Nazhir</p>
-                <p className="mt-1 inline-flex items-center gap-2">
-                  <Phone size={15} className="text-brand" aria-hidden="true" />
-                  {campaign.nazhir_contact}
+              <div className="rounded-xl border border-brand-border bg-surface-subtle p-4 sm:p-5 text-sm text-ink-secondary space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <SealCheck
+                      size={20}
+                      weight="fill"
+                      className="shrink-0 text-status-success-text"
+                      aria-hidden="true"
+                    />
+                    <p className="font-bold text-ink">
+                      {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                    {NAZHIR_ORG_TYPE_LABEL[campaign.nazhir?.organization_type] || 'Lembaga Wakaf'}
+                  </span>
+                </div>
+                <p className="text-xs text-ink-muted">
+                  Pengelola Nazhir resmi yang telah melalui verifikasi legalitas lembaga oleh pusat
+                  Wakafin
+                </p>
+                <p className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-ink">
+                  <Phone size={15} className="text-brand shrink-0" aria-hidden="true" />
+                  <span>{campaign.nazhir_contact}</span>
                 </p>
               </div>
 

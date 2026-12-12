@@ -8,6 +8,7 @@ import {
   Info,
   MapPin,
   MapTrifold,
+  SealCheck,
 } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaigns } from '../services/campaignApi.js';
@@ -35,11 +36,12 @@ function buildPopupHtml(campaign) {
   const pinColor = STATUS_PIN_META[campaign.status]?.color || '#9A6B16';
   const safeTitle = escapeHtml(campaign.title);
   const safeLocation = escapeHtml(campaign.location_name || 'Indonesia');
+  const safeNazhir = escapeHtml(campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara');
   const safeBanner = escapeHtml(campaign.banner_url || '');
   const safeSlug = encodeURIComponent(campaign.slug);
 
   return `
-    <div style="width:236px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#1C1917;">
+    <div style="width:236px;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917;">
       ${
         safeBanner
           ? `<img src="${safeBanner}" alt="${safeTitle}" style="width:100%;height:108px;object-fit:cover;border-radius:8px;margin-bottom:8px;border:1px solid #E6DFD1;" />`
@@ -50,6 +52,7 @@ function buildPopupHtml(campaign) {
         <span style="font-size:11px;font-weight:700;color:${pinColor};">${escapeHtml(statusLabel)}</span>
       </div>
       <div style="font-size:13px;font-weight:800;line-height:1.3;margin-bottom:4px;">${safeTitle}</div>
+      <div style="font-size:11px;color:#047857;font-weight:600;margin-bottom:2px;">Nazhir: ${safeNazhir}</div>
       <div style="font-size:11px;color:#57534E;margin-bottom:8px;">${safeLocation}</div>
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
         <span style="color:#9A6B16;">${escapeHtml(formatRupiah(campaign.collected_amount))}</span>
@@ -341,7 +344,19 @@ export function ProjectMapPage() {
                         {item.title}
                       </p>
 
-                      <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-secondary">
+                      <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-ink">
+                        <SealCheck
+                          size={13}
+                          weight="fill"
+                          className="shrink-0 text-status-success-text"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">
+                          {item.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
+                        </span>
+                      </p>
+
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-ink-secondary">
                         <MapPin size={13} weight="fill" className="text-brand shrink-0" aria-hidden="true" />
                         <span>{item.location_name || 'Indonesia'}</span>
                       </p>
