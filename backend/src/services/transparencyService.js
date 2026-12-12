@@ -3,7 +3,12 @@ import { prismaCampaignRepository } from '../repositories/campaignRepository.js'
 import { prismaTransparencyRepository } from '../repositories/transparencyRepository.js';
 import { prismaAuditRepository } from '../repositories/auditRepository.js';
 import { uploadImageBuffer } from '../lib/supabase.js';
-import { formatCampaignDTO } from './campaignService.js';
+import {
+  formatCampaignDTO,
+  formatNazhirIdentity,
+  assertCampaignOwnership,
+  UNAPPROVED_CAMPAIGN_STATUSES,
+} from './campaignService.js';
 import { formatRupiahID } from '../utils/wakafFormat.js';
 
 function formatLedgerEntryDTO(e) {
@@ -162,6 +167,7 @@ export function createTransparencyService({
       }
 
       const campaign = cert.donation?.campaign;
+      const nazhir = campaign ? formatNazhirIdentity(campaign.createdBy) : null;
       return {
         valid: true,
         certificate_code: cert.certificateCode ?? cert.certificate_code,
@@ -184,6 +190,8 @@ export function createTransparencyService({
                     : null,
               status: campaign.status,
               nazhir_contact: campaign.nazhirContact ?? campaign.nazhir_contact,
+              nazhir_name: nazhir?.organization_name ?? 'Nazhir Amanah Nusantara',
+              nazhir,
             }
           : null,
       };
@@ -211,6 +219,16 @@ export function createTransparencyService({
       const campaign = await campaignRepository.findById(campaignId);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+
+      assertCampaignOwnership(campaign, actor);
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_APPROVED',
+          'Pengeluaran dana belum dapat dicatat sebelum program wakaf disetujui oleh pusat.'
+        );
       }
 
       const totals = await transparencyRepository.getCampaignLedgerTotals(campaign.id);
@@ -271,10 +289,20 @@ export function createTransparencyService({
       };
     },
 
-    async addMilestone(campaignId, payload, file) {
+    async addMilestone(campaignId, payload, file, actor = null) {
       const campaign = await campaignRepository.findById(campaignId);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+
+      assertCampaignOwnership(campaign, actor);
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_APPROVED',
+          'Milestone aset belum dapat dipublikasikan sebelum program wakaf disetujui oleh pusat.'
+        );
       }
 
       let photoUrl = payload.photo_url ?? null;
@@ -301,6 +329,16 @@ export function createTransparencyService({
       const campaign = await campaignRepository.findById(campaignId);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+
+      assertCampaignOwnership(campaign, actor);
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_APPROVED',
+          'Status program belum dapat diubah sebelum disetujui oleh pusat.'
+        );
       }
 
       if (payload.action === 'EXTEND_DEADLINE') {

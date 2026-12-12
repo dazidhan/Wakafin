@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { validate } from '../middlewares/validateMiddleware.js';
-import { requireAuth } from '../middlewares/authMiddleware.js';
+import { requireAuth, optionalAuth } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacMiddleware.js';
 import { uploadSingleImage } from '../middlewares/uploadMiddleware.js';
 import {
   campaignQuerySchema,
+  myCampaignQuerySchema,
   createCampaignSchema,
   updateCampaignSchema,
 } from '../validators/campaign.schema.js';
@@ -26,12 +27,21 @@ export function createCampaignRoutes(campaignController, transparencyController)
   );
 
   router.get(
+    '/mine',
+    requireAuth,
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
+    validate(myCampaignQuerySchema, 'query'),
+    asyncHandler((req, res) => campaignController.mine(req, res))
+  );
+
+  router.get(
     '/prayers',
     asyncHandler((req, res) => campaignController.prayers(req, res))
   );
 
   router.get(
     '/:id',
+    optionalAuth,
     asyncHandler((req, res) => campaignController.detail(req, res))
   );
 
@@ -51,6 +61,13 @@ export function createCampaignRoutes(campaignController, transparencyController)
     uploadSingleImage('banner'),
     validate(updateCampaignSchema),
     asyncHandler((req, res) => campaignController.update(req, res))
+  );
+
+  router.post(
+    '/:id/resubmit',
+    requireAuth,
+    requireRole('NAZHIR', 'SUPER_ADMIN'),
+    asyncHandler((req, res) => campaignController.resubmit(req, res))
   );
 
   router.delete(

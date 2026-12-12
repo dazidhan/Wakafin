@@ -11,8 +11,16 @@ import {
   adminDonationQuerySchema,
   auditLogQuerySchema,
 } from '../validators/admin.schema.js';
+import {
+  adminNazhirApplicationQuerySchema,
+  reviewDecisionSchema,
+} from '../validators/nazhirApplication.schema.js';
 
-export function createAdminRoutes(adminController) {
+export function createAdminRoutes(
+  adminController,
+  nazhirApplicationController,
+  campaignController
+) {
   const router = Router();
 
   // Seluruh endpoint /api/admin/* eksklusif untuk SUPER_ADMIN
@@ -53,6 +61,28 @@ export function createAdminRoutes(adminController) {
     validate(auditLogQuerySchema, 'query'),
     asyncHandler((req, res) => adminController.listAuditLogs(req, res))
   );
+
+  if (nazhirApplicationController) {
+    router.get(
+      '/nazhir-applications',
+      validate(adminNazhirApplicationQuerySchema, 'query'),
+      asyncHandler((req, res) => nazhirApplicationController.listAll(req, res))
+    );
+
+    router.patch(
+      '/nazhir-applications/:id/review',
+      validate(reviewDecisionSchema),
+      asyncHandler((req, res) => nazhirApplicationController.review(req, res))
+    );
+  }
+
+  if (campaignController) {
+    router.patch(
+      '/campaigns/:id/review',
+      validate(reviewDecisionSchema),
+      asyncHandler((req, res) => campaignController.review(req, res))
+    );
+  }
 
   return router;
 }

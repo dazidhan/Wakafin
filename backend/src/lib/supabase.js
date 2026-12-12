@@ -2,20 +2,21 @@ import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/response.js';
 
-const MIME_TO_EXT = {
+const IMAGE_MIME_TO_EXT = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
 };
 
-/**
- * Uploads an image buffer to Supabase Storage via official Storage REST API.
- * Uses native fetch (Node 20+) to avoid heavy SDK overhead.
- */
-export async function uploadImageBuffer({ buffer, mimetype, folder = 'general' }) {
-  const ext = MIME_TO_EXT[mimetype];
+const DOCUMENT_MIME_TO_EXT = {
+  ...IMAGE_MIME_TO_EXT,
+  'application/pdf': 'pdf',
+};
+
+async function uploadToStorage({ buffer, mimetype, folder, mimeMap, invalidMessage, failMessage }) {
+  const ext = mimeMap[mimetype];
   if (!ext) {
-    throw new AppError(400, 'INVALID_FILE_TYPE', 'Format file harus JPG, PNG, atau WEBP.');
+    throw new AppError(400, 'INVALID_FILE_TYPE', invalidMessage);
   }
 
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -43,8 +44,37 @@ export async function uploadImageBuffer({ buffer, mimetype, folder = 'general' }
   });
 
   if (!response.ok) {
-    throw new AppError(502, 'STORAGE_UPLOAD_FAILED', 'Gagal mengunggah gambar ke Supabase Storage.');
+    throw new AppError(502, 'STORAGE_UPLOAD_FAILED', failMessage);
   }
 
   return `${baseUrl}/storage/v1/object/public/${env.SUPABASE_BUCKET}/${objectPath}`;
+}
+
+/**
+ * Uploads an image buffer to Supabase Storage via official Storage REST API.
+ * Uses native fetch (Node 20+) to avoid heavy SDK overhead.
+ */
+export async function uploadImageBuffer({ buffer, mimetype, folder = 'general' }) {
+  return uploadToStorage({
+    buffer,
+    mimetype,
+    folder,
+    mimeMap: IMAGE_MIME_TO_EXT,
+    invalidMessage: 'Format file harus JPG, PNG, atau WEBP.',
+    failMessage: 'Gagal mengunggah gambar ke Supabase Storage.',
+  });
+}
+
+/**
+ * Uploads a legal document buffer (JPG/PNG/WEBP/PDF <= 5 MB) to Supabase Storage.
+ */
+export async function uploadDocumentBuffer({ buffer, mimetype, folder = 'legal-docs' }) {
+  return uploadToStorage({
+    buffer,
+    mimetype,
+    folder,
+    mimeMap: DOCUMENT_MIME_TO_EXT,
+    invalidMessage: 'Dokumen legalitas harus berformat JPG, PNG, WEBP, atau PDF.',
+    failMessage: 'Gagal mengunggah dokumen legalitas ke Supabase Storage.',
+  });
 }

@@ -16,7 +16,7 @@ describe('Sprint 3 Fase 3A — Verify QR (T7), Buku Kas, Milestones & Closure No
 
   beforeEach(async () => {
     repos = createInMemoryRepositories();
-    await repos.seedDefaultActors();
+    const actors = await repos.seedDefaultActors();
 
     campaign = await repos.campaignRepository.create({
       title: 'Wakaf Sumur Bor Desa Sukamaju',
@@ -30,6 +30,7 @@ describe('Sprint 3 Fase 3A — Verify QR (T7), Buku Kas, Milestones & Closure No
       status: 'PENGGALANGAN',
       deadline: new Date('2026-12-31T23:59:59.000Z'),
       nazhirContact: 'nazhir@wakafin.id',
+      createdById: actors.nazhir.id,
     });
 
     const mockUpload = async ({ folder }) => `https://storage.example.test/${folder}/proof.jpg`;

@@ -10,6 +10,14 @@ export function createCampaignController(campaignService) {
       });
     },
 
+    async mine(req, res) {
+      const campaigns = await campaignService.listMyCampaigns(req.user, req.query);
+      return sendSuccess(res, {
+        message: 'Daftar program wakaf pengelola berhasil diambil.',
+        data: { campaigns },
+      });
+    },
+
     async prayers(req, res) {
       const prayers = await campaignService.listPublicPrayers({ limit: req.query.limit });
       return sendSuccess(res, {
@@ -19,7 +27,7 @@ export function createCampaignController(campaignService) {
     },
 
     async detail(req, res) {
-      const campaign = await campaignService.getCampaignDetail(req.params.id);
+      const campaign = await campaignService.getCampaignDetail(req.params.id, req.user);
       return sendSuccess(res, {
         message: 'Detail program wakaf berhasil diambil.',
         data: { campaign },
@@ -30,15 +38,42 @@ export function createCampaignController(campaignService) {
       const campaign = await campaignService.createCampaign(req.body, req.file, req.user);
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Program wakaf berhasil dibuat.',
+        message:
+          campaign.status === 'MENUNGGU_PERSETUJUAN'
+            ? 'Draf program wakaf berhasil dikirim dan menunggu persetujuan pusat.'
+            : 'Program wakaf berhasil dibuat dan ditayangkan.',
         data: { campaign },
       });
     },
 
     async update(req, res) {
-      const campaign = await campaignService.updateCampaign(req.params.id, req.body, req.file);
+      const campaign = await campaignService.updateCampaign(
+        req.params.id,
+        req.body,
+        req.file,
+        req.user
+      );
       return sendSuccess(res, {
         message: 'Program wakaf berhasil diperbarui.',
+        data: { campaign },
+      });
+    },
+
+    async resubmit(req, res) {
+      const campaign = await campaignService.resubmitCampaign(req.params.id, req.user);
+      return sendSuccess(res, {
+        message: 'Program wakaf berhasil diajukan ulang untuk persetujuan pusat.',
+        data: { campaign },
+      });
+    },
+
+    async review(req, res) {
+      const campaign = await campaignService.reviewCampaign(req.params.id, req.user, req.body);
+      return sendSuccess(res, {
+        message:
+          req.body.decision === 'APPROVE'
+            ? 'Program wakaf disetujui dan resmi ditayangkan ke publik.'
+            : 'Program wakaf ditolak dengan catatan revisi untuk Nazhir.',
         data: { campaign },
       });
     },

@@ -9,6 +9,7 @@ import {
   verifyMidtransSignature,
 } from '../lib/midtrans.js';
 import { MIN_WAKAF_AMOUNT, formatRupiahID } from '../utils/wakafFormat.js';
+import { formatNazhirIdentity } from './campaignService.js';
 
 function generateOrderId() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -17,6 +18,7 @@ function generateOrderId() {
 }
 
 export function formatDonationDTO(d) {
+  const nazhir = d.campaign ? formatNazhirIdentity(d.campaign.createdBy) : null;
   return {
     id: d.id,
     order_id: d.orderId ?? d.order_id,
@@ -25,6 +27,8 @@ export function formatDonationDTO(d) {
     campaign_title: d.campaign?.title ?? null,
     campaign_slug: d.campaign?.slug ?? null,
     campaign_status: d.campaign?.status ?? null,
+    nazhir_name: nazhir?.organization_name ?? null,
+    nazhir,
     unit_name: d.campaign?.unitName ?? null,
     unit_price: d.campaign?.unitPrice !== undefined ? Number(d.campaign.unitPrice) : null,
     package_qty: d.packageQty !== undefined ? d.packageQty : (d.package_qty ?? null),

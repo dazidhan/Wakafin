@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { prisma } from '../lib/prisma.js';
 import { AppError } from '../utils/response.js';
 import { formatWakafLedgerDescription } from '../utils/wakafFormat.js';
+import { CREATED_BY_NAZHIR_SELECT } from './campaignRepository.js';
 
 function generateCertificateCode() {
   const year = new Date().getFullYear();
@@ -38,7 +39,15 @@ export const prismaDonationRepository = {
       orderBy: { createdAt: 'desc' },
       include: {
         campaign: {
-          select: { id: true, title: true, slug: true, status: true, unitName: true, unitPrice: true },
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            status: true,
+            unitName: true,
+            unitPrice: true,
+            createdBy: { select: CREATED_BY_NAZHIR_SELECT },
+          },
         },
         certificate: true,
       },

@@ -15,6 +15,31 @@ export function createInMemoryRepositories() {
   const ledgerEntries = new Map();
   const assetMilestones = new Map();
   const auditLogs = new Map();
+  const nazhirApplications = new Map();
+
+  const PUBLIC_STATUSES = ['PENGGALANGAN', 'TERDANAI', 'AKTIF', 'DITUTUP'];
+
+  function hydrateCreatedBy(createdById) {
+    if (!createdById) return null;
+    const owner = users.get(createdById);
+    if (!owner) return null;
+    const approvedApps = Array.from(nazhirApplications.values())
+      .filter((a) => a.userId === owner.id && a.status === 'APPROVED')
+      .sort((a, b) => (b.reviewedAt ?? b.createdAt) - (a.reviewedAt ?? a.createdAt))
+      .slice(0, 1)
+      .map((a) => ({
+        organizationName: a.organizationName,
+        organizationType: a.organizationType,
+        province: a.province,
+        city: a.city,
+      }));
+    return {
+      id: owner.id,
+      name: owner.name,
+      role: owner.role,
+      nazhirApplications: approvedApps,
+    };
+  }
 
   const userRepository = {
     async findByEmail(email) {
@@ -43,15 +68,38 @@ export function createInMemoryRepositories() {
   const campaignRepository = {
     async findAll({ status } = {}) {
       const list = Array.from(campaigns.values())
-        .filter((c) => (!status ? true : c.status === status))
+        .filter((c) => (status ? c.status === status : PUBLIC_STATUSES.includes(c.status)))
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((c) => {
           const settledCount = Array.from(donations.values()).filter(
             (d) => d.campaignId === c.id && d.paymentStatus === 'SETTLEMENT'
           ).length;
-          return { ...c, _count: { donations: settledCount } };
+          return {
+            ...c,
+            createdBy: hydrateCreatedBy(c.createdById),
+            _count: { donations: settledCount },
+          };
         });
       return list;
+    },
+    async findForOwnerOrAdmin({ createdById = null, status } = {}) {
+      return Array.from(campaigns.values())
+        .filter((c) => {
+          if (createdById && c.createdById !== createdById) return false;
+          if (status && status !== 'ALL' && c.status !== status) return false;
+          return true;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((c) => {
+          const settledCount = Array.from(donations.values()).filter(
+            (d) => d.campaignId === c.id && d.paymentStatus === 'SETTLEMENT'
+          ).length;
+          return {
+            ...c,
+            createdBy: hydrateCreatedBy(c.createdById),
+            _count: { donations: settledCount },
+          };
+        });
     },
     async findByIdOrSlug(idOrSlug) {
       let found = campaigns.get(idOrSlug) ?? null;
@@ -76,10 +124,12 @@ export function createInMemoryRepositories() {
           };
         });
 
-      return { ...found, donations: settledDonations };
+      return { ...found, createdBy: hydrateCreatedBy(found.createdById), donations: settledDonations };
     },
     async findById(id) {
-      return campaigns.get(id) ?? null;
+      const found = campaigns.get(id);
+      if (!found) return null;
+      return { ...found, createdBy: hydrateCreatedBy(found.createdById) };
     },
     async findBySlug(slug) {
       for (const c of campaigns.values()) {
@@ -88,16 +138,16 @@ export function createInMemoryRepositories() {
       return null;
     },
     async create(data) {
-      const c = { id: crypto.randomUUID(), createdAt: new Date(), ...data };
+      const c = { id: crypto.randomUUID(), createdAt: new Date(), createdById: null, ...data };
       campaigns.set(c.id, c);
-      return c;
+      return { ...c, createdBy: hydrateCreatedBy(c.createdById) };
     },
     async update(id, data) {
       const existing = campaigns.get(id);
       if (!existing) return null;
       const updated = { ...existing, ...data };
       campaigns.set(id, updated);
-      return updated;
+      return { ...updated, createdBy: hydrateCreatedBy(updated.createdById) };
     },
     async countSettledDonations(campaignId) {
       return Array.from(donations.values()).filter(
@@ -159,9 +209,10 @@ export function createInMemoryRepositories() {
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((d) => {
           const cert = Array.from(certificates.values()).find((x) => x.donationId === d.id) ?? null;
+          const camp = campaigns.get(d.campaignId) ?? null;
           return {
             ...d,
-            campaign: campaigns.get(d.campaignId) ?? null,
+            campaign: camp ? { ...camp, createdBy: hydrateCreatedBy(camp.createdById) } : null,
             certificate: cert,
           };
         });
@@ -312,7 +363,12 @@ export function createInMemoryRepositories() {
           const c = d ? campaigns.get(d.campaignId) : null;
           return {
             ...cert,
-            donation: d ? { ...d, campaign: c } : null,
+            donation: d
+              ? {
+                  ...d,
+                  campaign: c ? { ...c, createdBy: hydrateCreatedBy(c.createdById) } : null,
+                }
+              : null,
           };
         }
       }
@@ -427,6 +483,7 @@ export function createInMemoryRepositories() {
     },
     async findAnalyticsCampaignOverview() {
       return Array.from(campaigns.values())
+        .filter((c) => PUBLIC_STATUSES.includes(c.status))
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((c) => {
           let disbursedAmount = 0;
@@ -543,14 +600,116 @@ export function createInMemoryRepositories() {
     },
   };
 
+  function hydrateApplication(app) {
+    if (!app) return null;
+    const applicant = users.get(app.userId) ?? null;
+    const reviewer = app.reviewedById ? users.get(app.reviewedById) ?? null : null;
+    return {
+      ...app,
+      user: applicant
+        ? {
+            id: applicant.id,
+            name: applicant.name,
+            email: applicant.email,
+            role: applicant.role,
+            province: applicant.province,
+            city: applicant.city,
+          }
+        : null,
+      reviewedBy: reviewer
+        ? { id: reviewer.id, name: reviewer.name, email: reviewer.email }
+        : null,
+    };
+  }
+
+  const nazhirApplicationRepository = {
+    async create(data) {
+      const now = new Date();
+      const app = {
+        id: crypto.randomUUID(),
+        reviewNote: null,
+        reviewedById: null,
+        reviewedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        ...data,
+      };
+      nazhirApplications.set(app.id, app);
+      return hydrateApplication(app);
+    },
+    async findById(id) {
+      return hydrateApplication(nazhirApplications.get(id));
+    },
+    async findPendingByUserId(userId) {
+      for (const app of nazhirApplications.values()) {
+        if (app.userId === userId && app.status === 'PENDING') return app;
+      }
+      return null;
+    },
+    async findByUserId(userId) {
+      return Array.from(nazhirApplications.values())
+        .filter((a) => a.userId === userId)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(hydrateApplication);
+    },
+    async findAll({ status } = {}) {
+      return Array.from(nazhirApplications.values())
+        .filter((a) => (!status || status === 'ALL' ? true : a.status === status))
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(hydrateApplication);
+    },
+    async approveApplicationTransaction({ applicationId, reviewerId, reviewNote }) {
+      const app = nazhirApplications.get(applicationId);
+      if (!app) return null;
+      const applicant = users.get(app.userId);
+      if (applicant && applicant.role === 'WAKIF') {
+        users.set(applicant.id, { ...applicant, role: 'NAZHIR' });
+      }
+      const updated = {
+        ...app,
+        status: 'APPROVED',
+        reviewNote: reviewNote ?? null,
+        reviewedById: reviewerId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      };
+      nazhirApplications.set(app.id, updated);
+      return hydrateApplication(updated);
+    },
+    async rejectApplication({ applicationId, reviewerId, reviewNote }) {
+      const app = nazhirApplications.get(applicationId);
+      if (!app) return null;
+      const updated = {
+        ...app,
+        status: 'REJECTED',
+        reviewNote,
+        reviewedById: reviewerId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      };
+      nazhirApplications.set(app.id, updated);
+      return hydrateApplication(updated);
+    },
+  };
+
   return {
-    stores: { users, campaigns, donations, certificates, ledgerEntries, assetMilestones, auditLogs },
+    stores: {
+      users,
+      campaigns,
+      donations,
+      certificates,
+      ledgerEntries,
+      assetMilestones,
+      auditLogs,
+      nazhirApplications,
+    },
     userRepository,
     campaignRepository,
     donationRepository,
     transparencyRepository,
     auditRepository,
     adminRepository,
+    nazhirApplicationRepository,
     seedDefaultActors,
   };
 }

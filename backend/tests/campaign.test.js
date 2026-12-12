@@ -9,12 +9,14 @@ import { createInMemoryRepositories } from './helpers/inMemoryStore.js';
 describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Anonymity Masking (T6)', () => {
   let app;
   let repos;
+  let actors;
   let nazhirToken;
+  let superAdminToken;
   let wakifToken;
 
   beforeEach(async () => {
     repos = createInMemoryRepositories();
-    await repos.seedDefaultActors();
+    actors = await repos.seedDefaultActors();
 
     const authService = createAuthService(repos.userRepository);
     const campaignService = createCampaignService({
@@ -38,6 +40,11 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
       .post('/api/auth/login')
       .send({ email: 'nazhir@wakafin.id', password: 'Nazhir123!' });
     nazhirToken = nazhirLogin.body.data.token;
+
+    const superAdminLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'superadmin@wakafin.id', password: 'SuperAdmin123!' });
+    superAdminToken = superAdminLogin.body.data.token;
 
     const wakifLogin = await request(app)
       .post('/api/auth/login')
@@ -83,10 +90,18 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
     const campaign = createRes.body.data.campaign;
     expect(campaign.banner_url).toBe('https://storage.example.test/banners/mock-banner.jpg');
     expect(campaign.sisa_target).toBe(10000000);
+    expect(campaign.status).toBe('MENUNGGU_PERSETUJUAN');
 
-    const listRes = await request(app).get('/api/campaigns');
-    expect(listRes.status).toBe(200);
-    expect(listRes.body.data.campaigns).toHaveLength(1);
+    // Pending draft hidden from public catalog, visible in owner's /campaigns/mine
+    const publicListRes = await request(app).get('/api/campaigns');
+    expect(publicListRes.status).toBe(200);
+    expect(publicListRes.body.data.campaigns).toHaveLength(0);
+
+    const mineRes = await request(app)
+      .get('/api/campaigns/mine')
+      .set('Authorization', `Bearer ${nazhirToken}`);
+    expect(mineRes.status).toBe(200);
+    expect(mineRes.body.data.campaigns).toHaveLength(1);
 
     const patchRes = await request(app)
       .patch(`/api/campaigns/${campaign.id}`)
@@ -135,6 +150,7 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
       status: 'PENGGALANGAN',
       deadline: new Date('2026-12-31T23:59:59.000Z'),
       nazhirContact: 'dkm@wakafin.id',
+      createdById: actors.nazhir.id,
     });
 
     const checkout = await request(app)
@@ -220,7 +236,7 @@ describe('Sprint 2 Fase 2A — Campaign CRUD, Upload Validation, RBAC (T9) & Ano
   it('Public Prayers (HP-2): GET /api/campaigns/prayers returns only settled prayers, masks anonymous donor, and leaks zero PII', async () => {
     const createRes = await request(app)
       .post('/api/campaigns')
-      .set('Authorization', `Bearer ${nazhirToken}`)
+      .set('Authorization', `Bearer ${superAdminToken}`)
       .send({
         title: 'Wakaf Sumur Bor Doa',
         description: 'Pengadaan sumur bor untuk uji daftar doa publik.',

@@ -50,3 +50,45 @@ export async function requireAuth(req, _res, next) {
     return next(new AppError(401, 'INVALID_TOKEN', 'Sesi login tidak valid atau telah kedaluwarsa.'));
   }
 }
+
+export async function optionalAuth(req, _res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    req.user = null;
+    return next();
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET);
+    if (req.authService?.findAuthUser) {
+      const liveUser = await req.authService.findAuthUser(payload.sub);
+      if (liveUser && liveUser.isActive !== false) {
+        req.user = {
+          id: liveUser.id,
+          email: liveUser.email,
+          role: liveUser.role,
+          name: liveUser.name,
+        };
+      } else {
+        req.user = null;
+      }
+      return next();
+    }
+
+    req.user = {
+      id: payload.sub,
+      email: payload.email,
+      role: payload.role,
+    };
+    return next();
+  } catch {
+    req.user = null;
+    return next();
+  }
+}

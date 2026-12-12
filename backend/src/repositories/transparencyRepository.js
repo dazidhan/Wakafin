@@ -1,4 +1,8 @@
 import { prisma } from '../lib/prisma.js';
+import {
+  CREATED_BY_NAZHIR_SELECT,
+  PUBLIC_CAMPAIGN_STATUSES,
+} from './campaignRepository.js';
 
 export const prismaTransparencyRepository = {
   findCertificateByCode(code) {
@@ -16,6 +20,7 @@ export const prismaTransparencyRepository = {
                 unitPrice: true,
                 status: true,
                 nazhirContact: true,
+                createdBy: { select: CREATED_BY_NAZHIR_SELECT },
               },
             },
           },
@@ -160,6 +165,7 @@ export const prismaTransparencyRepository = {
   async findAnalyticsCampaignOverview() {
     const [campaigns, expenseGroups] = await Promise.all([
       prisma.campaign.findMany({
+        where: { status: { in: PUBLIC_CAMPAIGN_STATUSES } },
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,

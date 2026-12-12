@@ -41,7 +41,12 @@ export function createTransparencyController(transparencyService) {
     },
 
     async createMilestone(req, res) {
-      const milestone = await transparencyService.addMilestone(req.params.id, req.body, req.file);
+      const milestone = await transparencyService.addMilestone(
+        req.params.id,
+        req.body,
+        req.file,
+        req.user
+      );
       return sendSuccess(res, {
         statusCode: 201,
         message: 'Progres milestone aset berhasil dipublikasikan.',

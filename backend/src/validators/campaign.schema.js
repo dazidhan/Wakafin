@@ -55,6 +55,20 @@ export const campaignQuerySchema = z.object({
   status: z.enum(['PENGGALANGAN', 'TERDANAI', 'AKTIF', 'DITUTUP']).optional(),
 });
 
+export const myCampaignQuerySchema = z.object({
+  status: z
+    .enum([
+      'ALL',
+      'MENUNGGU_PERSETUJUAN',
+      'DITOLAK',
+      'PENGGALANGAN',
+      'TERDANAI',
+      'AKTIF',
+      'DITUTUP',
+    ])
+    .optional(),
+});
+
 export const createCampaignSchema = z
   .object({
     title: z

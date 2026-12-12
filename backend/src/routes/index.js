@@ -17,6 +17,9 @@ import { createAnalyticsRoutes } from './analyticsRoutes.js';
 import { createAdminService } from '../services/adminService.js';
 import { createAdminController } from '../controllers/adminController.js';
 import { createAdminRoutes } from './adminRoutes.js';
+import { createNazhirApplicationService } from '../services/nazhirApplicationService.js';
+import { createNazhirApplicationController } from '../controllers/nazhirApplicationController.js';
+import { createNazhirApplicationRoutes } from './nazhirApplicationRoutes.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacMiddleware.js';
 import { sendSuccess } from '../utils/response.js';
@@ -27,6 +30,7 @@ export function createApiRouter({
   donationService = createDonationService(),
   transparencyService = createTransparencyService(),
   adminService = createAdminService(),
+  nazhirApplicationService = createNazhirApplicationService(),
   rateLimitOptions = {},
 } = {}) {
   const router = Router();
@@ -35,6 +39,7 @@ export function createApiRouter({
   const donationController = createDonationController(donationService);
   const transparencyController = createTransparencyController(transparencyService);
   const adminController = createAdminController(adminService);
+  const nazhirApplicationController = createNazhirApplicationController(nazhirApplicationService);
 
   // Attach authService so requireAuth performs live user active-status & role verification
   router.use((req, _res, next) => {
@@ -60,7 +65,14 @@ export function createApiRouter({
   router.use('/payments', createPaymentRoutes(donationController));
   router.use('/certificates', createCertificateRoutes(transparencyController));
   router.use('/analytics', createAnalyticsRoutes(transparencyController));
-  router.use('/admin', createAdminRoutes(adminController));
+  router.use(
+    '/nazhir-applications',
+    createNazhirApplicationRoutes(nazhirApplicationController)
+  );
+  router.use(
+    '/admin',
+    createAdminRoutes(adminController, nazhirApplicationController, campaignController)
+  );
 
   // Endpoint ping khusus Nazhir / Super Admin untuk verifikasi RBAC (R1 / T9)
   router.get('/nazhir/ping', requireAuth, requireRole('NAZHIR', 'SUPER_ADMIN'), (req, res) => {

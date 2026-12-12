@@ -1,9 +1,14 @@
 import crypto from 'node:crypto';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/response.js';
-import { prismaCampaignRepository } from '../repositories/campaignRepository.js';
+import {
+  prismaCampaignRepository,
+  PUBLIC_CAMPAIGN_STATUSES,
+} from '../repositories/campaignRepository.js';
 import { prismaAuditRepository } from '../repositories/auditRepository.js';
 import { uploadImageBuffer } from '../lib/supabase.js';
+
+export const UNAPPROVED_CAMPAIGN_STATUSES = new Set(['MENUNGGU_PERSETUJUAN', 'DITOLAK']);
 
 function slugify(text) {
   const base = text
@@ -13,6 +18,43 @@ function slugify(text) {
     .replace(/\s+/g, '-')
     .slice(0, 180);
   return base || 'program-wakaf';
+}
+
+export function formatNazhirIdentity(createdBy) {
+  if (!createdBy) {
+    return {
+      id: null,
+      name: 'Nazhir Amanah Nusantara',
+      organization_name: 'Nazhir Amanah Nusantara',
+      organization_type: 'LEMBAGA_WAKAF',
+      is_verified: true,
+    };
+  }
+
+  const approvedApp = Array.isArray(createdBy.nazhirApplications)
+    ? createdBy.nazhirApplications[0]
+    : null;
+
+  return {
+    id: createdBy.id ?? null,
+    name: createdBy.name ?? 'Nazhir Wakafin',
+    organization_name: approvedApp?.organizationName || createdBy.name || 'Nazhir Wakafin',
+    organization_type:
+      approvedApp?.organizationType ||
+      (createdBy.role === 'SUPER_ADMIN' ? 'PLATFORM_PUSAT' : 'LEMBAGA_WAKAF'),
+    is_verified: true,
+  };
+}
+
+export function assertCampaignOwnership(campaign, actor) {
+  if (!actor || actor.role === 'SUPER_ADMIN') return;
+  if (actor.role === 'NAZHIR' && campaign.createdById !== actor.id) {
+    throw new AppError(
+      403,
+      'FORBIDDEN_CAMPAIGN_OWNER',
+      'Anda hanya dapat mengelola program wakaf yang dibuat oleh lembaga Nazhir Anda sendiri.'
+    );
+  }
 }
 
 export function formatCampaignDTO(campaign) {
@@ -44,6 +86,10 @@ export function formatCampaignDTO(campaign) {
       campaign.longitude !== undefined && campaign.longitude !== null
         ? Number(campaign.longitude)
         : null,
+    created_by_id: campaign.createdById ?? campaign.created_by_id ?? null,
+    review_note: campaign.reviewNote ?? campaign.review_note ?? null,
+    reviewed_at: campaign.reviewedAt ?? campaign.reviewed_at ?? null,
+    nazhir: formatNazhirIdentity(campaign.createdBy),
     created_at: campaign.createdAt ?? campaign.created_at,
   };
 
@@ -76,7 +122,26 @@ export function createCampaignService({
   return {
     async listCampaigns({ status } = {}) {
       const campaigns = await campaignRepository.findAll({ status });
-      return campaigns.map(formatCampaignDTO);
+      return campaigns
+        .filter((c) => PUBLIC_CAMPAIGN_STATUSES.includes(c.status))
+        .map(formatCampaignDTO);
+    },
+
+    async listMyCampaigns(actor, { status } = {}) {
+      const isSuperAdmin = actor?.role === 'SUPER_ADMIN';
+      const campaigns =
+        typeof campaignRepository.findForOwnerOrAdmin === 'function'
+          ? await campaignRepository.findForOwnerOrAdmin({
+              createdById: isSuperAdmin ? null : actor.id,
+              status,
+            })
+          : await campaignRepository.findAll({ status: status === 'ALL' ? undefined : status });
+
+      const filtered = isSuperAdmin
+        ? campaigns
+        : campaigns.filter((c) => c.createdById === actor.id);
+
+      return filtered.map(formatCampaignDTO);
     },
 
     async listPublicPrayers({ limit = 6 } = {}) {
@@ -98,11 +163,21 @@ export function createCampaignService({
         }));
     },
 
-    async getCampaignDetail(idOrSlug) {
+    async getCampaignDetail(idOrSlug, actor = null) {
       const campaign = await campaignRepository.findByIdOrSlug(idOrSlug);
       if (!campaign) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
       }
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
+        const canPreview =
+          actor?.role === 'SUPER_ADMIN' ||
+          (actor?.role === 'NAZHIR' && campaign.createdById === actor.id);
+        if (!canPreview) {
+          throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+        }
+      }
+
       return formatCampaignDTO(campaign);
     },
 
@@ -129,6 +204,9 @@ export function createCampaignService({
         slug = `${slug}-${crypto.randomBytes(3).toString('hex')}`;
       }
 
+      const isSuperAdmin = actor?.role === 'SUPER_ADMIN';
+      const initialStatus = isSuperAdmin ? 'PENGGALANGAN' : 'MENUNGGU_PERSETUJUAN';
+
       const created = await campaignRepository.create({
         title: payload.title,
         slug,
@@ -138,12 +216,16 @@ export function createCampaignService({
         collectedAmount: BigInt(0),
         unitName: payload.unit_name,
         unitPrice: BigInt(payload.unit_price),
-        status: 'PENGGALANGAN',
+        status: initialStatus,
         deadline: new Date(payload.deadline),
         nazhirContact: payload.nazhir_contact,
         locationName: payload.location_name ?? null,
         latitude: payload.latitude ?? null,
         longitude: payload.longitude ?? null,
+        createdById: actor?.id ?? null,
+        reviewNote: null,
+        reviewedById: isSuperAdmin ? actor.id : null,
+        reviewedAt: isSuperAdmin ? new Date() : null,
       });
 
       if (actor && auditRepository?.logAction) {
@@ -153,18 +235,22 @@ export function createCampaignService({
           action: 'CREATE_CAMPAIGN',
           targetType: 'CAMPAIGN',
           targetId: created.id,
-          summary: `Membuat program wakaf baru "${created.title}".`,
+          summary: isSuperAdmin
+            ? `Membuat dan langsung menayangkan program wakaf "${created.title}".`
+            : `Mengajukan draf program wakaf "${created.title}" untuk persetujuan pusat.`,
         });
       }
 
       return formatCampaignDTO(created);
     },
 
-    async updateCampaign(id, payload, file) {
+    async updateCampaign(id, payload, file, actor = null) {
       const existing = await campaignRepository.findById(id);
       if (!existing) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
       }
+
+      assertCampaignOwnership(existing, actor);
 
       const updateData = {};
       if (payload.title !== undefined) updateData.title = payload.title;
@@ -202,11 +288,116 @@ export function createCampaignService({
       return formatCampaignDTO(updated);
     },
 
+    async resubmitCampaign(id, actor) {
+      const existing = await campaignRepository.findById(id);
+      if (!existing) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+
+      assertCampaignOwnership(existing, actor);
+
+      if (existing.status !== 'DITOLAK') {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_REJECTED',
+          'Hanya program berstatus DITOLAK yang dapat diajukan ulang untuk persetujuan.'
+        );
+      }
+
+      const updated = await campaignRepository.update(id, {
+        status: 'MENUNGGU_PERSETUJUAN',
+        reviewNote: null,
+      });
+
+      if (actor && auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'RESUBMIT_CAMPAIGN',
+          targetType: 'CAMPAIGN',
+          targetId: existing.id,
+          summary: `Mengajukan ulang program "${existing.title}" setelah revisi untuk verifikasi pusat.`,
+        });
+      }
+
+      return formatCampaignDTO(updated);
+    },
+
+    async reviewCampaign(id, actor, { decision, review_note }) {
+      const existing = await campaignRepository.findById(id);
+      if (!existing) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      }
+
+      if (existing.status !== 'MENUNGGU_PERSETUJUAN') {
+        throw new AppError(
+          409,
+          'CAMPAIGN_NOT_PENDING_REVIEW',
+          `Program ini berstatus ${existing.status} dan tidak berada dalam antrean persetujuan.`
+        );
+      }
+
+      const trimmedNote =
+        typeof review_note === 'string' && review_note.trim() ? review_note.trim() : null;
+
+      if (decision === 'APPROVE') {
+        const approved = await campaignRepository.update(id, {
+          status: 'PENGGALANGAN',
+          reviewNote: trimmedNote,
+          reviewedById: actor.id,
+          reviewedAt: new Date(),
+        });
+
+        if (auditRepository?.logAction) {
+          await auditRepository.logAction({
+            actorId: actor.id,
+            actorRole: actor.role,
+            action: 'APPROVE_CAMPAIGN',
+            targetType: 'CAMPAIGN',
+            targetId: approved.id,
+            summary: `Menyetujui dan menayangkan program wakaf "${approved.title}" ke publik.`,
+          });
+        }
+
+        return formatCampaignDTO(approved);
+      }
+
+      if (!trimmedNote || trimmedNote.length < 10) {
+        throw new AppError(
+          400,
+          'REVIEW_NOTE_REQUIRED',
+          'Alasan penolakan program wajib diisi minimal 10 karakter agar Nazhir dapat melakukan revisi.'
+        );
+      }
+
+      const rejected = await campaignRepository.update(id, {
+        status: 'DITOLAK',
+        reviewNote: trimmedNote,
+        reviewedById: actor.id,
+        reviewedAt: new Date(),
+      });
+
+      if (auditRepository?.logAction) {
+        await auditRepository.logAction({
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: 'REJECT_CAMPAIGN',
+          targetType: 'CAMPAIGN',
+          targetId: rejected.id,
+          summary: `Menolak tayang program wakaf "${rejected.title}" dengan catatan revisi.`,
+        });
+      }
+
+      return formatCampaignDTO(rejected);
+    },
+
     async deleteCampaign(id, actor = null) {
       const existing = await campaignRepository.findById(id);
       if (!existing) {
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
       }
+
+      assertCampaignOwnership(existing, actor);
 
       const settledCount = await campaignRepository.countSettledDonations(id);
       if (settledCount > 0) {
