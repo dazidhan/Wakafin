@@ -39,22 +39,22 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-md border border-border bg-surface-subtle p-4">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl bg-surface p-5 ring-1 ring-border/60 shadow-[var(--shadow-soft)] sm:grid-cols-3 sm:divide-x sm:divide-border/70">
+        <div>
           <p className="text-xs text-ink-muted">Total Dana Masuk</p>
-          <p className="mt-1 font-mono text-base font-bold text-brand tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-brand tabular-nums">
             {formatRupiah(summary.total_masuk)}
           </p>
         </div>
-        <div className="rounded-md border border-border bg-surface-subtle p-4">
+        <div className="pt-3 sm:pt-0 sm:pl-5">
           <p className="text-xs text-ink-muted">Total Belanja Aset</p>
-          <p className="mt-1 font-mono text-base font-bold text-ink tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
             {formatRupiah(summary.total_keluar)}
           </p>
         </div>
-        <div className="rounded-md border border-border bg-surface-subtle p-4">
+        <div className="pt-3 sm:pt-0 sm:pl-5">
           <p className="text-xs text-ink-muted">Saldo Kas Program</p>
-          <p className="mt-1 font-mono text-base font-bold text-ink tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
             {formatRupiah(summary.saldo_tersisa)}
           </p>
         </div>
@@ -74,10 +74,10 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
                 role="tab"
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
-                className={`min-h-9 rounded-md px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                   filter === f.key
-                    ? 'bg-brand text-white'
-                    : 'border border-border bg-surface text-ink-secondary hover:text-ink'
+                    ? 'bg-brand text-white shadow-xs'
+                    : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
                 }`}
               >
                 {f.label}
@@ -88,7 +88,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
             type="button"
             onClick={handleExportCsv}
             disabled={filteredEntries.length === 0}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
           >
             <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
             Unduh Laporan (CSV)
@@ -97,12 +97,12 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
       </div>
 
       {filteredEntries.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface-subtle p-8 text-center">
+        <div className="rounded-2xl bg-surface-subtle p-8 text-center">
           <Receipt size={28} className="mx-auto text-ink-muted" aria-hidden="true" />
           <p className="mt-2 text-sm font-semibold text-ink">Belum ada transaksi pada kategori ini</p>
         </div>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
+        <ul className="divide-y divide-border/60 rounded-2xl bg-surface ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
           {filteredEntries.map((entry) => {
             const isMasuk = entry.type === 'MASUK';
             return (
@@ -112,7 +112,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md ${
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       isMasuk
                         ? 'bg-brand-soft text-brand'
                         : 'bg-status-amber-bg text-status-amber-text'
@@ -144,7 +144,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
                 </div>
 
                 <span
-                  className={`font-mono text-sm font-bold tabular-nums sm:text-right ${
+                  className={`font-display text-sm font-bold tabular-nums sm:text-right ${
                     isMasuk ? 'text-brand' : 'text-status-amber-text'
                   }`}
                 >
@@ -163,14 +163,14 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
           aria-modal="true"
           aria-label="Pratinjau Bukti Belanja"
         >
-          <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="w-full max-w-2xl rounded-2xl bg-surface p-5 shadow-xl ring-1 ring-border/60">
+            <div className="flex items-center justify-between border-b border-border/70 pb-3">
               <p className="text-sm font-bold text-ink">Bukti Belanja Pengadaan</p>
               <button
                 type="button"
                 onClick={() => setPreviewUrl(null)}
                 aria-label="Tutup pratinjau bukti belanja"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -178,7 +178,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
             <img
               src={previewUrl}
               alt="Foto nota pengeluaran aset wakaf"
-              className="mt-4 max-h-[70vh] w-full rounded-md object-contain bg-surface-subtle"
+              className="mt-4 max-h-[70vh] w-full rounded-xl object-contain bg-surface-subtle"
             />
           </div>
         </div>

@@ -92,11 +92,11 @@ export function UnitCalculator({
   };
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-ink">Tentukan Nominal Wakaf</h2>
         {isOpen && (
-          <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
+          <span className="text-xs font-medium text-ink-muted tabular-nums">
             {mode === 'PACKAGE'
               ? `Maks. ${maxPackages} paket`
               : `Min. ${formatRupiah(effectiveMin)}`}
@@ -108,26 +108,30 @@ export function UnitCalculator({
         {packages.length > 1 ? (
           <>
             Pilih dari <strong>{packages.length} paket wakaf</strong> mulai{' '}
-            <strong className="font-mono text-brand tabular-nums">
+            <strong className="font-semibold text-brand tabular-nums">
               {formatRupiah(lowestPackagePrice)}
             </strong>{' '}
             atau patungan mulai{' '}
-            <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
+            <strong className="font-semibold text-ink tabular-nums">
+              {formatRupiah(effectiveMin || 10000)}
+            </strong>
           </>
         ) : (
           <>
             1 paket senilai{' '}
-            <strong className="font-mono text-brand tabular-nums">
+            <strong className="font-semibold text-brand tabular-nums">
               {formatRupiah(unitPrice)}
             </strong>{' '}
             ({activeUnitName}) atau patungan mulai{' '}
-            <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
+            <strong className="font-semibold text-ink tabular-nums">
+              {formatRupiah(effectiveMin || 10000)}
+            </strong>
           </>
         )}
       </p>
 
       {!isOpen ? (
-        <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary">
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-surface-subtle p-4 text-xs text-ink-secondary">
           <LockSimple size={16} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
           <span>
             Penggalangan wakaf untuk program ini telah ditutup ({STATUS_META[campaign.status]?.label || campaign.status}).
@@ -137,7 +141,7 @@ export function UnitCalculator({
       ) : (
         <>
           <div
-            className="mt-4 grid grid-cols-2 gap-1.5 rounded-md border border-border bg-surface-subtle p-1"
+            className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-subtle p-1"
             role="tablist"
             aria-label="Mode Kalkulator Wakaf"
           >
@@ -146,7 +150,7 @@ export function UnitCalculator({
               role="tab"
               aria-selected={mode === 'CUSTOM'}
               onClick={() => onChangeMode?.('CUSTOM')}
-              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'CUSTOM'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink-secondary hover:text-ink'
@@ -161,7 +165,7 @@ export function UnitCalculator({
               role="tab"
               aria-selected={mode === 'PACKAGE'}
               onClick={() => onChangeMode?.('PACKAGE')}
-              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer ${
                 mode === 'PACKAGE'
                   ? 'bg-brand text-white shadow-xs'
                   : 'text-ink-secondary hover:text-ink'
@@ -173,7 +177,7 @@ export function UnitCalculator({
           </div>
 
           {mode === 'CUSTOM' ? (
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-3.5">
               {availableChips.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold text-ink">Nominal Pilihan</p>
@@ -185,7 +189,7 @@ export function UnitCalculator({
                           key={preset}
                           type="button"
                           onClick={() => onChangeCustomAmount?.(preset)}
-                          className={`min-h-11 rounded-md border px-3 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                          className={`min-h-11 rounded-xl border px-3 font-display text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                             isSelected
                               ? 'border-brand bg-brand-soft text-brand'
                               : 'border-border bg-surface text-ink hover:bg-surface-subtle'
@@ -199,7 +203,7 @@ export function UnitCalculator({
                       <button
                         type="button"
                         onClick={() => onChangeCustomAmount?.(sisaTarget)}
-                        className={`col-span-2 min-h-11 rounded-md border px-3 font-mono text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                        className={`col-span-2 min-h-11 rounded-xl border px-3 font-display text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                           Number(customAmount) === sisaTarget
                             ? 'border-brand bg-brand-soft text-brand'
                             : 'border-brand-border bg-brand-soft/40 text-brand hover:bg-brand-soft'
@@ -216,8 +220,8 @@ export function UnitCalculator({
                 <label htmlFor="wakaf-custom-amount" className="block text-xs font-semibold text-ink">
                   Atau Masukkan Nominal Wakaf
                 </label>
-                <div className="mt-1.5 flex items-center rounded-md border border-border bg-surface focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
-                  <span className="pl-3.5 pr-2 font-mono text-sm font-semibold text-ink-muted select-none">
+                <div className="mt-1.5 flex items-center rounded-xl border border-border bg-surface focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
+                  <span className="pl-3.5 pr-2 text-sm font-semibold text-ink-muted select-none">
                     Rp
                   </span>
                   <input
@@ -230,7 +234,7 @@ export function UnitCalculator({
                     onChange={(e) => onChangeCustomAmount?.(parseRupiahInput(e.target.value))}
                     aria-invalid={!customCheck.valid}
                     aria-describedby="wakaf-custom-help"
-                    className="min-h-11 w-full bg-transparent pr-3.5 font-mono text-base font-semibold text-ink tabular-nums focus:outline-none"
+                    className="min-h-11 w-full bg-transparent pr-3.5 font-display text-base font-bold text-ink tabular-nums focus:outline-none"
                   />
                 </div>
                 {!customCheck.valid ? (
@@ -273,9 +277,9 @@ export function UnitCalculator({
                               onChangeQty?.(1);
                             }
                           }}
-                          className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                          className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
                             isSelected
-                              ? 'border-brand bg-brand-soft/70 ring-1 ring-brand/25'
+                              ? 'border-brand bg-brand-soft/70 ring-1 ring-brand/20'
                               : 'border-border bg-surface hover:bg-surface-subtle'
                           } ${!isAffordable ? 'opacity-65' : ''}`}
                         >
@@ -287,7 +291,7 @@ export function UnitCalculator({
                                 : 'Melebihi sisa kebutuhan dana'}
                             </p>
                           </div>
-                          <span className="shrink-0 font-mono text-xs font-bold text-brand tabular-nums">
+                          <span className="shrink-0 font-display text-xs font-bold text-brand tabular-nums">
                             {formatRupiah(pkg.price)}
                           </span>
                         </button>
@@ -298,7 +302,7 @@ export function UnitCalculator({
               )}
 
               {maxPackages <= 0 ? (
-                <div className="rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-2.5">
+                <div className="rounded-xl bg-surface-subtle p-4 text-xs text-ink-secondary space-y-2.5">
                   <p>
                     Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) kini lebih kecil dari harga 1
                     paket <strong>{activeUnitName}</strong> ({formatRupiah(unitPrice)})
@@ -309,7 +313,7 @@ export function UnitCalculator({
                       onChangeCustomAmount?.(sisaTarget);
                       onChangeMode?.('CUSTOM');
                     }}
-                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-brand bg-surface px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
+                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
                   >
                     Isi Nominal Bebas
                   </button>
@@ -325,7 +329,7 @@ export function UnitCalculator({
                       onClick={() => handleStep(-1)}
                       disabled={safeQty <= 1}
                       aria-label="Kurangi jumlah paket"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
                     >
                       <Minus size={16} weight="bold" aria-hidden="true" />
                     </button>
@@ -337,7 +341,7 @@ export function UnitCalculator({
                       max={maxPackages}
                       value={safeQty}
                       onChange={(e) => onChangeQty(clampPackageQty(e.target.value, maxPackages))}
-                      className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-center font-mono text-base font-semibold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-center font-display text-base font-bold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
 
                     <button
@@ -345,7 +349,7 @@ export function UnitCalculator({
                       onClick={() => handleStep(1)}
                       disabled={safeQty >= maxPackages}
                       aria-label="Tambah jumlah paket"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
                     >
                       <Plus size={16} weight="bold" aria-hidden="true" />
                     </button>
@@ -355,10 +359,10 @@ export function UnitCalculator({
             </div>
           )}
 
-          <div className="mt-4 rounded-md border border-border bg-surface-subtle px-4 py-3">
+          <div className="mt-5 rounded-xl bg-surface-subtle px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-ink-muted">Total Wakaf Anda</span>
-              <span className="font-mono text-xl font-bold text-brand tabular-nums">
+              <span className="font-display text-2xl font-bold text-brand tabular-nums">
                 {formatRupiah(activeTotal)}
               </span>
             </div>
@@ -370,7 +374,7 @@ export function UnitCalculator({
               ) : activeTotal > 0 && Number(packages[0]?.price || unitPrice) > 0 ? (
                 <>
                   Patungan setara{' '}
-                  <strong className="font-mono tabular-nums">
+                  <strong className="font-semibold text-ink tabular-nums">
                     {equivalence.formattedRatio} paket
                   </strong>{' '}
                   ({equivalence.formattedPercent} dari{' '}
@@ -389,7 +393,7 @@ export function UnitCalculator({
             type="button"
             disabled={!canProceed}
             onClick={handleProceedClick}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer shadow-xs"
           >
             <HandCoins size={18} weight="bold" aria-hidden="true" />
             {isAuthenticated ? 'Lanjut ke Ikrar Wakaf' : 'Masuk untuk Berwakaf'}

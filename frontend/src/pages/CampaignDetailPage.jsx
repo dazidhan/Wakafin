@@ -301,9 +301,9 @@ export function CampaignDetailPage() {
       {isDraftPreview && (
         <div
           role="status"
-          className={`mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm ${
+          className={`mt-4 flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm ${
             effectiveStatus === 'DITOLAK'
-              ? 'border-red-200 bg-danger-bg/70 text-danger'
+              ? 'border-danger-border bg-danger-bg/70 text-danger'
               : 'border-amber-200 bg-status-amber-bg/70 text-status-amber-text'
           }`}
         >
@@ -333,11 +333,11 @@ export function CampaignDetailPage() {
           <img
             src={campaign.banner_url}
             alt={campaign.title}
-            className="aspect-[16/10] w-full rounded-lg border border-border object-cover"
+            className="aspect-[16/10] w-full rounded-2xl object-cover ring-1 ring-border/60 shadow-[var(--shadow-soft)]"
           />
 
           <div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span
                 className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${statusInfo.badgeClass}`}
               >
@@ -350,20 +350,20 @@ export function CampaignDetailPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Buka lokasi di Google Maps"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary hover:border-brand-border hover:text-brand transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-brand transition-colors"
                   >
-                    <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
+                    <MapPin size={14} weight="fill" className="text-brand shrink-0" aria-hidden="true" />
                     <span>{campaign.location_name}</span>
                     <ArrowSquareOut size={12} aria-hidden="true" />
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
-                    <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-secondary">
+                    <MapPin size={14} weight="fill" className="text-brand shrink-0" aria-hidden="true" />
                     {campaign.location_name}
                   </span>
                 ))}
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl leading-snug">
               {campaign.title}
             </h1>
             <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 text-sm text-ink-secondary">
@@ -377,8 +377,11 @@ export function CampaignDetailPage() {
               <strong className="font-semibold text-ink">
                 {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
               </strong>
-              <span className="rounded-full border border-status-success-border bg-status-success-bg px-2 py-0.5 text-[11px] font-semibold text-status-success-text">
-                Terverifikasi
+              <span className="text-border" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-xs text-ink-muted">
+                {NAZHIR_ORG_TYPE_LABEL[campaign.nazhir?.organization_type] || 'Lembaga Wakaf'}
               </span>
             </p>
           </div>
@@ -392,7 +395,7 @@ export function CampaignDetailPage() {
           />
 
           <div
-            className="flex flex-wrap gap-2 border-b border-border pb-3"
+            className="flex flex-wrap gap-2 border-b border-border/70 pb-3.5"
             role="tablist"
             aria-label="Detail Transparansi Program"
           >
@@ -405,10 +408,10 @@ export function CampaignDetailPage() {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`min-h-10 rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-10 rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-brand text-white'
-                      : 'border border-border bg-surface text-ink-secondary hover:text-ink'
+                      ? 'bg-brand text-white shadow-xs'
+                      : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
                   }`}
                 >
                   {tab.label}
@@ -419,36 +422,25 @@ export function CampaignDetailPage() {
 
           {activeTab === 'OVERVIEW' && (
             <div className="space-y-6">
-              <p className="text-sm leading-relaxed text-ink-secondary">{campaign.description}</p>
+              <p className="text-sm sm:text-[15px] leading-relaxed text-ink-secondary">
+                {campaign.description}
+              </p>
 
-              <div className="rounded-xl border border-brand-border bg-surface-subtle p-4 sm:p-5 text-sm text-ink-secondary space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <SealCheck
-                      size={20}
-                      weight="fill"
-                      className="shrink-0 text-status-success-text"
-                      aria-hidden="true"
-                    />
-                    <p className="font-bold text-ink">
-                      {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-brand-border bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                    {NAZHIR_ORG_TYPE_LABEL[campaign.nazhir?.organization_type] || 'Lembaga Wakaf'}
-                  </span>
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-subtle p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 text-xs">
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-ink">Kontak &amp; Kanal Keberatan Nazhir</p>
+                  <p className="text-ink-muted">
+                    Legalitas lembaga telah diverifikasi oleh Tim Wakafin
+                  </p>
                 </div>
-                <p className="text-xs text-ink-muted">
-                  Nazhir resmi yang legalitas lembaganya telah diverifikasi oleh Tim Wakafin
-                </p>
-                <p className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-ink">
-                  <Phone size={15} className="text-brand shrink-0" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2 font-semibold text-brand shrink-0">
+                  <Phone size={15} className="shrink-0" aria-hidden="true" />
                   <span>{campaign.nazhir_contact}</span>
                 </p>
               </div>
 
               {!isDraftPreview && (
-                <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+                <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-5">
                   <div className="flex items-start gap-2.5">
                     <Bank
                       size={20}
@@ -472,22 +464,22 @@ export function CampaignDetailPage() {
                   </div>
 
                   {escrowData?.summary && (
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                      <div className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5">
+                    <div className="grid grid-cols-1 gap-3 rounded-xl bg-surface-subtle p-4 sm:grid-cols-3 sm:divide-x sm:divide-border/70">
+                      <div>
                         <p className="text-[11px] text-ink-muted">Dana Terkumpul</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
+                        <p className="mt-1 font-display text-base font-bold text-ink tabular-nums">
                           {formatRupiah(escrowData.summary.collected_amount)}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-status-success-border bg-status-success-bg/50 px-3.5 py-2.5">
+                      <div className="pt-3 sm:pt-0 sm:pl-4">
                         <p className="text-[11px] text-status-success-text">Dicairkan ke Lembaga</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-status-success-text tabular-nums">
+                        <p className="mt-1 font-display text-base font-bold text-status-success-text tabular-nums">
                           {formatRupiah(escrowData.summary.total_disbursed)}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-brand-border bg-brand-soft/40 px-3.5 py-2.5">
+                      <div className="pt-3 sm:pt-0 sm:pl-4">
                         <p className="text-[11px] text-brand">Saldo Tersimpan Aman</p>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-brand tabular-nums">
+                        <p className="mt-1 font-display text-base font-bold text-brand tabular-nums">
                           {formatRupiah(escrowData.summary.available_escrow)}
                         </p>
                       </div>
@@ -495,25 +487,26 @@ export function CampaignDetailPage() {
                   )}
 
                   {verifiedDisbursements.length > 0 && (
-                    <div className="border-t border-border pt-3 space-y-2.5">
+                    <div className="border-t border-border/70 pt-4 space-y-2">
                       <p className="text-xs font-semibold text-ink">
                         Riwayat Pencairan Terverifikasi ({verifiedDisbursements.length})
                       </p>
-                      <ul className="space-y-2">
+                      <ul className="divide-y divide-border/60">
                         {verifiedDisbursements.map((d) => (
                           <li
                             key={d.id}
-                            className="flex flex-col gap-2 rounded-lg border border-border bg-surface-subtle p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 py-3 text-xs sm:flex-row sm:items-center sm:justify-between first:pt-1 last:pb-0"
                           >
                             <div className="space-y-0.5">
                               <p className="font-semibold text-ink">{d.purpose}</p>
                               <p className="text-ink-muted">
-                                {d.bank_name} ({d.bank_account_number}) a.n.{' '}
+                                {d.bank_name} (
+                                <span className="font-mono">{d.bank_account_number}</span>) a.n.{' '}
                                 {d.bank_account_holder} · {formatDateID(d.reviewed_at || d.created_at)}
                               </p>
                             </div>
                             <div className="flex items-center gap-3 shrink-0">
-                              <span className="font-mono font-bold text-status-success-text tabular-nums">
+                              <span className="font-display text-sm font-bold text-status-success-text tabular-nums">
                                 {formatRupiah(d.amount)}
                               </span>
                               {(() => {
@@ -540,16 +533,16 @@ export function CampaignDetailPage() {
               )}
 
               {Array.isArray(campaign.recent_donors) && campaign.recent_donors.length > 0 && (
-                <section className="rounded-lg border border-border bg-surface p-5">
+                <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
                   <h2 className="flex items-center gap-2 text-base font-bold text-ink">
                     <Users size={18} className="text-brand" aria-hidden="true" />
                     Daftar Wakif Terverifikasi
                   </h2>
-                  <ul className="mt-4 divide-y divide-border">
+                  <ul className="mt-4 divide-y divide-border/60">
                     {campaign.recent_donors.map((donor) => (
                       <li
                         key={donor.id}
-                        className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-start sm:justify-between"
+                        className="flex flex-col gap-2 py-3.5 text-sm sm:flex-row sm:items-start sm:justify-between last:pb-0"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-ink">{donor.display_name}</p>
@@ -569,7 +562,7 @@ export function CampaignDetailPage() {
                             </p>
                           )}
                         </div>
-                        <span className="shrink-0 font-mono font-semibold text-brand tabular-nums">
+                        <span className="shrink-0 font-display text-sm font-bold text-brand tabular-nums">
                           {formatRupiah(donor.amount)}
                         </span>
                       </li>
@@ -590,8 +583,8 @@ export function CampaignDetailPage() {
             <Suspense
               fallback={
                 <div className="space-y-4">
-                  <div className="h-24 animate-pulse rounded-lg bg-surface-muted" />
-                  <div className="h-64 animate-pulse rounded-lg bg-surface-muted" />
+                  <div className="h-24 animate-pulse rounded-2xl bg-surface-muted" />
+                  <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />
                 </div>
               }
             >
@@ -601,28 +594,31 @@ export function CampaignDetailPage() {
         </div>
 
         <aside className="space-y-5 lg:col-span-5">
-          <div className="rounded-lg border border-border bg-surface p-5">
+          <div className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
             <p className="text-xs font-medium text-ink-muted">Dana Wakaf Terkumpul</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+            <p className="mt-1 font-display text-2xl sm:text-[28px] font-bold text-ink tabular-nums">
               {formatRupiah(campaign.collected_amount)}
             </p>
-            <p className="mt-1 font-mono text-xs text-ink-muted tabular-nums">
-              dari target {formatRupiah(campaign.target_amount)} ({persen}%)
+            <p className="mt-1 text-xs text-ink-muted tabular-nums">
+              dari target <strong className="font-semibold text-ink">{formatRupiah(campaign.target_amount)}</strong>{' '}
+              ({persen}%)
             </p>
 
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+            <div className="mt-3.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
               <div className="h-full rounded-full bg-brand" style={{ width: `${persen}%` }} />
             </div>
 
             <div className="mt-4 flex items-center justify-between text-xs text-ink-secondary">
               <span>
                 Sisa kebutuhan:{' '}
-                <strong className="font-mono tabular-nums">{formatRupiah(sisaTarget)}</strong>
+                <strong className="font-semibold text-ink tabular-nums">
+                  {formatRupiah(sisaTarget)}
+                </strong>
               </span>
               <span>Berakhir: {formatDateID(campaign.deadline)}</span>
             </div>
 
-            <div className="mt-4 border-t border-border pt-4">
+            <div className="mt-5 border-t border-border/70 pt-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
                 <ShareNetwork size={14} className="text-brand" aria-hidden="true" />
                 Bagikan Program Kebaikan Ini
@@ -631,7 +627,7 @@ export function CampaignDetailPage() {
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-surface-subtle px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 transition-colors cursor-pointer"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-surface-subtle px-3 text-xs font-semibold text-ink ring-1 ring-border/70 hover:ring-brand-border hover:bg-brand-soft/40 transition-colors cursor-pointer"
                 >
                   {copiedLink ? (
                     <>
@@ -649,7 +645,7 @@ export function CampaignDetailPage() {
                   href={whatsappShareHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-status-success-border bg-status-success-bg px-3 text-xs font-semibold text-status-success-text hover:opacity-90 transition-opacity"
+                  className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-status-success-bg px-3 text-xs font-semibold text-status-success-text ring-1 ring-status-success-border hover:opacity-90 transition-opacity"
                 >
                   <WhatsappLogo size={16} weight="fill" aria-hidden="true" />
                   <span>WhatsApp</span>

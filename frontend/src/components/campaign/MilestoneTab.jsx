@@ -15,7 +15,7 @@ export function MilestoneTab({ milestonesData }) {
   return (
     <div className="space-y-5">
       {closureNote && (
-        <div className="rounded-lg border border-amber-200 bg-status-amber-bg p-4 text-sm text-status-amber-text">
+        <div className="rounded-2xl border border-amber-200 bg-status-amber-bg p-4 text-sm text-status-amber-text">
           <p className="flex items-center gap-2 font-bold">
             <Info size={18} weight="fill" aria-hidden="true" />
             Catatan Penyesuaian Program Wakaf
@@ -25,7 +25,7 @@ export function MilestoneTab({ milestonesData }) {
       )}
 
       {milestones.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface-subtle p-8 text-center">
+        <div className="rounded-2xl bg-surface-subtle p-8 text-center">
           <FlagCheckered size={28} className="mx-auto text-ink-muted" aria-hidden="true" />
           <p className="mt-2 text-sm font-semibold text-ink">Belum ada kabar perkembangan</p>
           <p className="mt-1 text-xs text-ink-muted">
@@ -33,9 +33,12 @@ export function MilestoneTab({ milestonesData }) {
           </p>
         </div>
       ) : (
-        <ol className="relative space-y-5 border-l-2 border-border pl-6">
+        <ol className="relative space-y-5 border-l-2 border-border/70 pl-6">
           {milestones.map((item) => (
-            <li key={item.id} className="relative rounded-lg border border-border bg-surface p-5">
+            <li
+              key={item.id}
+              className="relative rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]"
+            >
               <span
                 className="absolute -left-[33px] top-6 h-3.5 w-3.5 rounded-full border-2 border-brand bg-surface"
                 aria-hidden="true"
@@ -59,7 +62,7 @@ export function MilestoneTab({ milestonesData }) {
                   src={item.photo_url}
                   alt={item.title}
                   loading="lazy"
-                  className="mt-4 max-h-72 w-full rounded-md border border-border object-cover"
+                  className="mt-4 max-h-72 w-full rounded-xl object-cover ring-1 ring-border/60"
                 />
               )}
             </li>
