@@ -69,6 +69,90 @@ export function buildGoogleMapsUrl(latitude, longitude) {
   return `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`;
 }
 
+/**
+ * Parses direct "lat, lng" strings or full Google Maps URLs into validated coordinates.
+ * Returns { latitude, longitude } rounded to 6 decimals (~11 cm precision) or null.
+ */
+export function parseCoordinateOrMapsUrl(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return null;
+
+  const patterns = [
+    // Exact coordinate pair: "-6.914744, 107.609810" or "-6.914744 107.609810"
+    /^(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/,
+    // Google Maps embed / place data: !3d-6.914744!4d107.609810
+    /!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+    // Google Maps viewport URL: @-6.914744,107.609810,17z
+    /@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/,
+    // Query parameter: ?q=-6.914744,107.609810 or ll=-6.914744,107.609810
+    /[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)(?:%2C|,)\s*(-?\d{1,3}\.\d+)/i,
+  ];
+
+  for (const regex of patterns) {
+    const match = text.match(regex);
+    if (!match) continue;
+    const latitude = Number(Number(match[1]).toFixed(6));
+    const longitude = Number(Number(match[2]).toFixed(6));
+    if (hasValidCoordinates({ latitude, longitude })) {
+      return { latitude, longitude };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Formats a Nominatim search or reverse-geocode result into a concise Indonesian address (<= 160 chars).
+ */
+export function formatNominatimAddress(result) {
+  if (!result || typeof result !== 'object') return '';
+
+  const addr = result.address || {};
+  const placeName =
+    result.name ||
+    addr.amenity ||
+    addr.building ||
+    addr.mosque ||
+    addr.school ||
+    addr.road ||
+    '';
+  const localArea =
+    addr.village ||
+    addr.suburb ||
+    addr.neighbourhood ||
+    addr.hamlet ||
+    addr.town ||
+    addr.city_district ||
+    addr.municipality ||
+    '';
+  const regencyOrCity = addr.city || addr.county || addr.regency || '';
+  const province = addr.state || '';
+
+  const parts = [];
+  for (const rawPart of [placeName, localArea, regencyOrCity, province]) {
+    const part = String(rawPart || '').trim();
+    if (!part) continue;
+    const alreadyExists = parts.some((p) => p.toLowerCase() === part.toLowerCase());
+    if (!alreadyExists) parts.push(part);
+  }
+
+  let formatted = parts.join(', ');
+  if (!formatted && result.display_name) {
+    formatted = String(result.display_name)
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && !/^indonesia$/i.test(s) && !/^\d{5}$/.test(s))
+      .slice(0, 4)
+      .join(', ');
+  }
+
+  if (formatted.length > 160) {
+    formatted = `${formatted.slice(0, 157).trim()}...`;
+  }
+
+  return formatted;
+}
+
 export function buildPinSvg(color = '#9A6B16', isSelected = false) {
   const size = isSelected ? 38 : 32;
   const stroke = isSelected ? '#1C1917' : '#FFFFFF';

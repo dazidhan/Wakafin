@@ -4,6 +4,8 @@ import {
   filterMappableCampaigns,
   escapeHtml,
   buildGoogleMapsUrl,
+  parseCoordinateOrMapsUrl,
+  formatNominatimAddress,
   STATUS_PIN_META,
 } from '../src/utils/mapHelpers.js';
 
@@ -46,5 +48,47 @@ describe('Peta Project mapHelpers', () => {
     );
     expect(buildGoogleMapsUrl(null, 100.588)).toBeNull();
     expect(buildGoogleMapsUrl(999, 100.588)).toBeNull();
+  });
+
+  it('parses direct coordinate pairs and full Google Maps URLs safely', () => {
+    expect(parseCoordinateOrMapsUrl('-6.914744, 107.609810')).toEqual({
+      latitude: -6.914744,
+      longitude: 107.60981,
+    });
+    expect(
+      parseCoordinateOrMapsUrl(
+        'https://www.google.com/maps/place/Masjid/@-6.170166,106.831375,17z/data=!3m1'
+      )
+    ).toEqual({
+      latitude: -6.170166,
+      longitude: 106.831375,
+    });
+    expect(
+      parseCoordinateOrMapsUrl('https://www.google.com/maps?q=-7.7156%2C110.3556')
+    ).toEqual({
+      latitude: -7.7156,
+      longitude: 110.3556,
+    });
+    expect(parseCoordinateOrMapsUrl('Masjid Istiqlal Jakarta')).toBeNull();
+    expect(parseCoordinateOrMapsUrl('95.1234, 107.6098')).toBeNull();
+  });
+
+  it('formats Nominatim search and reverse-geocode results into concise Indonesian addresses', () => {
+    expect(
+      formatNominatimAddress({
+        name: 'Masjid Al-Hidayah',
+        address: {
+          village: 'Pakembinangun',
+          county: 'Kabupaten Sleman',
+          state: 'Daerah Istimewa Yogyakarta',
+        },
+      })
+    ).toBe('Masjid Al-Hidayah, Pakembinangun, Kabupaten Sleman, Daerah Istimewa Yogyakarta');
+
+    expect(
+      formatNominatimAddress({
+        display_name: 'Masjid Agung, Sumur Bandung, Kota Bandung, Jawa Barat, 40111, Indonesia',
+      })
+    ).toBe('Masjid Agung, Sumur Bandung, Kota Bandung, Jawa Barat');
   });
 });

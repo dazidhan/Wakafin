@@ -17,6 +17,9 @@ export default defineConfig({
           if (id.includes('node_modules/embla-carousel')) {
             return 'vendor-carousel';
           }
+          if (id.includes('node_modules/leaflet')) {
+            return 'vendor-map';
+          }
           return undefined;
         },
       },

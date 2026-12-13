@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { X, WarningCircle } from '@phosphor-icons/react';
 import { ModalShell } from '../common/ModalShell.jsx';
+
+const LocationPickerMap = lazy(() =>
+  import('./LocationPickerMap.jsx').then((m) => ({ default: m.LocationPickerMap }))
+);
 
 const MAX_BYTES = 3 * 1024 * 1024;
 
@@ -61,6 +65,23 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     setLocalError('');
   }, [initialData, isOpen]);
 
+  const handlePickLocation = useCallback(({ latitude, longitude, suggestedAddress }) => {
+    setForm((prev) => ({
+      ...prev,
+      latitude: String(latitude),
+      longitude: String(longitude),
+      location_name: suggestedAddress || prev.location_name,
+    }));
+  }, []);
+
+  const handleClearLocation = useCallback(() => {
+    setForm((prev) => ({
+      ...prev,
+      latitude: '',
+      longitude: '',
+    }));
+  }, []);
+
   if (!isOpen) return null;
 
   const handleFileChange = (e) => {
@@ -88,7 +109,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     const hasLat = form.latitude.trim() !== '';
     const hasLng = form.longitude.trim() !== '';
     if (hasLat !== hasLng) {
-      setLocalError('Latitude dan longitude harus diisi bersamaan jika menyertakan titik peta');
+      setLocalError('Titik peta belum lengkap, silakan tandai ulang lokasi pada peta');
       return;
     }
 
@@ -264,56 +285,40 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
             />
           </div>
 
-          <div className="space-y-3 rounded-md border border-border bg-surface-subtle p-3.5">
-            <p className="text-xs font-semibold text-ink">Lokasi &amp; Titik Peta Program (Opsional)</p>
-            <div className="space-y-1.5">
+          <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-4">
+            <div>
+              <p className="text-sm font-semibold text-ink">Lokasi &amp; Titik Peta Program (Opsional)</p>
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Tandai titik aset pada peta agar program tampil akurat di Peta Program Nusantara
+              </p>
+            </div>
+
+            <Suspense
+              fallback={
+                <div className="h-[280px] w-full animate-pulse rounded-xl bg-surface-muted" />
+              }
+            >
+              <LocationPickerMap
+                latitude={form.latitude !== '' ? Number(form.latitude) : null}
+                longitude={form.longitude !== '' ? Number(form.longitude) : null}
+                onPickLocation={handlePickLocation}
+                onClearLocation={handleClearLocation}
+              />
+            </Suspense>
+
+            <div className="space-y-1.5 pt-1">
               <label htmlFor="camp-location" className="block text-xs font-semibold text-ink-secondary">
-                Nama Wilayah / Kota
+                Alamat / Nama Lokasi (Terisi otomatis dari peta dan dapat diedit)
               </label>
               <input
                 id="camp-location"
                 type="text"
+                maxLength={160}
                 value={form.location_name}
                 onChange={(e) => setForm({ ...form, location_name: e.target.value })}
-                placeholder="Contoh: Kabupaten Bandung, Jawa Barat"
+                placeholder="Contoh: Masjid Al-Falah, Kec. Baleendah, Kabupaten Bandung, Jawa Barat"
                 className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor="camp-lat" className="block text-xs font-semibold text-ink-secondary">
-                  Latitude (-90 s.d. 90)
-                </label>
-                <input
-                  id="camp-lat"
-                  type="number"
-                  step="any"
-                  min={-90}
-                  max={90}
-                  value={form.latitude}
-                  onChange={(e) => setForm({ ...form, latitude: e.target.value })}
-                  placeholder="-7.0128"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="camp-lng" className="block text-xs font-semibold text-ink-secondary">
-                  Longitude (-180 s.d. 180)
-                </label>
-                <input
-                  id="camp-lng"
-                  type="number"
-                  step="any"
-                  min={-180}
-                  max={180}
-                  value={form.longitude}
-                  onChange={(e) => setForm({ ...form, longitude: e.target.value })}
-                  placeholder="107.6144"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                />
-              </div>
             </div>
           </div>
 
