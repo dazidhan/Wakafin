@@ -7,16 +7,17 @@ Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Naz
 ## Fitur Utama yang Sudah Aktif
 
 - **Beranda Editorial, Pencarian & Profil Lembaga:** Hero Momen Arch di awal halaman (15 slot momen program yang dapat diklik), Hero Spotlight Slider & Slider Testimoni Wakif bergaya *continuous auto-scroll* (berjalan mulus otomatis & tetap bisa digeser manual), katalog program wakaf dengan pencarian instan & filter status lintas 5 wilayah Nusantara, Bento Grid 3D *Mengapa Menunaikan Wakaf Bersama Wakafin*, serta halaman **Tentang Kami** (`/tentang-kami`) dan halaman **404** bermerek.
-- **Tata Kelola 2 Gerbang (*Dual-Gate Governance*) & Identitas Nazhir Terverifikasi:**
-  - **Gerbang 1 — Seleksi Lembaga Nazhir (`/ajukan-nazhir`):** Wakif dapat mengajukan lembaga (DKM/Yayasan/Lembaga Wakaf) dengan mengunggah dokumen legalitas lembaga (`JPG`/`PNG`/`WEBP`/`PDF` maks 5 MB, **tanpa KTP pribadi**) dan menyetujui Pakta Integritas Amanah; saat disetujui Super Admin, peran otomatis naik `WAKIF → NAZHIR` dalam transaksi ACID.
-  - **Gerbang 2 — Persetujuan Tayang Program & Isolasi Multi-Nazhir:** Program buatan `NAZHIR` masuk status `MENUNGGU_PERSETUJUAN` (tersembunyi dari publik hingga disetujui pusat, dan dapat direvisi lalu diajukan ulang jika `DITOLAK`), sedangkan program buatan `SUPER_ADMIN` langsung tayang `PENGGALANGAN`. Setiap Nazhir terisolasi pada program miliknya sendiri (`403 FORBIDDEN_CAMPAIGN_OWNER`).
+- **Tata Kelola 2 Gerbang (*Dual-Gate Governance*), Escrow Pencairan & Identitas Nazhir Terverifikasi:**
+  - **Gerbang 1 — Seleksi Lembaga Nazhir & Rekening Lembaga (`/ajukan-nazhir`):** Wakif dapat mengajukan lembaga (DKM/Yayasan/Lembaga Wakaf) dengan menyertakan rekening bank resmi atas nama lembaga, mengunggah dokumen legalitas lembaga (`JPG`/`PNG`/`WEBP`/`PDF` maks 5 MB, **tanpa KTP pribadi**), dan menyetujui Pakta Integritas Amanah; saat disetujui Super Admin, peran otomatis naik `WAKIF → NAZHIR` dalam transaksi ACID.
+  - **Gerbang 2 — Persetujuan Tayang Program, Pratinjau Draf & Isolasi Multi-Nazhir:** Program buatan `NAZHIR` masuk status `MENUNGGU_PERSETUJUAN` (tersembunyi dari publik hingga disetujui pusat, namun dapat dipratinjau langsung lewat klik judul / tombol **Pratinjau Draf** di `/nazhir` dan diajukan ulang jika `DITOLAK`), sedangkan program buatan `SUPER_ADMIN` langsung tayang `PENGGALANGAN`. Setiap Nazhir terisolasi pada program miliknya sendiri (`403 FORBIDDEN_CAMPAIGN_OWNER`).
+  - **Penyimpanan & Pencairan Dana Escrow (9 Tabel — `disbursement_requests`):** Dana wakaf ditampung aman di **Rekening Penampung Resmi (Escrow) Wakafin**; Nazhir mengajukan pencairan sesuai saldo Escrow tersedia (`available_escrow = terkumpul − SUM(PENDING + DISBURSED)`), Super Admin memverifikasi & mengunggah **bukti transfer resmi** (`JPG`/`PNG`/`WEBP`/`PDF` ≤ 5 MB) sebelum dana dicairkan, dan ringkasan Escrow + bukti transfer (dengan nomor rekening disamarkan `••••••4412`) terbuka di halaman detail program.
   - **Identitas Nazhir Publik:** Nama lembaga Nazhir + lencana **Terverifikasi** tampil jelas pada Kartu Program, Halaman Detail Program, Peta Sebaran, Sertifikat Ikrar Digital, dan Halaman Verifikasi QR Publik.
-- **Peta Sebaran Program Nusantara (`/peta-program`):** Peta Indonesia interaktif berbasis **Leaflet** (gratis tanpa API key) dengan pin warna per status program, filter wilayah, popup kartu program lengkap, dan daftar lokasi dengan navigasi *flyTo*.
-- **Kalkulator Wakaf Hibrida & Berbagi Program:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** (`−/+`), pencegahan *overfunding* (`sisa_target`), serta tombol **Bagikan Program** (Salin Tautan + WhatsApp).
+- **Peta Sebaran Program Nusantara (`/peta-program`) & Pemilih Lokasi Interaktif:** Peta Indonesia interaktif berbasis **Leaflet + OpenStreetMap** (gratis tanpa API key) dengan zoom presisi hingga level bangunan (`maxZoom: 19`), filter wilayah, popup kartu program, tautan **Buka di Google Maps**, serta **Interactive Map Picker** (pencarian Nominatim Indonesia, tempel tautan Google Maps, klik/seret pin, *reverse geocode* otomatis) di formulir program Nazhir menggantikan input koordinat manual.
+- **Kalkulator Wakaf Hibrida (Multi-Paket 1–4 Opsi + Wakaf Mikro) & Berbagi Program:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** dengan pilihan **1 s.d. 4 opsi paket** per program (`unit_packages`), pencegahan *overfunding* (`sisa_target`), pencatatan `package_label` hingga Sertifikat & Buku Kas, serta tombol **Bagikan Program** (Salin Tautan + WhatsApp).
 - **Akad Ikrar, Doa Wakif & Midtrans Snap Sandbox:** Persetujuan wajib Lafaz Ikrar Wakaf Digital, kolom opsional **Doa/Harapan Wakif** (`prayer_note`), opsi anonim publik (*Hamba Allah*, nama asli tetap sah di sertifikat), pembayaran Snap Sandbox, tombol **Lanjutkan Bayar** & **Cek Status Pembayaran** untuk transaksi `PENDING`, webhook SHA-512, serta transaksi ACID idempoten (`SELECT ... FOR UPDATE`).
 - **Sertifikat Digital & Verifikasi QR Publik:** Terbit otomatis saat transaksi lunas (`SETTLEMENT`), cetak/simpan PDF via CSS `@media print`, dan verifikasi publik tanpa login di `/verify` atau `/verify/:code`.
 - **Transparansi Program, Analitik Publik & Ekspor CSV:** Buku Kas masuk-keluar (+ bukti nota resmi di Supabase Storage & ekspor CSV 1-klik anti-*formula injection*), Timeline Siklus Hidup Aset (+ foto lapangan & catatan penyesuaian penutupan), **Pembaruan Otomatis (*Short Polling* 15 detik + *Page Visibility API*)**, serta tab **Analitik Program** (4 KPI kas program, Kesehatan & Realisasi Dana Program, serta Top-5 Sebaran Provinsi/Kota non-PII; sementara Tren Dana Masuk harian/mingguan berada di Panel Nazhir & Super Admin).
-- **Keamanan & Panel 3-Role (`/dashboard`, `/ajukan-nazhir`, `/nazhir`, `/admin`):** Proteksi *rate limiting* (`429`) pada `/auth/login`, `/auth/register`, & `/users/password`, modal **Pengaturan Akun** (edit domisili & ubah password untuk semua role), modal konfirmasi & alasan penolakan bermerek (`ConfirmModal` & `RejectReasonModal`), Dashboard Wakif (`/dashboard`), Panel Pengelola Nazhir (`/nazhir` + ekspor CSV program), serta **Panel Super Admin (`/admin`)** dengan tab antrean **Pengajuan Nazhir** & **Persetujuan Program**, manajemen pengguna/Nazhir, *suspend* akun (*live session revocation*), monitor seluruh transaksi (+ ekspor CSV), dan **Log Audit** (+ ekspor CSV).
+- **Keamanan & Panel 3-Role (`/dashboard`, `/ajukan-nazhir`, `/nazhir`, `/admin`):** Proteksi *rate limiting* (`429`) pada `/auth/login`, `/auth/register`, & `/users/password`, seluruh modal terstandarisasi `<ModalShell />` (*viewport-safe*), modal **Pengaturan Akun** (edit domisili & ubah password untuk semua role), modal konfirmasi & alasan penolakan bermerek (`ConfirmModal` & `RejectReasonModal`), Dashboard Wakif (`/dashboard`), Panel Pengelola Nazhir (`/nazhir` + **Ajukan Pencairan Escrow**, Riwayat Pencairan, & ekspor CSV program), serta **Panel Super Admin (`/admin`)** dengan tab antrean **Pengajuan Nazhir**, **Persetujuan Program**, & **Pencairan Dana** (wajib unggah bukti transfer), manajemen pengguna/Nazhir, *suspend* akun (*live session revocation*), monitor seluruh transaksi (+ ekspor CSV), dan **Log Audit** (+ ekspor CSV).
 
 ---
 
@@ -112,7 +113,7 @@ npm run dev
 
 Verifikasi backend menyala dengan membuka `http://localhost:5000/api/health` (harus mengembalikan status `200 OK`).
 
-> **Catatan:** Perintah `npm run db:seed` bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Dataset awal mengisi 9 akun (1 Super Admin, 1 Nazhir, 7 Wakif), 6 program wakaf (5 program publik lintas 5 wilayah Indonesia + 1 draf antrean `MENUNGGU_PERSETUJUAN`), 2 data pengajuan Nazhir (1 `APPROVED` + 1 antrean `PENDING` untuk demo review di `/admin`), 20 transaksi (termasuk contoh wakaf mikro Rp 10.000 & Rp 25.000), 17 sertifikat, 23 entri Buku Kas, 10 milestone aset, dan 3 catatan awal Log Audit.
+> **Catatan:** Perintah `npm run db:seed` bersifat **idempoten** (aman dijalankan ulang tanpa menduplikasi data). Dataset awal mengisi 9 akun (1 Super Admin, 1 Nazhir, 7 Wakif), 6 program wakaf (5 program publik lintas 5 wilayah Indonesia termasuk 3 program **Multi-Paket** + 1 draf antrean `MENUNGGU_PERSETUJUAN`), 2 data pengajuan Nazhir lengkap dengan rekening bank resmi lembaga (1 `APPROVED` + 1 antrean `PENDING`), 2 data pengajuan pencairan Escrow (1 `DISBURSED` lengkap bukti transfer resmi + 1 antrean `PENDING` untuk demo review di `/admin`), 20 transaksi (termasuk contoh wakaf mikro Rp 10.000 & Rp 25.000), 17 sertifikat, 23 entri Buku Kas, 10 milestone aset, dan 4 catatan awal Log Audit.
 
 ---
 
@@ -177,8 +178,8 @@ npm run dev
 
 | Role | Email | Password | Akses Utama |
 |---|---|---|---|
-| **Super Admin** | `superadmin@wakafin.id` | `SuperAdmin123!` | Panel Super Admin (`/admin`: review antrean **Pengajuan Nazhir** & **Persetujuan Program**, kelola user & suspend akun, monitor transaksi, Log Audit) & pengawasan `/nazhir` |
-| **Admin / Nazhir** | `nazhir@wakafin.id` | `Nazhir123!` | Panel Nazhir (`/nazhir`), kelola program milik lembaga sendiri (termasuk draf `MENUNGGU_PERSETUJUAN`), Buku Kas, Milestone, Analitik |
+| **Super Admin** | `superadmin@wakafin.id` | `SuperAdmin123!` | Panel Super Admin (`/admin`: review antrean **Pengajuan Nazhir**, **Persetujuan Program**, & **Pencairan Dana Escrow**, kelola user & suspend akun, monitor transaksi, Log Audit) & pengawasan `/nazhir` |
+| **Admin / Nazhir** | `nazhir@wakafin.id` | `Nazhir123!` | Panel Nazhir (`/nazhir`), kelola program milik lembaga sendiri (Multi-Paket, pratinjau draf, **Ajukan Pencairan Escrow**), Buku Kas, Milestone, Analitik |
 | **Wakif 1** | `wakif1@wakafin.id` | `Wakif123!` | Dashboard Wakif (`/dashboard`), ajukan lembaga di `/ajukan-nazhir`, punya transaksi `PENDING` & sertifikat `WKF-2026-DEMO01` / `DEMO17` |
 | **Wakif 5 (Contoh Pengaju Nazhir)** | `wakif5@wakafin.id` | `Wakif123!` | Memiliki 1 pengajuan Nazhir contoh (`PENDING` — *DKM Masjid Al-Hidayah Sleman*) yang siap ditinjau Super Admin di `/admin` |
 | **Wakif 2 – 4, 6 – 7** | `wakif2@wakafin.id` s.d. `wakif7@wakafin.id` | `Wakif123!` | Simulasi Wakif lintas provinsi/kota |
@@ -192,11 +193,11 @@ npm run dev
 ## Pengujian Otomatis & Build Verification
 
 ```bash
-# Backend tests (9 file, 48 test — menggunakan in-memory store, tidak butuh koneksi DB)
+# Backend tests (10 file, 51 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 
-# Frontend tests (5 file, 18 test) & Production Build
+# Frontend tests (5 file, 22 test) & Production Build
 cd frontend
 npm test
 npm run build
