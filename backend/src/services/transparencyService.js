@@ -146,11 +146,21 @@ export function createTransparencyService({
     : null,
   uploadImage = uploadImageBuffer,
 } = {}) {
-  async function resolveCampaign(idOrSlug) {
+  async function resolveCampaign(idOrSlug, actor = null) {
     const campaign = await campaignRepository.findByIdOrSlug(idOrSlug);
     if (!campaign) {
-      throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan');
     }
+
+    if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
+      const canPreview =
+        actor?.role === 'SUPER_ADMIN' ||
+        (actor?.role === 'NAZHIR' && campaign.createdById === actor.id);
+      if (!canPreview) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan');
+      }
+    }
+
     return campaign;
   }
 
@@ -203,8 +213,8 @@ export function createTransparencyService({
       };
     },
 
-    async getCampaignLedger(idOrSlug, type = 'ALL') {
-      const campaign = await resolveCampaign(idOrSlug);
+    async getCampaignLedger(idOrSlug, type = 'ALL', actor = null) {
+      const campaign = await resolveCampaign(idOrSlug, actor);
       const [entries, totals] = await Promise.all([
         transparencyRepository.findLedgerByCampaign(campaign.id, type),
         transparencyRepository.getCampaignLedgerTotals(campaign.id),
@@ -284,8 +294,8 @@ export function createTransparencyService({
       return formatLedgerEntryDTO(created);
     },
 
-    async getCampaignMilestones(idOrSlug) {
-      const campaign = await resolveCampaign(idOrSlug);
+    async getCampaignMilestones(idOrSlug, actor = null) {
+      const campaign = await resolveCampaign(idOrSlug, actor);
       const milestones = await transparencyRepository.findMilestonesByCampaign(campaign.id);
       return {
         campaign_id: campaign.id,
@@ -403,11 +413,16 @@ export function createTransparencyService({
       };
     },
 
-    async getAnalyticsSummary() {
+    async getAnalyticsSummary(actor = null) {
+      const scopeCreatedById = actor?.role === 'NAZHIR' ? actor.id : null;
       const [settledDonations, campaignOverview] = await Promise.all([
-        transparencyRepository.findAllSettledDonationsForAnalytics(),
+        transparencyRepository.findAllSettledDonationsForAnalytics({
+          createdById: scopeCreatedById,
+        }),
         transparencyRepository.findAnalyticsCampaignOverview
-          ? transparencyRepository.findAnalyticsCampaignOverview()
+          ? transparencyRepository.findAnalyticsCampaignOverview({
+              createdById: scopeCreatedById,
+            })
           : Promise.resolve([]),
       ]);
 
@@ -453,8 +468,8 @@ export function createTransparencyService({
       };
     },
 
-    async getCampaignAnalytics(idOrSlug) {
-      const campaign = await resolveCampaign(idOrSlug);
+    async getCampaignAnalytics(idOrSlug, actor = null) {
+      const campaign = await resolveCampaign(idOrSlug, actor);
       const [settledDonations, ledgerTotals] = await Promise.all([
         transparencyRepository.findSettledDonationsByCampaignForAnalytics(campaign.id),
         transparencyRepository.getCampaignLedgerTotals(campaign.id),

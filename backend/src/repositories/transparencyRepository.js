@@ -126,9 +126,12 @@ export const prismaTransparencyRepository = {
     });
   },
 
-  findAllSettledDonationsForAnalytics() {
+  findAllSettledDonationsForAnalytics({ createdById = null } = {}) {
     return prisma.donation.findMany({
-      where: { paymentStatus: 'SETTLEMENT' },
+      where: {
+        paymentStatus: 'SETTLEMENT',
+        ...(createdById ? { campaign: { createdById } } : {}),
+      },
       orderBy: { paidAt: 'asc' },
       select: {
         id: true,
@@ -162,26 +165,35 @@ export const prismaTransparencyRepository = {
     });
   },
 
-  async findAnalyticsCampaignOverview() {
-    const [campaigns, expenseGroups] = await Promise.all([
-      prisma.campaign.findMany({
-        where: { status: { in: PUBLIC_CAMPAIGN_STATUSES } },
-        orderBy: { createdAt: 'desc' },
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-          status: true,
-          targetAmount: true,
-          collectedAmount: true,
-        },
-      }),
-      prisma.ledgerEntry.groupBy({
-        by: ['campaignId'],
-        where: { type: 'KELUAR' },
-        _sum: { amount: true },
-      }),
-    ]);
+  async findAnalyticsCampaignOverview({ createdById = null } = {}) {
+    const campaigns = await prisma.campaign.findMany({
+      where: {
+        status: { in: PUBLIC_CAMPAIGN_STATUSES },
+        ...(createdById ? { createdById } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        status: true,
+        targetAmount: true,
+        collectedAmount: true,
+      },
+    });
+
+    const campaignIds = campaigns.map((c) => c.id);
+    const expenseGroups =
+      campaignIds.length > 0
+        ? await prisma.ledgerEntry.groupBy({
+            by: ['campaignId'],
+            where: {
+              type: 'KELUAR',
+              ...(createdById ? { campaignId: { in: campaignIds } } : {}),
+            },
+            _sum: { amount: true },
+          })
+        : [];
 
     const disbursedByCampaign = new Map(
       expenseGroups.map((row) => [row.campaignId, Number(row._sum.amount ?? 0)])

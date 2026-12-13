@@ -13,8 +13,9 @@ export function maskAccountNumber(accountNumber) {
   return `${'•'.repeat(Math.max(4, clean.length - 4))}${clean.slice(-4)}`;
 }
 
-export function formatDisbursementDTO(d, { maskBank = false } = {}) {
+export function formatDisbursementDTO(d, { maskBank = false, publicView = false } = {}) {
   const rawAccount = d.bankAccountNumber ?? d.bank_account_number ?? '';
+  const shouldMask = maskBank || publicView;
   return {
     id: d.id,
     campaign_id: d.campaignId ?? d.campaign_id,
@@ -29,26 +30,35 @@ export function formatDisbursementDTO(d, { maskBank = false } = {}) {
         }
       : null,
     requested_by: d.requestedBy
-      ? {
-          id: d.requestedBy.id,
-          name: d.requestedBy.name,
-          email: maskBank ? undefined : d.requestedBy.email,
-          role: d.requestedBy.role,
-        }
+      ? publicView
+        ? {
+            name: d.requestedBy.name,
+            role: d.requestedBy.role,
+          }
+        : {
+            id: d.requestedBy.id,
+            name: d.requestedBy.name,
+            email: shouldMask ? undefined : d.requestedBy.email,
+            role: d.requestedBy.role,
+          }
       : null,
     amount: Number(d.amount),
     purpose: d.purpose,
     bank_name: d.bankName ?? d.bank_name,
-    bank_account_number: maskBank ? maskAccountNumber(rawAccount) : rawAccount,
+    bank_account_number: shouldMask ? maskAccountNumber(rawAccount) : rawAccount,
     bank_account_holder: d.bankAccountHolder ?? d.bank_account_holder,
     status: d.status,
     transfer_proof_url: d.transferProofUrl ?? d.transfer_proof_url ?? null,
-    review_note: d.reviewNote ?? d.review_note ?? null,
+    review_note: publicView ? null : (d.reviewNote ?? d.review_note ?? null),
     reviewed_by: d.reviewedBy
-      ? {
-          id: d.reviewedBy.id,
-          name: d.reviewedBy.name,
-        }
+      ? publicView
+        ? {
+            name: d.reviewedBy.name,
+          }
+        : {
+            id: d.reviewedBy.id,
+            name: d.reviewedBy.name,
+          }
       : null,
     reviewed_at: d.reviewedAt ?? d.reviewed_at ?? null,
     created_at: d.createdAt ?? d.created_at,
@@ -65,10 +75,18 @@ export function createDisbursementService({
   uploadDocument = uploadDocumentBuffer,
 } = {}) {
   return {
-    async getPublicCampaignDisbursements(idOrSlug) {
+    async getPublicCampaignDisbursements(idOrSlug, actor = null) {
       const campaign = await campaignRepository.findByIdOrSlug(idOrSlug);
-      if (!campaign || UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
-        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
+      if (!campaign) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan');
+      }
+
+      const isOwnerOrAdmin =
+        actor?.role === 'SUPER_ADMIN' ||
+        (actor?.role === 'NAZHIR' && campaign.createdById === actor.id);
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status) && !isOwnerOrAdmin) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan');
       }
 
       const [rows, breakdown] = await Promise.all([
@@ -79,15 +97,22 @@ export function createDisbursementService({
       const collectedAmount = Number(campaign.collectedAmount ?? 0);
       const availableEscrow = Math.max(0, collectedAmount - breakdown.totalReserved);
 
+      const disbursedRows = rows.filter((row) => row.status === 'DISBURSED');
+      const summary = {
+        collected_amount: collectedAmount,
+        total_disbursed: breakdown.totalDisbursed,
+        available_escrow: availableEscrow,
+      };
+      if (isOwnerOrAdmin) {
+        summary.total_pending = breakdown.totalPending;
+      }
+
       return {
         campaign_id: campaign.id,
-        summary: {
-          collected_amount: collectedAmount,
-          total_disbursed: breakdown.totalDisbursed,
-          total_pending: breakdown.totalPending,
-          available_escrow: availableEscrow,
-        },
-        disbursements: rows.map((row) => formatDisbursementDTO(row, { maskBank: true })),
+        summary,
+        disbursements: disbursedRows.map((row) =>
+          formatDisbursementDTO(row, { maskBank: true, publicView: !isOwnerOrAdmin })
+        ),
       };
     },
 
@@ -255,7 +280,7 @@ export function createDisbursementService({
             action: 'APPROVE_DISBURSEMENT',
             targetType: 'DISBURSEMENT',
             targetId: disbursed.id,
-            summary: `Mencairkan dana ${formatRupiahID(disbursed.amount)} untuk "${disbursed.campaign?.title ?? disbursed.campaignId}" ke ${disbursed.bankName} (${disbursed.bankAccountNumber}) beserta bukti transfer`,
+            summary: `Mencairkan dana ${formatRupiahID(disbursed.amount)} untuk "${disbursed.campaign?.title ?? disbursed.campaignId}" ke ${disbursed.bankName} (${maskAccountNumber(disbursed.bankAccountNumber)}) beserta bukti transfer`,
           });
         }
 

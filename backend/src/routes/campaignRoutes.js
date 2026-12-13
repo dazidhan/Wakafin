@@ -93,11 +93,13 @@ export function createCampaignRoutes(
 
   router.get(
     '/:id/analytics',
+    optionalAuth,
     asyncHandler((req, res) => transparencyController.getCampaignAnalytics(req, res))
   );
 
   router.get(
     '/:id/ledger',
+    optionalAuth,
     validate(ledgerQuerySchema, 'query'),
     asyncHandler((req, res) => transparencyController.getLedger(req, res))
   );
@@ -113,6 +115,7 @@ export function createCampaignRoutes(
 
   router.get(
     '/:id/milestones',
+    optionalAuth,
     asyncHandler((req, res) => transparencyController.getMilestones(req, res))
   );
 
@@ -128,6 +131,7 @@ export function createCampaignRoutes(
   if (disbursementController) {
     router.get(
       '/:id/disbursements',
+      optionalAuth,
       asyncHandler((req, res) => disbursementController.listByCampaign(req, res))
     );
 

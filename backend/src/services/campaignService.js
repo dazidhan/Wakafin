@@ -47,14 +47,16 @@ export function formatNazhirIdentity(createdBy) {
 }
 
 export function assertCampaignOwnership(campaign, actor) {
-  if (!actor || actor.role === 'SUPER_ADMIN') return;
-  if (actor.role === 'NAZHIR' && campaign.createdById !== actor.id) {
-    throw new AppError(
-      403,
-      'FORBIDDEN_CAMPAIGN_OWNER',
-      'Anda hanya dapat mengelola program wakaf yang dibuat oleh lembaga Nazhir Anda sendiri.'
-    );
+  if (!actor) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Autentikasi diperlukan untuk mengelola program wakaf');
   }
+  if (actor.role === 'SUPER_ADMIN') return;
+  if (actor.role === 'NAZHIR' && campaign.createdById === actor.id) return;
+  throw new AppError(
+    403,
+    'FORBIDDEN_CAMPAIGN_OWNER',
+    'Anda hanya dapat mengelola program wakaf yang dibuat oleh lembaga Nazhir Anda sendiri'
+  );
 }
 
 export function normalizeUnitPackages(campaign) {
@@ -71,7 +73,7 @@ export function normalizeUnitPackages(campaign) {
   return [{ id: 'pkg-1', name: fallbackName, price: fallbackPrice }];
 }
 
-export function formatCampaignDTO(campaign) {
+export function formatCampaignDTO(campaign, { includeInternal = false } = {}) {
   const target = Number(campaign.targetAmount ?? campaign.target_amount ?? 0);
   const collected = Number(campaign.collectedAmount ?? campaign.collected_amount ?? 0);
   const sisaTarget = Math.max(0, target - collected);
@@ -102,12 +104,15 @@ export function formatCampaignDTO(campaign) {
       campaign.longitude !== undefined && campaign.longitude !== null
         ? Number(campaign.longitude)
         : null,
-    created_by_id: campaign.createdById ?? campaign.created_by_id ?? null,
-    review_note: campaign.reviewNote ?? campaign.review_note ?? null,
-    reviewed_at: campaign.reviewedAt ?? campaign.reviewed_at ?? null,
     nazhir: formatNazhirIdentity(campaign.createdBy),
     created_at: campaign.createdAt ?? campaign.created_at,
   };
+
+  if (includeInternal) {
+    dto.created_by_id = campaign.createdById ?? campaign.created_by_id ?? null;
+    dto.review_note = campaign.reviewNote ?? campaign.review_note ?? null;
+    dto.reviewed_at = campaign.reviewedAt ?? campaign.reviewed_at ?? null;
+  }
 
   if (campaign._count?.donations !== undefined) {
     dto.wakif_count = campaign._count.donations;
@@ -115,17 +120,20 @@ export function formatCampaignDTO(campaign) {
 
   if (Array.isArray(campaign.donations)) {
     dto.wakif_count = campaign.donations.length;
-    dto.recent_donors = campaign.donations.map((d) => ({
-      id: d.id,
-      display_name: d.isAnonymous ? 'Hamba Allah' : d.user?.name || 'Wakif',
-      city: d.user?.city || null,
-      province: d.user?.province || null,
-      package_qty: d.packageQty,
-      package_label: d.packageLabel ?? d.package_label ?? null,
-      amount: Number(d.amount),
-      prayer_note: d.prayerNote ?? d.prayer_note ?? null,
-      paid_at: d.paidAt ?? d.createdAt,
-    }));
+    dto.recent_donors = campaign.donations.map((d) => {
+      const isAnon = Boolean(d.isAnonymous ?? d.is_anonymous);
+      return {
+        id: d.id,
+        display_name: isAnon ? 'Hamba Allah' : d.user?.name || 'Wakif',
+        city: isAnon ? null : d.user?.city || null,
+        province: isAnon ? null : d.user?.province || null,
+        package_qty: d.packageQty,
+        package_label: d.packageLabel ?? d.package_label ?? null,
+        amount: Number(d.amount),
+        prayer_note: d.prayerNote ?? d.prayer_note ?? null,
+        paid_at: d.paidAt ?? d.createdAt,
+      };
+    });
   }
 
   return dto;
@@ -141,7 +149,7 @@ export function createCampaignService({
       const campaigns = await campaignRepository.findAll({ status });
       return campaigns
         .filter((c) => PUBLIC_CAMPAIGN_STATUSES.includes(c.status))
-        .map(formatCampaignDTO);
+        .map((c) => formatCampaignDTO(c, { includeInternal: false }));
     },
 
     async listMyCampaigns(actor, { status } = {}) {
@@ -158,7 +166,7 @@ export function createCampaignService({
         ? campaigns
         : campaigns.filter((c) => c.createdById === actor.id);
 
-      return filtered.map(formatCampaignDTO);
+      return filtered.map((c) => formatCampaignDTO(c, { includeInternal: true }));
     },
 
     async listPublicPrayers({ limit = 6 } = {}) {
@@ -168,16 +176,19 @@ export function createCampaignService({
       const rows = await campaignRepository.findPublicPrayers({ limit });
       return rows
         .filter((d) => typeof (d.prayerNote ?? d.prayer_note) === 'string' && (d.prayerNote ?? d.prayer_note).trim().length > 0)
-        .map((d) => ({
-          id: d.id,
-          wakif_name: d.isAnonymous ?? d.is_anonymous ? 'Hamba Allah' : d.user?.name || 'Wakif',
-          city: d.user?.city || null,
-          province: d.user?.province || null,
-          campaign_title: d.campaign?.title || 'Program Wakaf',
-          campaign_slug: d.campaign?.slug || null,
-          prayer_note: (d.prayerNote ?? d.prayer_note).trim(),
-          paid_at: d.paidAt ?? d.paid_at ?? d.createdAt ?? null,
-        }));
+        .map((d) => {
+          const isAnon = Boolean(d.isAnonymous ?? d.is_anonymous);
+          return {
+            id: d.id,
+            wakif_name: isAnon ? 'Hamba Allah' : d.user?.name || 'Wakif',
+            city: isAnon ? null : d.user?.city || null,
+            province: isAnon ? null : d.user?.province || null,
+            campaign_title: d.campaign?.title || 'Program Wakaf',
+            campaign_slug: d.campaign?.slug || null,
+            prayer_note: (d.prayerNote ?? d.prayer_note).trim(),
+            paid_at: d.paidAt ?? d.paid_at ?? d.createdAt ?? null,
+          };
+        });
     },
 
     async getCampaignDetail(idOrSlug, actor = null) {
@@ -186,16 +197,15 @@ export function createCampaignService({
         throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
       }
 
-      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status)) {
-        const canPreview =
-          actor?.role === 'SUPER_ADMIN' ||
-          (actor?.role === 'NAZHIR' && campaign.createdById === actor.id);
-        if (!canPreview) {
-          throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
-        }
+      const isOwnerOrAdmin =
+        actor?.role === 'SUPER_ADMIN' ||
+        (actor?.role === 'NAZHIR' && campaign.createdById === actor.id);
+
+      if (UNAPPROVED_CAMPAIGN_STATUSES.has(campaign.status) && !isOwnerOrAdmin) {
+        throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Program wakaf tidak ditemukan.');
       }
 
-      return formatCampaignDTO(campaign);
+      return formatCampaignDTO(campaign, { includeInternal: isOwnerOrAdmin });
     },
 
     async createCampaign(payload, file, actor = null) {
@@ -276,7 +286,7 @@ export function createCampaignService({
         });
       }
 
-      return formatCampaignDTO(created);
+      return formatCampaignDTO(created, { includeInternal: true });
     },
 
     async updateCampaign(id, payload, file, actor = null) {
@@ -337,7 +347,7 @@ export function createCampaignService({
       }
 
       const updated = await campaignRepository.update(id, updateData);
-      return formatCampaignDTO(updated);
+      return formatCampaignDTO(updated, { includeInternal: true });
     },
 
     async resubmitCampaign(id, actor) {
@@ -372,7 +382,7 @@ export function createCampaignService({
         });
       }
 
-      return formatCampaignDTO(updated);
+      return formatCampaignDTO(updated, { includeInternal: true });
     },
 
     async reviewCampaign(id, actor, { decision, review_note }) {
@@ -411,7 +421,7 @@ export function createCampaignService({
           });
         }
 
-        return formatCampaignDTO(approved);
+        return formatCampaignDTO(approved, { includeInternal: true });
       }
 
       if (!trimmedNote || trimmedNote.length < 10) {
@@ -440,7 +450,7 @@ export function createCampaignService({
         });
       }
 
-      return formatCampaignDTO(rejected);
+      return formatCampaignDTO(rejected, { includeInternal: true });
     },
 
     async deleteCampaign(id, actor = null) {

@@ -449,9 +449,14 @@ export function createInMemoryRepositories() {
       assetMilestones.set(ms.id, ms);
       return { campaign: c, milestone: ms };
     },
-    async findAllSettledDonationsForAnalytics() {
+    async findAllSettledDonationsForAnalytics({ createdById = null } = {}) {
       return Array.from(donations.values())
-        .filter((d) => d.paymentStatus === 'SETTLEMENT')
+        .filter((d) => {
+          if (d.paymentStatus !== 'SETTLEMENT') return false;
+          if (!createdById) return true;
+          const camp = campaigns.get(d.campaignId);
+          return camp?.createdById === createdById;
+        })
         .sort((a, b) => (a.paidAt ?? a.createdAt) - (b.paidAt ?? b.createdAt))
         .map((d) => {
           const u = users.get(d.userId);
@@ -483,9 +488,13 @@ export function createInMemoryRepositories() {
           };
         });
     },
-    async findAnalyticsCampaignOverview() {
+    async findAnalyticsCampaignOverview({ createdById = null } = {}) {
       return Array.from(campaigns.values())
-        .filter((c) => PUBLIC_STATUSES.includes(c.status))
+        .filter((c) => {
+          if (!PUBLIC_STATUSES.includes(c.status)) return false;
+          if (createdById && c.createdById !== createdById) return false;
+          return true;
+        })
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((c) => {
           let disbursedAmount = 0;

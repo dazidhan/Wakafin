@@ -1,17 +1,18 @@
 import { z } from 'zod';
+import { safeHttpUrl } from './url.schema.js';
 
 const positiveMoney = z.coerce
-  .number({ invalid_type_error: 'Nominal harus berupa angka.' })
-  .int('Nominal harus berupa bilangan bulat rupiah.')
-  .positive('Nominal harus lebih dari 0.');
+  .number({ invalid_type_error: 'Nominal harus berupa angka' })
+  .int('Nominal harus berupa bilangan bulat rupiah')
+  .positive('Nominal harus lebih dari 0');
 
 const unitPackageItemSchema = z.object({
   id: z.string().trim().min(1).max(40).optional(),
   name: z
-    .string({ required_error: 'Nama opsi paket wajib diisi.' })
+    .string({ required_error: 'Nama opsi paket wajib diisi' })
     .trim()
-    .min(2, 'Nama opsi paket minimal 2 karakter.')
-    .max(100, 'Nama opsi paket maksimal 100 karakter.'),
+    .min(2, 'Nama opsi paket minimal 2 karakter')
+    .max(100, 'Nama opsi paket maksimal 100 karakter'),
   price: positiveMoney,
 });
 
@@ -25,7 +26,7 @@ const optionalUnitPackages = z.preprocess((val) => {
     }
   }
   return val;
-}, z.array(unitPackageItemSchema).min(1, 'Minimal 1 opsi paket aset.').max(4, 'Maksimal 4 opsi paket aset per program.').optional());
+}, z.array(unitPackageItemSchema).min(1, 'Minimal 1 opsi paket aset').max(4, 'Maksimal 4 opsi paket aset per program').optional());
 
 const optionalLocationName = z.preprocess(
   (val) => {
@@ -36,8 +37,8 @@ const optionalLocationName = z.preprocess(
   },
   z
     .string()
-    .min(2, 'Nama lokasi minimal 2 karakter.')
-    .max(160, 'Nama lokasi maksimal 160 karakter.')
+    .min(2, 'Nama lokasi minimal 2 karakter')
+    .max(160, 'Nama lokasi maksimal 160 karakter')
     .nullable()
     .optional()
 );
@@ -50,16 +51,16 @@ function optionalCoordinate(min, max, label) {
       return val;
     },
     z.coerce
-      .number({ invalid_type_error: `${label} harus berupa angka desimal.` })
-      .min(min, `${label} harus di antara ${min} hingga ${max}.`)
-      .max(max, `${label} harus di antara ${min} hingga ${max}.`)
+      .number({ invalid_type_error: `${label} harus berupa angka desimal` })
+      .min(min, `${label} harus di antara ${min} hingga ${max}`)
+      .max(max, `${label} harus di antara ${min} hingga ${max}`)
       .nullable()
       .optional()
   );
 }
 
-const optionalLatitude = optionalCoordinate(-90, 90, 'Latitude');
-const optionalLongitude = optionalCoordinate(-180, 180, 'Longitude');
+const optionalLatitude = optionalCoordinate(-90, 90, 'Garis lintang');
+const optionalLongitude = optionalCoordinate(-180, 180, 'Garis bujur');
 
 function validateCoordinatePair(data, ctx) {
   const hasLat = typeof data.latitude === 'number';
@@ -68,7 +69,7 @@ function validateCoordinatePair(data, ctx) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: [hasLat ? 'longitude' : 'latitude'],
-      message: 'Latitude dan longitude harus diisi bersamaan jika menyertakan titik peta.',
+      message: 'Titik lokasi peta belum lengkap, silakan pilih ulang lokasi pada peta',
     });
   }
 }
@@ -94,31 +95,31 @@ export const myCampaignQuerySchema = z.object({
 export const createCampaignSchema = z
   .object({
     title: z
-      .string({ required_error: 'Judul kampanye wajib diisi.' })
+      .string({ required_error: 'Judul program wakaf wajib diisi' })
       .trim()
-      .min(5, 'Judul kampanye minimal 5 karakter.')
+      .min(5, 'Judul program wakaf minimal 5 karakter')
       .max(200),
     description: z
-      .string({ required_error: 'Deskripsi kampanye wajib diisi.' })
+      .string({ required_error: 'Deskripsi program wakaf wajib diisi' })
       .trim()
-      .min(10, 'Deskripsi kampanye minimal 10 karakter.'),
-    banner_url: z.string().trim().url('URL banner tidak valid.').optional(),
+      .min(10, 'Deskripsi program wakaf minimal 10 karakter'),
+    banner_url: safeHttpUrl('Tautan foto sampul harus menggunakan tautan HTTPS yang valid').optional(),
     target_amount: positiveMoney,
     unit_name: z
-      .string({ required_error: 'Nama unit aset wajib diisi.' })
+      .string({ required_error: 'Nama paket aset wajib diisi' })
       .trim()
-      .min(2, 'Nama unit aset minimal 2 karakter.')
+      .min(2, 'Nama paket aset minimal 2 karakter')
       .max(100)
       .optional(),
     unit_price: positiveMoney.optional(),
     unit_packages: optionalUnitPackages,
     deadline: z
-      .string({ required_error: 'Tenggat waktu wajib diisi.' })
-      .refine((val) => !Number.isNaN(Date.parse(val)), 'Format tanggal deadline tidak valid.'),
+      .string({ required_error: 'Tenggat waktu wajib diisi' })
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Format tanggal tenggat tidak valid'),
     nazhir_contact: z
-      .string({ required_error: 'Kontak resmi Nazhir wajib diisi.' })
+      .string({ required_error: 'Kontak resmi Nazhir wajib diisi' })
       .trim()
-      .min(5, 'Kontak resmi Nazhir minimal 5 karakter.')
+      .min(5, 'Kontak resmi Nazhir minimal 5 karakter')
       .max(200),
     location_name: optionalLocationName,
     latitude: optionalLatitude,
@@ -133,7 +134,7 @@ export const createCampaignSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['unit_name'],
-        message: 'Isi minimal 1 opsi paket aset (nama & harga paket).',
+        message: 'Isi minimal 1 opsi paket aset (nama & harga paket)',
       });
     }
 
@@ -143,7 +144,7 @@ export const createCampaignSchema = z
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ['unit_packages'],
-            message: `Harga paket "${pkg.name}" tidak boleh melebihi target dana program.`,
+            message: `Harga paket "${pkg.name}" tidak boleh melebihi target dana program`,
           });
         }
       }
@@ -151,7 +152,7 @@ export const createCampaignSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['target_amount'],
-        message: 'Target dana harus lebih besar atau sama dengan harga per unit.',
+        message: 'Target dana harus lebih besar atau sama dengan harga paket utama',
       });
     }
     validateCoordinatePair(data, ctx);
@@ -161,14 +162,14 @@ export const updateCampaignSchema = z
   .object({
     title: z.string().trim().min(5).max(200).optional(),
     description: z.string().trim().min(10).optional(),
-    banner_url: z.string().trim().url().optional(),
+    banner_url: safeHttpUrl('Tautan foto sampul harus menggunakan tautan HTTPS yang valid').optional(),
     target_amount: positiveMoney.optional(),
     unit_name: z.string().trim().min(2).max(100).optional(),
     unit_price: positiveMoney.optional(),
     unit_packages: optionalUnitPackages,
     deadline: z
       .string()
-      .refine((val) => !Number.isNaN(Date.parse(val)), 'Format tanggal deadline tidak valid.')
+      .refine((val) => !Number.isNaN(Date.parse(val)), 'Format tanggal tenggat tidak valid')
       .optional(),
     nazhir_contact: z.string().trim().min(5).max(200).optional(),
     location_name: optionalLocationName,

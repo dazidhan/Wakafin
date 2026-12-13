@@ -11,9 +11,13 @@ export function createTransparencyController(transparencyService) {
     },
 
     async getLedger(req, res) {
-      const data = await transparencyService.getCampaignLedger(req.params.id, req.query.type);
+      const data = await transparencyService.getCampaignLedger(
+        req.params.id,
+        req.query.type,
+        req.user
+      );
       return sendSuccess(res, {
-        message: 'Buku Kas Transparansi berhasil diambil.',
+        message: 'Buku Kas Transparansi berhasil diambil',
         data,
       });
     },
@@ -33,7 +37,7 @@ export function createTransparencyController(transparencyService) {
     },
 
     async getMilestones(req, res) {
-      const data = await transparencyService.getCampaignMilestones(req.params.id);
+      const data = await transparencyService.getCampaignMilestones(req.params.id, req.user);
       return sendSuccess(res, {
         message: 'Riwayat perkembangan aset berhasil dimuat',
         data,
@@ -66,18 +70,18 @@ export function createTransparencyController(transparencyService) {
       });
     },
 
-    async analyticsSummary(_req, res) {
-      const summary = await transparencyService.getAnalyticsSummary();
+    async analyticsSummary(req, res) {
+      const summary = await transparencyService.getAnalyticsSummary(req.user);
       return sendSuccess(res, {
-        message: 'Ringkasan analitik wakaf berhasil diambil.',
+        message: 'Ringkasan analitik wakaf berhasil diambil',
         data: summary,
       });
     },
 
     async getCampaignAnalytics(req, res) {
-      const data = await transparencyService.getCampaignAnalytics(req.params.id);
+      const data = await transparencyService.getCampaignAnalytics(req.params.id, req.user);
       return sendSuccess(res, {
-        message: 'Analitik program wakaf berhasil diambil.',
+        message: 'Analitik program wakaf berhasil diambil',
         data,
       });
     },

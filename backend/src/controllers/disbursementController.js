@@ -3,7 +3,10 @@ import { sendSuccess } from '../utils/response.js';
 export function createDisbursementController(disbursementService) {
   return {
     async listByCampaign(req, res) {
-      const data = await disbursementService.getPublicCampaignDisbursements(req.params.id);
+      const data = await disbursementService.getPublicCampaignDisbursements(
+        req.params.id,
+        req.user
+      );
       return sendSuccess(res, {
         message: 'Ringkasan penyimpanan dan pencairan dana berhasil dimuat',
         data,

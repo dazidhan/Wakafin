@@ -407,17 +407,20 @@ describe('Fase ME-2 — Multi-Paket Aset (Opsi 2A) & Escrow Disbursement Workflo
     expect(approveRes.body.data.disbursement.status).toBe('DISBURSED');
     expect(approveRes.body.data.disbursement.transfer_proof_url).toContain('/disbursements/');
 
-    // 9. Public endpoint masks bank account number & computes exact Escrow summary
+    // 9. Public endpoint masks bank account number, hides REJECTED/PENDING rows & internal fields
     const pubDisb = await request(app).get(`/api/campaigns/${campId}/disbursements`);
     expect(pubDisb.status).toBe(200);
     expect(pubDisb.body.data.summary).toEqual({
       collected_amount: 1000000,
       total_disbursed: 750000,
-      total_pending: 0,
       available_escrow: 250000,
     });
+    expect(pubDisb.body.data.disbursements).toHaveLength(1);
+    expect(pubDisb.body.data.disbursements[0].status).toBe('DISBURSED');
     expect(pubDisb.body.data.disbursements[0].bank_account_number).toBe('••••••4412');
     expect(pubDisb.body.data.disbursements[0].requested_by.email).toBeUndefined();
+    expect(pubDisb.body.data.disbursements[0].requested_by.id).toBeUndefined();
+    expect(pubDisb.body.data.disbursements[0].review_note).toBeNull();
 
     // 10. Nazhir & Admin private endpoints return unmasked bank account + audit logs recorded
     const myDisb = await request(app)
