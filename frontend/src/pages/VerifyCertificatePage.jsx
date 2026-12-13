@@ -99,8 +99,8 @@ export function VerifyCertificatePage() {
                   amount: data.amount,
                   packageQty: data.package_qty,
                   unitPrice: data.campaign?.unit_price,
-                  unitName: data.campaign?.unit_name || '',
-                  compact: true,
+                  unitName: data.package_label || data.campaign?.unit_name || '',
+                  compact: !data.package_label,
                 })}
                 )
               </dd>

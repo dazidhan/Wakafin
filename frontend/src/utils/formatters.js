@@ -147,6 +147,22 @@ export const PAYMENT_STATUS_META = {
   },
 };
 
+export const DISBURSEMENT_STATUS_META = {
+  PENDING: {
+    label: 'Menunggu Pencairan',
+    badgeClass: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
+  },
+  DISBURSED: {
+    label: 'Dana Dicairkan',
+    badgeClass:
+      'bg-status-success-bg text-status-success-text border border-status-success-border',
+  },
+  REJECTED: {
+    label: 'Ditolak / Revisi',
+    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+  },
+};
+
 export const ROLE_LABEL = {
   WAKIF: 'Wakif',
   NAZHIR: 'Nazhir',

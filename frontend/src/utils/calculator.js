@@ -4,6 +4,28 @@ export const MIN_WAKAF_AMOUNT = 10000;
 export const QUICK_WAKAF_AMOUNTS = [10000, 25000, 50000, 100000];
 
 /**
+ * Returns normalized 1-4 package options for a campaign, falling back cleanly
+ * to legacy unit_name / unit_price when unit_packages is not populated.
+ */
+export function getCampaignPackages(campaign) {
+  const raw = campaign?.unit_packages;
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw.slice(0, 4).map((pkg, idx) => ({
+      id: pkg.id || `pkg-${idx + 1}`,
+      name: String(pkg.name || '').trim() || `Paket ${idx + 1}`,
+      price: Number(pkg.price || 0),
+    }));
+  }
+  return [
+    {
+      id: 'pkg-1',
+      name: campaign?.unit_name || 'Paket Wakaf',
+      price: Number(campaign?.unit_price || 0),
+    },
+  ];
+}
+
+/**
  * Pure calculation helpers for UnitCalculator (tested in Vitest).
  */
 export function calculateMaxPackages(sisaTarget, unitPrice) {

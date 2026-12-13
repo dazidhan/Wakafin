@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  Bank,
   Buildings,
   CheckCircle,
   Clock,
@@ -34,6 +35,9 @@ const INITIAL_FORM = {
   address: '',
   phone: '',
   profile_summary: '',
+  bank_name: '',
+  bank_account_number: '',
+  bank_account_holder: '',
   integrity_accepted: false,
 };
 
@@ -66,6 +70,9 @@ export function NazhirApplicationPage() {
           address: res.latest.address || '',
           phone: res.latest.phone || '',
           profile_summary: res.latest.profile_summary || '',
+          bank_name: res.latest.bank_name || '',
+          bank_account_number: res.latest.bank_account_number || '',
+          bank_account_holder: res.latest.bank_account_holder || '',
           integrity_accepted: false,
         });
       }
@@ -114,6 +121,9 @@ export function NazhirApplicationPage() {
       fd.append('address', form.address.trim());
       fd.append('phone', form.phone.trim());
       fd.append('profile_summary', form.profile_summary.trim());
+      fd.append('bank_name', form.bank_name.trim());
+      fd.append('bank_account_number', form.bank_account_number.trim());
+      fd.append('bank_account_holder', form.bank_account_holder.trim());
       fd.append('integrity_accepted', 'true');
       fd.append('legal_document', docFile);
 
@@ -257,6 +267,17 @@ export function NazhirApplicationPage() {
                 Legalitas <span className="font-mono font-semibold">{latest.legal_number}</span> ·
                 Dikirim {formatDateTimeID(latest.created_at)}
               </p>
+
+              {latest.bank_name && (
+                <p className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
+                  <Bank size={14} className="shrink-0 text-brand" aria-hidden="true" />
+                  <span>
+                    Rekening Lembaga: <strong>{latest.bank_name}</strong> ·{' '}
+                    <span className="font-mono font-semibold">{latest.bank_account_number}</span>{' '}
+                    a.n. {latest.bank_account_holder}
+                  </span>
+                </p>
+              )}
 
               {latest.status === 'PENDING' && (
                 <p className="text-sm text-ink-secondary">
@@ -467,6 +488,87 @@ export function NazhirApplicationPage() {
                     placeholder="Jelaskan profil singkat lembaga, jamaah atau penerima manfaat yang didampingi, serta jenis aset wakaf yang direncanakan"
                     className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
+                </div>
+
+                <div className="sm:col-span-2 rounded-xl border border-border bg-surface-subtle p-4 space-y-3">
+                  <div className="flex items-start gap-2">
+                    <Bank size={18} weight="bold" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-bold text-ink">
+                        Rekening Bank Resmi Lembaga (Tujuan Pencairan Escrow)
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-muted">
+                        Gunakan rekening atas nama lembaga/masjid/yayasan resmi, bukan rekening
+                        pribadi
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="org-bank-name"
+                        className="block text-xs font-semibold text-ink-secondary"
+                      >
+                        Nama Bank
+                      </label>
+                      <input
+                        id="org-bank-name"
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={100}
+                        value={form.bank_name}
+                        onChange={(e) => setForm((p) => ({ ...p, bank_name: e.target.value }))}
+                        placeholder="Contoh: Bank Syariah Indonesia (BSI)"
+                        className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="org-bank-num"
+                        className="block text-xs font-semibold text-ink-secondary"
+                      >
+                        Nomor Rekening Lembaga
+                      </label>
+                      <input
+                        id="org-bank-num"
+                        type="text"
+                        required
+                        minLength={6}
+                        maxLength={60}
+                        value={form.bank_account_number}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, bank_account_number: e.target.value }))
+                        }
+                        placeholder="Contoh: 7189004412"
+                        className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="org-bank-holder"
+                        className="block text-xs font-semibold text-ink-secondary"
+                      >
+                        Nama Pemilik Rekening (Atas Nama Lembaga)
+                      </label>
+                      <input
+                        id="org-bank-holder"
+                        type="text"
+                        required
+                        minLength={3}
+                        maxLength={160}
+                        value={form.bank_account_holder}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, bank_account_holder: e.target.value }))
+                        }
+                        placeholder="Contoh: DKM Masjid Al-Hidayah Sleman"
+                        className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-2">

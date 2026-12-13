@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   MIN_WAKAF_AMOUNT,
+  getCampaignPackages,
   calculateMaxPackages,
   clampPackageQty,
   calculateTotalAmount,
@@ -78,5 +79,27 @@ describe('UnitCalculator helpers (R2 / T2 overfunding guard + Flexible Micro-Wak
         compact: true,
       })
     ).toBe('Patungan Wakaf');
+  });
+
+  it('normalizes 1-4 multi-package options and falls back to legacy unit_name/unit_price', () => {
+    const multi = getCampaignPackages({
+      unit_name: '1 Sak Semen',
+      unit_price: 75000,
+      unit_packages: [
+        { id: 'p1', name: '1 Sak Semen', price: 75000 },
+        { id: 'p2', name: '1 Meter Keramik', price: 200000 },
+        { id: 'p3', name: '1 Set Meja', price: 450000 },
+        { id: 'p4', name: '1 Paket Penuh', price: 900000 },
+        { id: 'p5', name: 'Ignored 5th', price: 1000000 },
+      ],
+    });
+    expect(multi).toHaveLength(4);
+    expect(multi[1]).toEqual({ id: 'p2', name: '1 Meter Keramik', price: 200000 });
+
+    const fallback = getCampaignPackages({
+      unit_name: '1 Meter Karpet Sajadah',
+      unit_price: 100000,
+    });
+    expect(fallback).toEqual([{ id: 'pkg-1', name: '1 Meter Karpet Sajadah', price: 100000 }]);
   });
 });

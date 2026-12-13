@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { X, WarningCircle } from '@phosphor-icons/react';
+import { Plus, Trash, X, WarningCircle } from '@phosphor-icons/react';
 import { ModalShell } from '../common/ModalShell.jsx';
+import { getCampaignPackages } from '../../utils/calculator.js';
 
 const LocationPickerMap = lazy(() =>
   import('./LocationPickerMap.jsx').then((m) => ({ default: m.LocationPickerMap }))
@@ -13,8 +14,6 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     title: '',
     description: '',
     target_amount: '',
-    unit_name: '',
-    unit_price: '',
     deadline: '',
     nazhir_contact: '',
     location_name: '',
@@ -22,6 +21,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     longitude: '',
     banner_url: '',
   });
+  const [packages, setPackages] = useState([{ id: 'pkg-1', name: '', price: '' }]);
   const [file, setFile] = useState(null);
   const [localError, setLocalError] = useState('');
 
@@ -31,8 +31,6 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
         title: initialData.title || '',
         description: initialData.description || '',
         target_amount: String(initialData.target_amount || ''),
-        unit_name: initialData.unit_name || '',
-        unit_price: String(initialData.unit_price || ''),
         deadline: initialData.deadline ? initialData.deadline.slice(0, 10) : '',
         nazhir_contact: initialData.nazhir_contact || '',
         location_name: initialData.location_name || '',
@@ -46,13 +44,19 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
             : '',
         banner_url: initialData.banner_url || '',
       });
+      const existingPkgs = getCampaignPackages(initialData);
+      setPackages(
+        existingPkgs.map((p, idx) => ({
+          id: p.id || `pkg-${idx + 1}`,
+          name: p.name || '',
+          price: p.price ? String(p.price) : '',
+        }))
+      );
     } else {
       setForm({
         title: '',
         description: '',
         target_amount: '',
-        unit_name: '',
-        unit_price: '',
         deadline: '',
         nazhir_contact: '',
         location_name: '',
@@ -60,6 +64,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
         longitude: '',
         banner_url: '',
       });
+      setPackages([{ id: 'pkg-1', name: '', price: '' }]);
     }
     setFile(null);
     setLocalError('');
@@ -113,12 +118,37 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
       return;
     }
 
+    const targetNum = Number(form.target_amount);
+    const cleanedPackages = packages.map((pkg, idx) => ({
+      id: pkg.id || `pkg-${idx + 1}`,
+      name: String(pkg.name || '').trim(),
+      price: Number(pkg.price),
+    }));
+
+    for (let i = 0; i < cleanedPackages.length; i += 1) {
+      const pkg = cleanedPackages[i];
+      if (pkg.name.length < 2) {
+        setLocalError(`Nama Paket #${i + 1} minimal 2 karakter`);
+        return;
+      }
+      if (!Number.isInteger(pkg.price) || pkg.price < 1000) {
+        setLocalError(`Harga Paket #${i + 1} minimal Rp 1.000`);
+        return;
+      }
+      if (Number.isFinite(targetNum) && targetNum > 0 && pkg.price > targetNum) {
+        setLocalError(`Harga Paket #${i + 1} tidak boleh melebihi Target Dana program`);
+        return;
+      }
+    }
+
+    const primaryPkg = cleanedPackages[0];
     const fd = new FormData();
     fd.append('title', form.title);
     fd.append('description', form.description);
     fd.append('target_amount', form.target_amount);
-    fd.append('unit_name', form.unit_name);
-    fd.append('unit_price', form.unit_price);
+    fd.append('unit_name', primaryPkg.name);
+    fd.append('unit_price', String(primaryPkg.price));
+    fd.append('unit_packages', JSON.stringify(cleanedPackages));
     fd.append('deadline', new Date(`${form.deadline}T23:59:59.000Z`).toISOString());
     fd.append('nazhir_contact', form.nazhir_contact);
     if (form.location_name.trim() !== '' || initialData) {
@@ -238,35 +268,115 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <label htmlFor="camp-unit-name" className="block text-sm font-semibold text-ink">
-                Nama Satuan Unit Aset
-              </label>
-              <input
-                id="camp-unit-name"
-                type="text"
-                required
-                value={form.unit_name}
-                onChange={(e) => setForm({ ...form, unit_name: e.target.value })}
-                placeholder="Contoh: 1 Sak Semen"
-                className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-              />
+          <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-ink">
+                  Opsi Paket Aset Wakaf (1 s.d. 4 Paket)
+                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Wakif dapat memilih paket di bawah atau berwakaf nominal bebas mulai Rp 10.000
+                </p>
+              </div>
+              {packages.length < 4 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPackages((prev) => [
+                      ...prev,
+                      { id: `pkg-${prev.length + 1}`, name: '', price: '' },
+                    ])
+                  }
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer"
+                >
+                  <Plus size={14} weight="bold" aria-hidden="true" />
+                  Tambah Opsi Paket
+                </button>
+              )}
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="camp-unit-price" className="block text-sm font-semibold text-ink">
-                Harga per Unit (Rp)
-              </label>
-              <input
-                id="camp-unit-price"
-                type="number"
-                min={1000}
-                required
-                value={form.unit_price}
-                onChange={(e) => setForm({ ...form, unit_price: e.target.value })}
-                className="min-h-11 w-full rounded-md border border-border px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-              />
+            <div className="space-y-2.5">
+              {packages.map((pkg, idx) => (
+                <div
+                  key={pkg.id || idx}
+                  className="grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface p-3 sm:grid-cols-12 sm:items-end"
+                >
+                  <div className="space-y-1 sm:col-span-6">
+                    <label
+                      htmlFor={`camp-pkg-name-${idx}`}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary"
+                    >
+                      <span>Nama Paket #{idx + 1}</span>
+                      {idx === 0 && (
+                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+                          Utama
+                        </span>
+                      )}
+                    </label>
+                    <input
+                      id={`camp-pkg-name-${idx}`}
+                      type="text"
+                      required
+                      value={pkg.name}
+                      onChange={(e) =>
+                        setPackages((prev) =>
+                          prev.map((row, i) => (i === idx ? { ...row, name: e.target.value } : row))
+                        )
+                      }
+                      placeholder={
+                        idx === 0
+                          ? 'Contoh: 1 Sak Semen'
+                          : idx === 1
+                            ? 'Contoh: 1 Meter Keramik Lantai'
+                            : 'Contoh: 1 Paket Material Lengkap'
+                      }
+                      className="min-h-10 w-full rounded-md border border-border px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    />
+                  </div>
+
+                  <div
+                    className={`space-y-1 ${packages.length > 1 ? 'sm:col-span-5' : 'sm:col-span-6'}`}
+                  >
+                    <label
+                      htmlFor={`camp-pkg-price-${idx}`}
+                      className="block text-xs font-semibold text-ink-secondary"
+                    >
+                      Harga per Paket (Rp)
+                    </label>
+                    <input
+                      id={`camp-pkg-price-${idx}`}
+                      type="number"
+                      min={1000}
+                      required
+                      value={pkg.price}
+                      onChange={(e) =>
+                        setPackages((prev) =>
+                          prev.map((row, i) =>
+                            i === idx ? { ...row, price: e.target.value } : row
+                          )
+                        )
+                      }
+                      placeholder="100000"
+                      className="min-h-10 w-full rounded-md border border-border px-3 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    />
+                  </div>
+
+                  {packages.length > 1 && (
+                    <div className="sm:col-span-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPackages((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label={`Hapus Paket ${idx + 1}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-red-200 text-danger hover:bg-danger-bg cursor-pointer"
+                      >
+                        <Trash size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
+import { Bank, X, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
 import { formatRupiah } from '../../utils/formatters.js';
 import { formatWakafPortion } from '../../utils/calculator.js';
 import { ModalShell } from '../common/ModalShell.jsx';
@@ -9,6 +9,8 @@ export function IkrarCheckoutModal({
   onClose,
   campaign,
   mode = 'PACKAGE',
+  packageIndex = 0,
+  packageLabel = null,
   packageQty,
   totalAmount,
   wakifName,
@@ -22,9 +24,10 @@ export function IkrarCheckoutModal({
 
   if (!isOpen) return null;
 
+  const resolvedUnitLabel = packageLabel || campaign.unit_name;
   const portionSummary =
     mode === 'PACKAGE' && packageQty
-      ? `${packageQty} × ${campaign.unit_name}`
+      ? `${packageQty} × ${resolvedUnitLabel}`
       : formatWakafPortion({
           amount: totalAmount,
           packageQty: null,
@@ -44,7 +47,7 @@ export function IkrarCheckoutModal({
     };
     const payload =
       mode === 'PACKAGE'
-        ? { ...basePayload, package_qty: packageQty }
+        ? { ...basePayload, package_index: packageIndex, package_qty: packageQty }
         : { ...basePayload, amount: totalAmount };
     onConfirmPay(payload);
   };
@@ -98,6 +101,15 @@ export function IkrarCheckoutModal({
               melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
               <strong>{campaign.title}</strong> sebagai Wakaf Melalui Uang karena Allah SWT&rdquo;
             </p>
+          </div>
+
+          <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-secondary">
+            <Bank size={17} weight="fill" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+            <span>
+              Dana wakaf ditampung aman di <strong>Rekening Penampung (Escrow) Wakafin</strong> dan
+              hanya dicairkan ke rekening resmi lembaga Nazhir setelah verifikasi pengadaan oleh
+              tim pusat
+            </span>
           </div>
 
           {error && (

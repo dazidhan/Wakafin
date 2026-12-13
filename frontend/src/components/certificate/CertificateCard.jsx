@@ -67,7 +67,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
                   amount: certificate.amount,
                   packageQty: certificate.package_qty,
                   unitPrice: certificate.campaign?.unit_price,
-                  unitName: certificate.campaign?.unit_name || '',
+                  unitName: certificate.package_label || certificate.campaign?.unit_name || '',
                 })}
               </p>
             </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowsClockwise,
   ArrowSquareOut,
+  Bank,
   Buildings,
   Certificate,
   ChartLineUp,
@@ -38,14 +39,20 @@ import {
 import { fetchMyCampaigns } from '../services/campaignApi.js';
 import { checkDonationStatus } from '../services/donationApi.js';
 import { fetchAnalyticsSummary } from '../services/transparencyApi.js';
+import {
+  fetchAdminDisbursements,
+  reviewAdminDisbursement,
+} from '../services/disbursementApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CreateNazhirModal } from '../components/admin/CreateNazhirModal.jsx';
 import { RejectReasonModal } from '../components/admin/RejectReasonModal.jsx';
+import { ApproveDisbursementModal } from '../components/admin/ApproveDisbursementModal.jsx';
 import { AnalyticsCharts } from '../components/analytics/AnalyticsCharts.jsx';
 import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
 import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
 import {
   APPLICATION_STATUS_META,
+  DISBURSEMENT_STATUS_META,
   formatDateID,
   formatDateTimeID,
   formatRupiah,
@@ -59,6 +66,7 @@ import { formatWakafPortion } from '../utils/calculator.js';
 const ADMIN_TABS = [
   { key: 'NAZHIR_APPS', label: 'Pengajuan Nazhir', icon: Buildings },
   { key: 'CAMPAIGN_APPROVALS', label: 'Persetujuan Program', icon: FolderSimpleStar },
+  { key: 'DISBURSEMENTS', label: 'Pencairan Dana', icon: Bank },
   { key: 'USERS', label: 'Pengguna & Nazhir', icon: UsersThree },
   { key: 'DONATIONS', label: 'Monitor Transaksi', icon: Receipt },
   { key: 'AUDIT', label: 'Log Audit', icon: ClipboardText },
@@ -73,6 +81,9 @@ const AUDIT_ACTION_LABELS = {
   APPROVE_CAMPAIGN: 'Setujui & Tayangkan Program',
   REJECT_CAMPAIGN: 'Tolak Program (Revisi)',
   RESUBMIT_CAMPAIGN: 'Ajukan Ulang Program',
+  REQUEST_DISBURSEMENT: 'Ajukan Pencairan Escrow',
+  APPROVE_DISBURSEMENT: 'Cairkan Dana Escrow',
+  REJECT_DISBURSEMENT: 'Tolak Pencairan Escrow',
   CREATE_NAZHIR_ACCOUNT: 'Buat Akun Nazhir',
   UPDATE_USER_ROLE: 'Ubah Role Pengguna',
   TOGGLE_USER_STATUS: 'Suspend / Aktifkan Akun',
@@ -91,7 +102,17 @@ export function SuperAdminDashboardPage() {
   const [pendingBadges, setPendingBadges] = useState({
     nazhirApps: 0,
     campaigns: 0,
+    disbursements: 0,
   });
+
+  // Disbursements tab state
+  const [disbursementsData, setDisbursementsData] = useState({
+    summary: { total: 0, pending: 0, disbursed: 0, rejected: 0, total_disbursed_amount: 0 },
+    disbursements: [],
+  });
+  const [disbursementStatusFilter, setDisbursementStatusFilter] = useState('ALL');
+  const [approveDisbTarget, setApproveDisbTarget] = useState(null);
+  const [approveDisbError, setApproveDisbError] = useState('');
 
   // Nazhir applications tab state
   const [appsData, setAppsData] = useState({
@@ -140,18 +161,26 @@ export function SuperAdminDashboardPage() {
 
   const loadPendingCounts = useCallback(async () => {
     try {
-      const [appsRes, pendingCamps] = await Promise.all([
+      const [appsRes, pendingCamps, disbRes] = await Promise.all([
         fetchAdminNazhirApplications({ status: 'PENDING' }),
         fetchMyCampaigns('MENUNGGU_PERSETUJUAN'),
+        fetchAdminDisbursements({ status: 'PENDING' }),
       ]);
       setPendingBadges({
         nazhirApps: appsRes.summary?.pending ?? appsRes.applications?.length ?? 0,
         campaigns: Array.isArray(pendingCamps) ? pendingCamps.length : 0,
+        disbursements: disbRes.summary?.pending ?? disbRes.disbursements?.length ?? 0,
       });
     } catch {
       // Abaikan diam-diam agar tidak mengganggu tab utama
     }
   }, []);
+
+  const loadDisbursements = useCallback(async () => {
+    const data = await fetchAdminDisbursements({ status: disbursementStatusFilter });
+    setDisbursementsData(data);
+    setPendingBadges((prev) => ({ ...prev, disbursements: data.summary?.pending ?? 0 }));
+  }, [disbursementStatusFilter]);
 
   const loadNazhirApps = useCallback(async () => {
     const data = await fetchAdminNazhirApplications({ status: appStatusFilter });
@@ -207,6 +236,7 @@ export function SuperAdminDashboardPage() {
       try {
         if (activeTab === 'NAZHIR_APPS') await loadNazhirApps();
         else if (activeTab === 'CAMPAIGN_APPROVALS') await loadReviewCampaigns();
+        else if (activeTab === 'DISBURSEMENTS') await loadDisbursements();
         else if (activeTab === 'USERS') await loadUsers();
         else if (activeTab === 'DONATIONS') await loadDonations();
         else if (activeTab === 'AUDIT') await loadAudit();
@@ -230,6 +260,7 @@ export function SuperAdminDashboardPage() {
     activeTab,
     loadNazhirApps,
     loadReviewCampaigns,
+    loadDisbursements,
     loadUsers,
     loadDonations,
     loadAudit,
@@ -336,9 +367,39 @@ export function SuperAdminDashboardPage() {
         });
         setRejectState(null);
         await loadReviewCampaigns();
+      } else if (rejectState.type === 'REJECT_DISBURSEMENT') {
+        await reviewAdminDisbursement(rejectState.targetId, {
+          decision: 'REJECT',
+          review_note: reviewNote,
+        });
+        setBannerMsg({
+          type: 'success',
+          text: `Pengajuan pencairan "${rejectState.label}" ditolak dan saldo Escrow kembali tersedia`,
+        });
+        setRejectState(null);
+        await loadDisbursements();
       }
     } catch (err) {
       setRejectError(extractErrorMessage(err, 'Gagal mengirim keputusan penolakan'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleApproveDisbursement = async (disbId, formData) => {
+    setBusyId(disbId);
+    setApproveDisbError('');
+    setBannerMsg(null);
+    try {
+      await reviewAdminDisbursement(disbId, formData);
+      setApproveDisbTarget(null);
+      setBannerMsg({
+        type: 'success',
+        text: 'Dana Escrow berhasil dicairkan beserta bukti transfer resmi dan tercatat pada Log Audit',
+      });
+      await loadDisbursements();
+    } catch (err) {
+      setApproveDisbError(extractErrorMessage(err, 'Gagal memproses pencairan dana Escrow'));
     } finally {
       setBusyId(null);
     }
@@ -531,7 +592,9 @@ export function SuperAdminDashboardPage() {
               ? pendingBadges.nazhirApps
               : tab.key === 'CAMPAIGN_APPROVALS'
                 ? pendingBadges.campaigns
-                : 0;
+                : tab.key === 'DISBURSEMENTS'
+                  ? pendingBadges.disbursements
+                  : 0;
           return (
             <button
               key={tab.key}
@@ -666,6 +729,15 @@ export function SuperAdminDashboardPage() {
                             {app.phone}
                           </p>
                           <p className="text-xs text-ink-muted">Alamat: {app.address}</p>
+                          {app.bank_name && (
+                            <p className="text-xs text-ink-secondary">
+                              Rekening Lembaga: <strong>{app.bank_name}</strong> ·{' '}
+                              <span className="font-mono font-semibold">
+                                {app.bank_account_number}
+                              </span>{' '}
+                              a.n. {app.bank_account_holder}
+                            </p>
+                          )}
                           <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
                             {app.profile_summary}
                           </p>
@@ -877,6 +949,193 @@ export function SuperAdminDashboardPage() {
               })}
             </div>
           )}
+        </section>
+      )}
+
+      {/* TAB BARU 3: PENCAIRAN DANA ESCROW */}
+      {activeTab === 'DISBURSEMENTS' && (
+        <section className="space-y-5">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Total Pengajuan</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+                {disbursementsData.summary.total}
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-status-amber-bg/40 p-4">
+              <p className="text-xs text-status-amber-text">Menunggu Pencairan</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-status-amber-text tabular-nums">
+                {disbursementsData.summary.pending}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Berhasil Dicairkan</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-status-success-text tabular-nums">
+                {disbursementsData.summary.disbursed}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs text-ink-muted">Total Nominal Dicairkan</p>
+              <p className="mt-1 font-mono text-xl font-bold text-brand tabular-nums">
+                {formatRupiah(disbursementsData.summary.total_disbursed_amount)}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Antrean Persetujuan Pencairan Dana Escrow
+                </h2>
+                <p className="text-xs text-ink-secondary">
+                  Verifikasi RAB pengadaan dan rekening resmi lembaga sebelum mencairkan dana dari
+                  Rekening Penampung Wakafin beserta unggah bukti transfer
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { key: 'ALL', label: 'Semua' },
+                  { key: 'PENDING', label: 'Menunggu' },
+                  { key: 'DISBURSED', label: 'Dicairkan' },
+                  { key: 'REJECTED', label: 'Ditolak' },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setDisbursementStatusFilter(f.key)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold cursor-pointer ${
+                      disbursementStatusFilter === f.key
+                        ? 'bg-brand text-white'
+                        : 'border border-border bg-surface-subtle text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+                <div className="h-28 animate-pulse rounded-xl bg-surface-muted" />
+              </div>
+            ) : disbursementsData.disbursements.length === 0 ? (
+              <p className="py-8 text-center text-sm text-ink-muted">
+                Tidak ada pengajuan pencairan dana pada filter status ini
+              </p>
+            ) : (
+              <div className="divide-y divide-border">
+                {disbursementsData.disbursements.map((d) => {
+                  const statusMeta =
+                    DISBURSEMENT_STATUS_META[d.status] || DISBURSEMENT_STATUS_META.PENDING;
+                  const isBusy = busyId === d.id;
+                  return (
+                    <article key={d.id} className="py-5 space-y-3">
+                      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                            <span className="font-mono text-sm font-bold text-brand tabular-nums">
+                              {formatRupiah(d.amount)}
+                            </span>
+                            <span className="text-xs text-ink-muted">
+                              · {formatDateTimeID(d.created_at)}
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-bold text-ink">
+                            {d.campaign?.title || 'Program Wakaf'}
+                          </h3>
+
+                          <p className="text-xs text-ink-secondary">
+                            Pemohon: <strong>{d.requested_by?.name || '-'}</strong> · Bank:{' '}
+                            <strong>{d.bank_name}</strong> · Rekening:{' '}
+                            <span className="font-mono font-semibold text-ink">
+                              {d.bank_account_number}
+                            </span>{' '}
+                            a.n. {d.bank_account_holder}
+                          </p>
+                          <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+                            {d.purpose}
+                          </p>
+                          {d.review_note && (
+                            <p className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
+                              <strong>Catatan Review:</strong> {d.review_note}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {d.campaign?.slug && (
+                            <Link
+                              to={`/campaigns/${d.campaign.slug}`}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                            >
+                              <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
+                              Lihat Program
+                            </Link>
+                          )}
+
+                          {d.transfer_proof_url && (
+                            <a
+                              href={d.transfer_proof_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                            >
+                              <FileText size={15} weight="bold" aria-hidden="true" />
+                              Lihat Bukti Transfer
+                            </a>
+                          )}
+
+                          {d.status === 'PENDING' && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setApproveDisbError('');
+                                  setApproveDisbTarget(d);
+                                }}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                              >
+                                <CheckCircle size={15} weight="bold" aria-hidden="true" />
+                                Setujui &amp; Unggah Bukti
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setRejectError('');
+                                  setRejectState({
+                                    type: 'REJECT_DISBURSEMENT',
+                                    targetId: d.id,
+                                    label: d.campaign?.title || 'Program Wakaf',
+                                    title: 'Tolak Pengajuan Pencairan Dana',
+                                    description: `Tuliskan alasan penolakan pencairan ${formatRupiah(d.amount)} agar lembaga Nazhir dapat melengkapi RAB atau rincian pengadaan`,
+                                  });
+                                }}
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                              >
+                                <XCircle size={15} weight="bold" aria-hidden="true" />
+                                Tolak
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
@@ -1289,6 +1548,18 @@ export function SuperAdminDashboardPage() {
         onCancel={() => {
           setRejectState(null);
           setRejectError('');
+        }}
+      />
+
+      <ApproveDisbursementModal
+        open={Boolean(approveDisbTarget)}
+        disbursement={approveDisbTarget}
+        loading={Boolean(approveDisbTarget && busyId === approveDisbTarget.id)}
+        error={approveDisbError}
+        onConfirm={handleApproveDisbursement}
+        onCancel={() => {
+          setApproveDisbTarget(null);
+          setApproveDisbError('');
         }}
       />
     </main>

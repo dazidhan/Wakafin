@@ -3,19 +3,24 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowSquareOut,
+  Bank,
   Check,
+  Clock,
   Copy,
+  FileText,
   MapPin,
   Phone,
   SealCheck,
   ShareNetwork,
   Users,
+  WarningCircle,
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaignDetail } from '../services/campaignApi.js';
 import { createDonationCheckout } from '../services/donationApi.js';
 import { fetchCampaignAnalytics } from '../services/transparencyApi.js';
+import { fetchCampaignDisbursements } from '../services/disbursementApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { openMidtransSnap } from '../utils/midtransSnap.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -34,6 +39,7 @@ import {
 } from '../utils/formatters.js';
 import {
   MIN_WAKAF_AMOUNT,
+  getCampaignPackages,
   formatWakafPortion,
   getEffectiveMinAmount,
 } from '../utils/calculator.js';
@@ -61,6 +67,7 @@ export function CampaignDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('OVERVIEW');
   const [calcMode, setCalcMode] = useState('CUSTOM');
+  const [selectedPackageIndex, setSelectedPackageIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [customAmount, setCustomAmount] = useState(MIN_WAKAF_AMOUNT);
   const [modalOpen, setModalOpen] = useState(false);
@@ -68,6 +75,7 @@ export function CampaignDetailPage() {
   const [checkoutError, setCheckoutError] = useState('');
   const [campaignAnalytics, setCampaignAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [escrowData, setEscrowData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
   // Short Polling 15 detik + Page Visibility API (PRD 4.3 & T11)
@@ -84,6 +92,9 @@ export function CampaignDetailPage() {
   useEffect(() => {
     let cancelled = false;
     setCampaignAnalytics(null);
+    setEscrowData(null);
+    setSelectedPackageIndex(0);
+    setQty(1);
     async function load() {
       setLoading(true);
       try {
@@ -137,6 +148,30 @@ export function CampaignDetailPage() {
     };
   }, [activeTab, campaign?.id, lastSyncedAt]);
 
+  // Muat ringkasan penyimpanan & pencairan Escrow publik untuk program yang sudah disetujui
+  useEffect(() => {
+    if (
+      !campaign?.id ||
+      campaign.status === 'MENUNGGU_PERSETUJUAN' ||
+      campaign.status === 'DITOLAK'
+    ) {
+      return undefined;
+    }
+    let cancelled = false;
+    async function loadEscrow() {
+      try {
+        const res = await fetchCampaignDisbursements(campaign.id);
+        if (!cancelled) setEscrowData(res);
+      } catch {
+        // Fallback aman: tampilkan kotak penjelasan Escrow tanpa riwayat
+      }
+    }
+    loadEscrow();
+    return () => {
+      cancelled = true;
+    };
+  }, [campaign?.id, campaign?.status, lastSyncedAt]);
+
   if (loading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -165,14 +200,23 @@ export function CampaignDetailPage() {
   }
 
   const effectiveStatus = milestonesData.campaign_status || campaign.status;
+  const isDraftPreview =
+    effectiveStatus === 'MENUNGGU_PERSETUJUAN' || effectiveStatus === 'DITOLAK';
   const persen = hitungPersen(campaign.collected_amount, campaign.target_amount);
   const sisaTarget =
     campaign.sisa_target !== undefined
       ? campaign.sisa_target
       : Math.max(0, Number(campaign.target_amount) - Number(campaign.collected_amount));
   const statusInfo = STATUS_META[effectiveStatus] || STATUS_META.PENGGALANGAN;
+  const packages = getCampaignPackages(campaign);
+  const activePackage = packages[selectedPackageIndex] || packages[0];
   const totalAmount =
-    calcMode === 'PACKAGE' ? qty * Number(campaign.unit_price || 0) : Number(customAmount || 0);
+    calcMode === 'PACKAGE'
+      ? qty * Number(activePackage?.price || campaign.unit_price || 0)
+      : Number(customAmount || 0);
+  const verifiedDisbursements = (escrowData?.disbursements || []).filter(
+    (d) => d.status === 'DISBURSED'
+  );
 
   const shareUrl =
     typeof window !== 'undefined'
@@ -239,12 +283,46 @@ export function CampaignDetailPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
-        to="/"
+        to={isDraftPreview ? (user?.role === 'SUPER_ADMIN' ? '/admin' : '/nazhir') : '/'}
         className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        Kembali ke Program Wakaf
+        {isDraftPreview
+          ? user?.role === 'SUPER_ADMIN'
+            ? 'Kembali ke Panel Super Admin'
+            : 'Kembali ke Panel Nazhir'
+          : 'Kembali ke Program Wakaf'}
       </Link>
+
+      {isDraftPreview && (
+        <div
+          role="status"
+          className={`mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5 text-sm ${
+            effectiveStatus === 'DITOLAK'
+              ? 'border-red-200 bg-danger-bg/70 text-danger'
+              : 'border-amber-200 bg-status-amber-bg/70 text-status-amber-text'
+          }`}
+        >
+          {effectiveStatus === 'DITOLAK' ? (
+            <WarningCircle size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <Clock size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+          )}
+          <div className="space-y-1">
+            <p className="font-bold">
+              {effectiveStatus === 'DITOLAK'
+                ? 'Mode Pratinjau Draf — Program Memerlukan Revisi'
+                : 'Mode Pratinjau Draf — Menunggu Persetujuan Super Admin'}
+            </p>
+            <p className="text-xs leading-relaxed text-ink-secondary">
+              {effectiveStatus === 'DITOLAK'
+                ? campaign.review_note ||
+                  'Program belum tampil di katalog publik, silakan perbaiki detail program di Panel Nazhir lalu ajukan ulang'
+                : 'Halaman ini hanya terlihat oleh pemilik lembaga Nazhir dan Super Admin pusat sebelum resmi ditayangkan ke publik'}
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -366,6 +444,95 @@ export function CampaignDetailPage() {
                 </p>
               </div>
 
+              {!isDraftPreview && (
+                <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+                  <div className="flex items-start gap-2.5">
+                    <Bank
+                      size={20}
+                      weight="fill"
+                      className="mt-0.5 shrink-0 text-brand"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h2 className="text-sm font-bold text-ink">
+                        Penyimpanan Aman &amp; Pencairan Dana (Escrow)
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+                        Seluruh dana wakaf disimpan terpisah di Rekening Penampung Resmi Wakafin dan
+                        hanya dicairkan ke rekening lembaga{' '}
+                        <strong>
+                          {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
+                        </strong>{' '}
+                        setelah pengajuan pengadaan disetujui Super Admin pusat
+                      </p>
+                    </div>
+                  </div>
+
+                  {escrowData?.summary && (
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      <div className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5">
+                        <p className="text-[11px] text-ink-muted">Terkumpul di Escrow</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
+                          {formatRupiah(escrowData.summary.collected_amount)}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-status-success-border bg-status-success-bg/50 px-3.5 py-2.5">
+                        <p className="text-[11px] text-status-success-text">Dicairkan ke Lembaga</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-status-success-text tabular-nums">
+                          {formatRupiah(escrowData.summary.total_disbursed)}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-brand-border bg-brand-soft/40 px-3.5 py-2.5">
+                        <p className="text-[11px] text-brand">Saldo Tersimpan di Escrow</p>
+                        <p className="mt-0.5 font-mono text-sm font-bold text-brand tabular-nums">
+                          {formatRupiah(escrowData.summary.available_escrow)}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {verifiedDisbursements.length > 0 && (
+                    <div className="border-t border-border pt-3 space-y-2.5">
+                      <p className="text-xs font-semibold text-ink">
+                        Riwayat Pencairan Terverifikasi ({verifiedDisbursements.length})
+                      </p>
+                      <ul className="space-y-2">
+                        {verifiedDisbursements.map((d) => (
+                          <li
+                            key={d.id}
+                            className="flex flex-col gap-2 rounded-lg border border-border bg-surface-subtle p-3 text-xs sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="space-y-0.5">
+                              <p className="font-semibold text-ink">{d.purpose}</p>
+                              <p className="text-ink-muted">
+                                {d.bank_name} ({d.bank_account_number}) a.n.{' '}
+                                {d.bank_account_holder} · {formatDateID(d.reviewed_at || d.created_at)}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="font-mono font-bold text-status-success-text tabular-nums">
+                                {formatRupiah(d.amount)}
+                              </span>
+                              {d.transfer_proof_url && (
+                                <a
+                                  href={d.transfer_proof_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                                >
+                                  <FileText size={14} aria-hidden="true" />
+                                  Bukti Transfer
+                                </a>
+                              )}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
+              )}
+
               {Array.isArray(campaign.recent_donors) && campaign.recent_donors.length > 0 && (
                 <section className="rounded-lg border border-border bg-surface p-5">
                   <h2 className="flex items-center gap-2 text-base font-bold text-ink">
@@ -385,8 +552,8 @@ export function CampaignDetailPage() {
                               amount: donor.amount,
                               packageQty: donor.package_qty,
                               unitPrice: campaign.unit_price,
-                              unitName: campaign.unit_name,
-                              compact: true,
+                              unitName: donor.package_label || campaign.unit_name,
+                              compact: !donor.package_label,
                             })}{' '}
                             · {formatDateID(donor.paid_at)}
                           </p>
@@ -489,6 +656,8 @@ export function CampaignDetailPage() {
             campaign={{ ...campaign, status: effectiveStatus }}
             mode={calcMode}
             onChangeMode={setCalcMode}
+            selectedPackageIndex={selectedPackageIndex}
+            onChangePackageIndex={setSelectedPackageIndex}
             qty={qty}
             onChangeQty={setQty}
             customAmount={customAmount}
@@ -504,6 +673,8 @@ export function CampaignDetailPage() {
         onClose={() => setModalOpen(false)}
         campaign={campaign}
         mode={calcMode}
+        packageIndex={selectedPackageIndex}
+        packageLabel={activePackage?.name || campaign.unit_name}
         packageQty={calcMode === 'PACKAGE' ? qty : null}
         totalAmount={totalAmount}
         wakifName={user?.name || 'Wakif'}

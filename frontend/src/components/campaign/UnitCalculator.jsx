@@ -10,6 +10,7 @@ import {
 import { formatRupiah, STATUS_META } from '../../utils/formatters.js';
 import {
   QUICK_WAKAF_AMOUNTS,
+  getCampaignPackages,
   calculateMaxPackages,
   clampPackageQty,
   calculateTotalAmount,
@@ -24,6 +25,8 @@ export function UnitCalculator({
   campaign,
   mode = 'CUSTOM',
   onChangeMode,
+  selectedPackageIndex = 0,
+  onChangePackageIndex,
   qty,
   onChangeQty,
   customAmount,
@@ -35,7 +38,13 @@ export function UnitCalculator({
     campaign.sisa_target !== undefined
       ? Number(campaign.sisa_target)
       : Math.max(0, Number(campaign.target_amount) - Number(campaign.collected_amount));
-  const unitPrice = Number(campaign.unit_price || 0);
+  const packages = getCampaignPackages(campaign);
+  const safePackageIndex =
+    selectedPackageIndex >= 0 && selectedPackageIndex < packages.length ? selectedPackageIndex : 0;
+  const activePackage = packages[safePackageIndex] || packages[0];
+  const unitPrice = Number(activePackage?.price || campaign.unit_price || 0);
+  const activeUnitName = activePackage?.name || campaign.unit_name || 'Paket Wakaf';
+  const lowestPackagePrice = Math.min(...packages.map((p) => Number(p.price || 0)).filter((p) => p > 0), unitPrice || 0);
   const maxPackages = calculateMaxPackages(sisaTarget, unitPrice);
   const isOpen = campaign.status === 'PENGGALANGAN' && sisaTarget > 0;
 
@@ -45,7 +54,7 @@ export function UnitCalculator({
   const effectiveMin = getEffectiveMinAmount(sisaTarget);
   const customCheck = validateCustomAmount(customAmount, sisaTarget);
   const activeTotal = mode === 'PACKAGE' ? packageTotal : Number(customAmount || 0);
-  const equivalence = calculateUnitEquivalence(activeTotal, unitPrice);
+  const equivalence = calculateUnitEquivalence(activeTotal, Number(packages[0]?.price || unitPrice));
 
   const canProceed =
     isOpen && (mode === 'PACKAGE' ? maxPackages > 0 && safeQty >= 1 : customCheck.valid);
@@ -66,12 +75,16 @@ export function UnitCalculator({
     if (mode === 'PACKAGE') {
       onProceed({
         mode: 'PACKAGE',
+        packageIndex: safePackageIndex,
+        packageLabel: activeUnitName,
         packageQty: safeQty,
         totalAmount: packageTotal,
       });
     } else {
       onProceed({
         mode: 'CUSTOM',
+        packageIndex: 0,
+        packageLabel: null,
         packageQty: null,
         totalAmount: Number(customAmount),
       });
@@ -92,12 +105,25 @@ export function UnitCalculator({
       </div>
 
       <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-        1 paket senilai{' '}
-        <strong className="font-mono text-brand tabular-nums">
-          {formatRupiah(unitPrice)}
-        </strong>{' '}
-        setara <strong>{campaign.unit_name}</strong> — patungan mulai{' '}
-        <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
+        {packages.length > 1 ? (
+          <>
+            Tersedia <strong>{packages.length} opsi paket aset</strong> mulai{' '}
+            <strong className="font-mono text-brand tabular-nums">
+              {formatRupiah(lowestPackagePrice)}
+            </strong>{' '}
+            — atau patungan mulai{' '}
+            <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
+          </>
+        ) : (
+          <>
+            1 paket senilai{' '}
+            <strong className="font-mono text-brand tabular-nums">
+              {formatRupiah(unitPrice)}
+            </strong>{' '}
+            setara <strong>{activeUnitName}</strong> — patungan mulai{' '}
+            <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
+          </>
+        )}
       </p>
 
       {!isOpen ? (
@@ -223,59 +249,109 @@ export function UnitCalculator({
                 )}
               </div>
             </div>
-          ) : maxPackages <= 0 ? (
-            <div className="mt-4 rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-2.5">
-              <p>
-                Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) saat ini di bawah harga 1 paket
-                penuh ({formatRupiah(unitPrice)})
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onChangeCustomAmount?.(sisaTarget);
-                  onChangeMode?.('CUSTOM');
-                }}
-                className="inline-flex min-h-10 items-center justify-center rounded-md border border-brand bg-surface px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
-              >
-                Gunakan Mode Nominal Bebas
-              </button>
-            </div>
           ) : (
-            <div className="mt-4">
-              <label htmlFor="wakaf-qty-input" className="block text-xs font-semibold text-ink">
-                Jumlah Paket Aset
-              </label>
-              <div className="mt-2 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStep(-1)}
-                  disabled={safeQty <= 1}
-                  aria-label="Kurangi jumlah paket"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
-                >
-                  <Minus size={16} weight="bold" aria-hidden="true" />
-                </button>
+            <div className="mt-4 space-y-4">
+              {packages.length > 1 && (
+                <div>
+                  <p className="text-xs font-semibold text-ink">Pilih Opsi Paket Aset</p>
+                  <div className="mt-2 space-y-2" role="radiogroup" aria-label="Opsi Paket Aset">
+                    {packages.map((pkg, idx) => {
+                      const isSelected = idx === safePackageIndex;
+                      const pkgMax = calculateMaxPackages(sisaTarget, pkg.price);
+                      const isAffordable = pkgMax >= 1;
+                      return (
+                        <button
+                          key={pkg.id || idx}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            onChangePackageIndex?.(idx);
+                            if (pkgMax >= 1 && qty > pkgMax) {
+                              onChangeQty?.(pkgMax);
+                            } else if (pkgMax >= 1 && qty < 1) {
+                              onChangeQty?.(1);
+                            }
+                          }}
+                          className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'border-brand bg-brand-soft/70 ring-1 ring-brand/25'
+                              : 'border-border bg-surface hover:bg-surface-subtle'
+                          } ${!isAffordable ? 'opacity-65' : ''}`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-ink truncate">{pkg.name}</p>
+                            <p className="text-[11px] text-ink-muted">
+                              {isAffordable
+                                ? `Tersedia hingga ${pkgMax} paket`
+                                : 'Melebihi sisa kebutuhan dana'}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-mono text-xs font-bold text-brand tabular-nums">
+                            {formatRupiah(pkg.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-                <input
-                  id="wakaf-qty-input"
-                  type="number"
-                  min={1}
-                  max={maxPackages}
-                  value={safeQty}
-                  onChange={(e) => onChangeQty(clampPackageQty(e.target.value, maxPackages))}
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-center font-mono text-base font-semibold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                />
+              {maxPackages <= 0 ? (
+                <div className="rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-2.5">
+                  <p>
+                    Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) saat ini di bawah harga 1 paket{' '}
+                    <strong>{activeUnitName}</strong> ({formatRupiah(unitPrice)})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeCustomAmount?.(sisaTarget);
+                      onChangeMode?.('CUSTOM');
+                    }}
+                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-brand bg-surface px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
+                  >
+                    Gunakan Mode Nominal Bebas
+                  </button>
+                </div>
+              ) : (
+                <div>
+                  <label htmlFor="wakaf-qty-input" className="block text-xs font-semibold text-ink">
+                    Jumlah Paket ({activeUnitName})
+                  </label>
+                  <div className="mt-2 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleStep(-1)}
+                      disabled={safeQty <= 1}
+                      aria-label="Kurangi jumlah paket"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                    >
+                      <Minus size={16} weight="bold" aria-hidden="true" />
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleStep(1)}
-                  disabled={safeQty >= maxPackages}
-                  aria-label="Tambah jumlah paket"
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
-                >
-                  <Plus size={16} weight="bold" aria-hidden="true" />
-                </button>
-              </div>
+                    <input
+                      id="wakaf-qty-input"
+                      type="number"
+                      min={1}
+                      max={maxPackages}
+                      value={safeQty}
+                      onChange={(e) => onChangeQty(clampPackageQty(e.target.value, maxPackages))}
+                      className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-center font-mono text-base font-semibold text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => handleStep(1)}
+                      disabled={safeQty >= maxPackages}
+                      aria-label="Tambah jumlah paket"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink hover:bg-surface-subtle disabled:opacity-40 cursor-pointer"
+                    >
+                      <Plus size={16} weight="bold" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -289,18 +365,22 @@ export function UnitCalculator({
             <p className="mt-1 text-xs text-ink-secondary">
               {mode === 'PACKAGE' ? (
                 <>
-                  Setara <strong>{safeQty} × {campaign.unit_name}</strong>
+                  Setara <strong>{safeQty} × {activeUnitName}</strong>
                 </>
-              ) : activeTotal > 0 && unitPrice > 0 ? (
+              ) : activeTotal > 0 && Number(packages[0]?.price || unitPrice) > 0 ? (
                 <>
                   Patungan setara{' '}
                   <strong className="font-mono tabular-nums">
                     {equivalence.formattedRatio} paket
                   </strong>{' '}
-                  ({equivalence.formattedPercent} dari <strong>{campaign.unit_name}</strong>)
+                  ({equivalence.formattedPercent} dari{' '}
+                  <strong>{packages[0]?.name || campaign.unit_name}</strong>)
                 </>
               ) : (
-                <>Kontribusi patungan untuk <strong>{campaign.unit_name}</strong></>
+                <>
+                  Kontribusi patungan untuk{' '}
+                  <strong>{packages[0]?.name || campaign.unit_name}</strong>
+                </>
               )}
             </p>
           </div>

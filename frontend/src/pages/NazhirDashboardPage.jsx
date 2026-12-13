@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  ArrowSquareOut,
+  Bank,
   Plus,
   PencilSimple,
   Trash,
@@ -10,6 +13,7 @@ import {
   FlagCheckered,
   ClockCountdown,
   DownloadSimple,
+  FileText,
   PaperPlaneTilt,
   Clock,
 } from '@phosphor-icons/react';
@@ -27,20 +31,36 @@ import {
   updateCampaignStatus,
   fetchAnalyticsSummary,
 } from '../services/transparencyApi.js';
+import {
+  fetchMyDisbursements,
+  requestCampaignDisbursement,
+} from '../services/disbursementApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CampaignFormModal } from '../components/nazhir/CampaignFormModal.jsx';
 import { ExpenseFormModal } from '../components/nazhir/ExpenseFormModal.jsx';
 import { MilestoneFormModal } from '../components/nazhir/MilestoneFormModal.jsx';
 import { DeadlineActionModal } from '../components/nazhir/DeadlineActionModal.jsx';
+import { DisbursementRequestModal } from '../components/nazhir/DisbursementRequestModal.jsx';
 import { AnalyticsCharts } from '../components/nazhir/AnalyticsCharts.jsx';
 import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
-import { formatDateID, formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
+import {
+  DISBURSEMENT_STATUS_META,
+  formatDateID,
+  formatDateTimeID,
+  formatRupiah,
+  hitungPersen,
+  STATUS_META,
+} from '../utils/formatters.js';
 import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
 
 export function NazhirDashboardPage() {
   const { user } = useAuth();
   const [campaigns, setCampaigns] = useState([]);
   const [analytics, setAnalytics] = useState(null);
+  const [disbursementsData, setDisbursementsData] = useState({
+    summary: { total: 0, pending: 0, disbursed: 0, rejected: 0, total_disbursed_amount: 0 },
+    disbursements: [],
+  });
   const [loading, setLoading] = useState(true);
 
   const [campaignModalOpen, setCampaignModalOpen] = useState(false);
@@ -48,6 +68,7 @@ export function NazhirDashboardPage() {
   const [expenseTarget, setExpenseTarget] = useState(null);
   const [milestoneTarget, setMilestoneTarget] = useState(null);
   const [deadlineTarget, setDeadlineTarget] = useState(null);
+  const [disbursementTarget, setDisbursementTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [resubmittingId, setResubmittingId] = useState(null);
@@ -59,9 +80,17 @@ export function NazhirDashboardPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [list, summary] = await Promise.all([fetchMyCampaigns(), fetchAnalyticsSummary()]);
+      const [list, summary, disbData] = await Promise.all([
+        fetchMyCampaigns(),
+        fetchAnalyticsSummary(),
+        fetchMyDisbursements().catch(() => ({
+          summary: { total: 0, pending: 0, disbursed: 0, rejected: 0, total_disbursed_amount: 0 },
+          disbursements: [],
+        })),
+      ]);
       setCampaigns(list);
       setAnalytics(summary);
+      setDisbursementsData(disbData);
     } catch (err) {
       setBannerMsg({
         type: 'error',
@@ -212,6 +241,24 @@ export function NazhirDashboardPage() {
     }
   };
 
+  const handleSubmitDisbursement = async (campaignId, payload) => {
+    setSubmitting(true);
+    setModalError('');
+    try {
+      await requestCampaignDisbursement(campaignId, payload);
+      setDisbursementTarget(null);
+      setBannerMsg({
+        type: 'success',
+        text: 'Pengajuan pencairan dana Escrow berhasil dikirim dan menunggu persetujuan Super Admin',
+      });
+      await loadAll();
+    } catch (err) {
+      setModalError(extractErrorMessage(err, 'Gagal mengajukan pencairan dana Escrow'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
       <section className="rounded-lg border border-border bg-surface p-6">
@@ -310,8 +357,19 @@ export function NazhirDashboardPage() {
                           {persen}% · {formatRupiah(item.collected_amount)} /{' '}
                           {formatRupiah(item.target_amount)}
                         </span>
+                        {Array.isArray(item.unit_packages) && item.unit_packages.length > 1 && (
+                          <span className="rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+                            {item.unit_packages.length} opsi paket
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-1 font-semibold text-ink">{item.title}</p>
+                      <Link
+                        to={`/campaigns/${item.slug}`}
+                        className="mt-1 inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand hover:underline transition-colors"
+                      >
+                        <span>{item.title}</span>
+                        <ArrowSquareOut size={14} className="shrink-0 text-brand" aria-hidden="true" />
+                      </Link>
                     </div>
                   </div>
 
@@ -337,6 +395,14 @@ export function NazhirDashboardPage() {
                   )}
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      to={`/campaigns/${item.slug}`}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:text-brand transition-colors"
+                    >
+                      <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
+                      {isUnapproved ? 'Pratinjau Draf' : 'Lihat Detail'}
+                    </Link>
+
                     {item.status === 'DITOLAK' && (
                       <button
                         type="button"
@@ -348,6 +414,26 @@ export function NazhirDashboardPage() {
                         {resubmittingId === item.id ? 'Mengajukan...' : 'Ajukan Ulang'}
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      disabled={isUnapproved || Number(item.collected_amount || 0) < 10000}
+                      title={
+                        isUnapproved
+                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          : Number(item.collected_amount || 0) < 10000
+                            ? 'Belum ada dana wakaf terkumpul untuk dicairkan'
+                            : 'Ajukan pencairan dana Escrow ke rekening lembaga'
+                      }
+                      onClick={() => {
+                        setModalError('');
+                        setDisbursementTarget(item);
+                      }}
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-status-success-border bg-status-success-bg/70 px-3 text-xs font-semibold text-status-success-text hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                    >
+                      <Bank size={15} weight="bold" aria-hidden="true" />
+                      Ajukan Pencairan
+                    </button>
 
                     <button
                       type="button"
@@ -432,6 +518,97 @@ export function NazhirDashboardPage() {
         )}
       </section>
 
+      <section className="rounded-lg border border-border bg-surface p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
+              <Bank size={20} className="text-brand" aria-hidden="true" />
+              Riwayat Pencairan Dana Escrow ({disbursementsData.disbursements.length})
+            </h2>
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Total telah dicairkan ke rekening resmi lembaga:{' '}
+              <strong className="font-mono text-status-success-text tabular-nums">
+                {formatRupiah(disbursementsData.summary?.total_disbursed_amount || 0)}
+              </strong>{' '}
+              · Menunggu persetujuan:{' '}
+              <strong className="font-mono text-ink tabular-nums">
+                {disbursementsData.summary?.pending || 0}
+              </strong>
+            </p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="h-20 animate-pulse rounded-md bg-surface-muted" />
+        ) : disbursementsData.disbursements.length === 0 ? (
+          <p className="text-sm text-ink-muted">
+            Belum ada pengajuan pencairan dana, klik <strong>Ajukan Pencairan</strong> pada program
+            yang sudah menghimpun dana
+          </p>
+        ) : (
+          <div className="divide-y divide-border">
+            {disbursementsData.disbursements.map((d) => {
+              const statusMeta =
+                DISBURSEMENT_STATUS_META[d.status] || DISBURSEMENT_STATUS_META.PENDING;
+              return (
+                <article
+                  key={d.id}
+                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusMeta.badgeClass}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                      <span className="font-mono text-sm font-bold text-brand tabular-nums">
+                        {formatRupiah(d.amount)}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        · {formatDateTimeID(d.created_at)}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-ink">
+                      {d.campaign?.title || 'Program Wakaf'}
+                    </p>
+                    <p className="text-xs text-ink-secondary">{d.purpose}</p>
+                    <p className="text-xs text-ink-muted">
+                      Rekening tujuan: {d.bank_name} ·{' '}
+                      <span className="font-mono">{d.bank_account_number}</span> a.n.{' '}
+                      {d.bank_account_holder}
+                    </p>
+                    {d.review_note && (
+                      <p
+                        className={`rounded-md border px-3 py-2 text-xs ${
+                          d.status === 'REJECTED'
+                            ? 'border-red-200 bg-danger-bg/60 text-danger'
+                            : 'border-border bg-surface-subtle text-ink-secondary'
+                        }`}
+                      >
+                        <strong>Catatan Pusat:</strong> {d.review_note}
+                      </p>
+                    )}
+                  </div>
+
+                  {d.transfer_proof_url && (
+                    <a
+                      href={d.transfer_proof_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                    >
+                      <FileText size={15} weight="bold" aria-hidden="true" />
+                      Lihat Bukti Transfer
+                    </a>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <CampaignFormModal
         isOpen={campaignModalOpen}
         onClose={() => setCampaignModalOpen(false)}
@@ -464,6 +641,15 @@ export function NazhirDashboardPage() {
         onClose={() => setDeadlineTarget(null)}
         campaign={deadlineTarget}
         onSubmit={handleSubmitDeadline}
+        submitting={submitting}
+        error={modalError}
+      />
+
+      <DisbursementRequestModal
+        isOpen={Boolean(disbursementTarget)}
+        onClose={() => setDisbursementTarget(null)}
+        campaign={disbursementTarget}
+        onSubmit={handleSubmitDisbursement}
         submitting={submitting}
         error={modalError}
       />
