@@ -12,6 +12,7 @@
   --color-surface: #ffffff;
   --color-surface-subtle: #faf7f0;
   --color-surface-muted: #f2ece0;
+  --color-surface-bento: #efeae0;
   --color-border: #e6dfd1;
 
   --color-ink: #1c1917;
@@ -28,6 +29,7 @@
   --color-status-teal-text: #0f4c5c;
   --color-danger: #b91c1c;
   --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
 
   /* Typography — Humanist Display + Clean Body (Mono reserved strictly for technical codes) */
   --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;

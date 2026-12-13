@@ -7,8 +7,8 @@ import {
   Info,
   MagnifyingGlass,
   MapPin,
-  ShieldCheck,
   Sparkle,
+  Users,
   X,
 } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
@@ -215,11 +215,11 @@ export function HomePage() {
 
             <div className="lg:pl-6">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                <ShieldCheck size={17} weight="duotone" className="text-status-success-text" aria-hidden="true" />
-                <span>Transparansi Laporan</span>
+                <Users size={17} weight="duotone" className="text-brand" aria-hidden="true" />
+                <span>Partisipasi Pewakif</span>
               </div>
-              <p className="mt-2 font-display text-2xl font-bold text-status-success-text tabular-nums sm:text-[28px]">
-                100% Terbuka
+              <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums sm:text-[28px]">
+                {totalWakifCount} Pewakif
               </p>
             </div>
           </div>
@@ -235,7 +235,7 @@ export function HomePage() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-[34px] leading-tight">
-                Program Pilihan untuk Anda
+                Jelajahi Program Wakaf
               </h2>
               <p className="mt-2 max-w-[54ch] text-base text-ink-secondary">
                 Pilih program wakaf yang ingin Anda dukung hari ini. Mulai dari Rp 10.000 atau
@@ -350,17 +350,17 @@ export function HomePage() {
       {/* 6. Cerita & Doa Para Wakif (Speech-Bubble Auto-Slider) */}
       <WakifTestimonialSlider stories={displayStories} totalWakifCount={totalWakifCount} />
 
-      {/* 7. Warm Editorial CTA Banner */}
-      <section className="bg-surface py-12 sm:py-14">
+      {/* 7. Warm Editorial Closing Band */}
+      <section className="border-t border-brand-border/50 bg-brand-soft/60 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-brand-soft p-7 sm:p-10 shadow-[var(--shadow-soft)] ring-1 ring-brand-border/60 lg:flex lg:items-center lg:justify-between lg:gap-8">
+          <div className="lg:flex lg:items-center lg:justify-between lg:gap-10">
             <div className="max-w-xl">
               <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-[34px] leading-tight">
                 Kebaikan besar selalu berawal dari satu langkah ringan
               </h2>
               <p className="mt-3 text-base leading-relaxed text-ink-secondary">
                 Mulai berwakaf dari Rp 10.000, terima sertifikat digital seketika, dan pantau
-                langsung manfaatnya bersama ribuan pewakif lainnya
+                langsung manfaatnya bersama para pewakif lainnya
               </p>
             </div>
 

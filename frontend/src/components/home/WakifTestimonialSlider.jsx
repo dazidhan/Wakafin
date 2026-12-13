@@ -95,7 +95,7 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
       aria-label="Cerita dan Doa Para Wakif"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Editorial Header (Reference Image 2) */}
+        {/* Centered Editorial Header */}
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[42px] leading-[1.12]">
             Cerita &amp; doa tulus
@@ -204,23 +204,29 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
                             &ldquo;{story.quote}&rdquo;
                           </blockquote>
 
-                          {/* Opsi 1 Footer inside Speech Bubble: Verified Wakif + Program Link */}
+                          {/* Footer inside Speech Bubble: Verified Wakif (live only) + Program Link */}
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3.5">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-success-text">
-                              <SealCheck size={15} weight="fill" aria-hidden="true" />
-                              Wakif Terverifikasi
-                            </span>
+                            {story.paidAt ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-success-text">
+                                <SealCheck size={15} weight="fill" aria-hidden="true" />
+                                Wakif Terverifikasi
+                              </span>
+                            ) : (
+                              <span className="text-xs font-medium text-ink-muted">
+                                Inspirasi Wakaf
+                              </span>
+                            )}
                             {story.campaignSlug ? (
                               <Link
                                 to={`/campaigns/${story.campaignSlug}`}
-                                className="max-w-[200px] truncate rounded-full bg-brand-soft px-3 py-1 text-[11px] font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                                className="max-w-[200px] truncate text-xs font-semibold text-brand hover:underline"
                                 title={story.program}
                               >
                                 {story.program}
                               </Link>
                             ) : (
                               <span
-                                className="max-w-[200px] truncate rounded-full bg-brand-soft px-3 py-1 text-[11px] font-semibold text-brand"
+                                className="max-w-[200px] truncate text-xs font-medium text-ink-secondary"
                                 title={story.program}
                               >
                                 {story.program}

@@ -3,14 +3,10 @@ import { ArrowRight } from '@phosphor-icons/react';
 
 export function WhyWakafinBento() {
   return (
-    <section id="mengapa-wakafin" className="bg-[#EFEAE0] py-14 sm:py-16">
+    <section id="mengapa-wakafin" className="bg-surface-bento py-14 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Two-Tone Editorial Header (Opsi 1) */}
         <div className="mx-auto max-w-2xl text-center">
-          {/* <span className="inline-flex items-center rounded-full bg-surface px-4 py-1.5 text-xs font-semibold text-brand ring-1 ring-brand-border/70 shadow-2xs">
-            Mengapa Wakafin
-          </span> */}
-          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl lg:text-[42px] leading-[1.1]">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-[42px] leading-[1.1]">
             <span className="block text-ink">Berwakaf lebih tenang,</span>
             <span className="block text-brand">amanah dari akad hingga manfaat</span>
           </h2>
@@ -20,7 +16,7 @@ export function WhyWakafinBento() {
           </p>
         </div>
 
-        {/* Asymmetric 6-Card Bento Grid — Dense, Bold 3D Scale (Reference Image 2) */}
+        {/* Asymmetric 6-Card Bento Grid */}
         <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-12">
           {/* Card 1: Tall Left — Akad Jelas & Sertifikat Resmi */}
           <article className="group flex flex-col justify-between overflow-hidden rounded-[24px] bg-surface p-6 sm:p-7 shadow-[var(--shadow-soft)] ring-1 ring-border/45 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] md:col-span-4 md:row-span-2">

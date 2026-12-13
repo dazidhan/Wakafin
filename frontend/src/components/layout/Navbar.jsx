@@ -138,7 +138,10 @@ export function Navbar() {
                     <span className="max-w-[128px] truncate text-sm font-medium text-ink">
                       {user?.name}
                     </span>
-                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand whitespace-nowrap">
+                    <span className="text-xs text-ink-muted" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="shrink-0 text-xs font-semibold text-brand whitespace-nowrap">
                       {roleText}
                     </span>
                     <CaretDown
@@ -273,7 +276,7 @@ export function Navbar() {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={menuOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink lg:hidden hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink lg:hidden hover:bg-surface-subtle cursor-pointer"
           >
             {menuOpen ? <X size={22} /> : <List size={22} />}
           </button>
@@ -286,28 +289,28 @@ export function Navbar() {
                 to="/"
                 end
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Program Wakaf
               </NavLink>
               <NavLink
                 to="/peta-program"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Peta Program
               </NavLink>
               <NavLink
                 to="/tentang-kami"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Tentang Kami
               </NavLink>
               <NavLink
                 to="/verify"
                 onClick={() => setMenuOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
               >
                 Verifikasi Sertifikat
               </NavLink>
@@ -318,7 +321,7 @@ export function Navbar() {
                     <NavLink
                       to="/admin"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                     >
                       Panel Admin
                     </NavLink>
@@ -327,7 +330,7 @@ export function Navbar() {
                     <NavLink
                       to="/nazhir"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                     >
                       Panel Nazhir
                     </NavLink>
@@ -335,7 +338,7 @@ export function Navbar() {
                   <NavLink
                     to="/dashboard"
                     onClick={() => setMenuOpen(false)}
-                    className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+                    className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                   >
                     Wakaf Saya
                   </NavLink>
@@ -343,7 +346,7 @@ export function Navbar() {
                     <NavLink
                       to="/ajukan-nazhir"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-brand hover:bg-brand-soft/50"
+                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium text-brand hover:bg-brand-soft/50"
                     >
                       Daftar Jadi Nazhir
                     </NavLink>
@@ -360,7 +363,7 @@ export function Navbar() {
                         setMenuOpen(false);
                         setProfileOpen(true);
                       }}
-                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-brand-border bg-brand-soft/60 text-sm font-semibold text-brand cursor-pointer"
+                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-brand-border bg-brand-soft/60 text-sm font-semibold text-brand cursor-pointer"
                     >
                       <GearSix size={16} aria-hidden="true" />
                       Pengaturan Akun
@@ -368,7 +371,7 @@ export function Navbar() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-red-200 text-sm font-semibold text-danger hover:bg-danger-bg cursor-pointer"
+                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger-border text-sm font-semibold text-danger hover:bg-danger-bg cursor-pointer"
                     >
                       <SignOut size={16} />
                       Keluar ({user?.name})
@@ -379,14 +382,14 @@ export function Navbar() {
                     <Link
                       to="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 w-full items-center justify-center rounded-md border border-border text-sm font-medium text-ink"
+                      className="flex min-h-11 w-full items-center justify-center rounded-xl border border-border text-sm font-medium text-ink"
                     >
                       Masuk
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setMenuOpen(false)}
-                      className="flex min-h-11 w-full items-center justify-center rounded-md bg-brand text-sm font-semibold text-white"
+                      className="flex min-h-11 w-full items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white"
                     >
                       Daftar Akun
                     </Link>

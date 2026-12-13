@@ -127,13 +127,11 @@ export function HeroMomentArch() {
 
         {/* Centered Airy Editorial Copy & Single Pill CTA Nestled Inside the Arch */}
         <div className="relative z-20 mx-auto mt-7 md:mt-5 lg:-mt-[100px] max-w-lg text-center">
-          <span className="inline-flex items-center rounded-full bg-surface-subtle px-3.5 py-1 text-[11px] font-medium text-ink-secondary">
-            Jejak Kebaikan Nusantara
-          </span>
+          <p className="text-xs font-semibold text-brand">Jejak Kebaikan Nusantara</p>
 
-          <h1 className="mt-3.5 text-3xl font-semibold tracking-tight leading-[1.15] sm:text-[34px] lg:text-[38px]">
+          <h1 className="mt-2.5 text-3xl font-bold tracking-tight leading-[1.15] sm:text-[34px] lg:text-[38px]">
             <span className="block text-ink">Wujudkan wakaf nyata</span>
-            <span className="block text-[#9B958C]">yang manfaatnya abadi</span>
+            <span className="block text-ink-secondary">yang manfaatnya abadi</span>
           </h1>
 
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-secondary sm:text-[15px]">

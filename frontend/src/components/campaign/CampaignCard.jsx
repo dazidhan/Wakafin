@@ -59,19 +59,20 @@ export function CampaignCard({ campaign }) {
           {campaign.description}
         </p>
 
-        <div className="mt-4 rounded-xl bg-surface-subtle px-3.5 py-2.5 text-xs text-ink-secondary">
-          <span className="font-semibold text-brand tabular-nums">
-            {formatRupiah(campaign.unit_price)}
-          </span>{' '}
-          setara <span className="font-semibold text-ink">{campaign.unit_name}</span>
-        </div>
+        <div className="mt-auto pt-4">
+          <p className="border-t border-border/60 pt-3 text-xs text-ink-secondary">
+            Mulai{' '}
+            <span className="font-semibold text-brand tabular-nums">
+              {formatRupiah(campaign.unit_price)}
+            </span>{' '}
+            setara <span className="font-medium text-ink">{campaign.unit_name}</span>
+          </p>
 
-        <div className="mt-auto pt-5">
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="mt-3.5 flex items-baseline justify-between gap-2">
             <span className="font-display text-lg font-bold text-ink tabular-nums">
               {formatRupiah(campaign.collected_amount)}
             </span>
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand tabular-nums">
+            <span className="font-display text-sm font-bold text-brand tabular-nums">
               {persen}%
             </span>
           </div>
