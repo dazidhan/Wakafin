@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { UserPlus, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { extractErrorMessage } from '../services/api.js';
 import { INDONESIA_PROVINCES } from '../utils/provinces.js';
+import { getHomeRouteForRole } from '../utils/authRedirect.js';
 
 export function RegisterPage() {
-  const { register } = useAuth();
+  const { register, user: currentUser, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -19,12 +20,16 @@ export function RegisterPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  if (!isLoading && isAuthenticated && currentUser) {
+    return <Navigate to={getHomeRouteForRole(currentUser.role)} replace />;
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
     if (form.password.length < 8) {
-      setError('Password minimal 8 karakter');
+      setError('Kata sandi minimal 8 karakter');
       return;
     }
 
@@ -33,7 +38,7 @@ export function RegisterPage() {
       await register(form);
       navigate('/dashboard', { replace: true });
     } catch (err) {
-      setError(extractErrorMessage(err, 'Registrasi gagal, periksa kembali data Anda'));
+      setError(extractErrorMessage(err, 'Pendaftaran gagal. Periksa kembali data Anda'));
     } finally {
       setSubmitting(false);
     }
@@ -44,7 +49,8 @@ export function RegisterPage() {
       <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight text-ink">Daftar Akun Wakif</h1>
         <p className="mt-1.5 text-sm text-ink-secondary">
-          Satu langkah singkat untuk mulai berwakaf dan menerima Sertifikat Ikrar Wakaf Digital
+          Buat akun untuk mulai berwakaf, memantau penyaluran dana, dan menerima Sertifikat Ikrar
+          Wakaf Digital
         </p>
 
         {error && (
@@ -60,7 +66,7 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
           <div className="space-y-1.5">
             <label htmlFor="reg-name" className="block text-sm font-semibold text-ink">
-              Nama Lengkap (untuk Sertifikat Ikrar)
+              Nama Lengkap
             </label>
             <input
               id="reg-name"
@@ -71,6 +77,9 @@ export function RegisterPage() {
               placeholder="Contoh: Ahmad Fauzi"
               className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
+            <p className="text-xs text-ink-muted">
+              Nama ini akan tercantum pada Sertifikat Ikrar Wakaf Digital Anda
+            </p>
           </div>
 
           <div className="space-y-1.5">
@@ -91,7 +100,7 @@ export function RegisterPage() {
 
           <div className="space-y-1.5">
             <label htmlFor="reg-password" className="block text-sm font-semibold text-ink">
-              Password
+              Kata Sandi
             </label>
             <input
               id="reg-password"

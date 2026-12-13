@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import {
   ArrowRight,
   CheckCircle,
@@ -53,6 +54,16 @@ const EASY_STEPS = [
 ];
 
 export function AboutPage() {
+  const { user, isAuthenticated } = useAuth();
+
+  const roleCta = !isAuthenticated
+    ? { to: '/register', label: 'Daftar Akun Wakif' }
+    : user?.role === 'WAKIF'
+      ? { to: '/ajukan-nazhir', label: 'Daftar Jadi Nazhir' }
+      : user?.role === 'SUPER_ADMIN'
+        ? { to: '/admin', label: 'Buka Panel Admin' }
+        : { to: '/nazhir', label: 'Buka Panel Nazhir' };
+
   return (
     <main>
       {/* Header Editorial */}
@@ -89,11 +100,11 @@ export function AboutPage() {
               Verifikasi Sertifikat
             </Link>
             <Link
-              to="/ajukan-nazhir"
+              to={roleCta.to}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-border bg-brand-soft px-5 text-sm font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
             >
               <ShieldCheck size={17} weight="bold" aria-hidden="true" />
-              Daftar Jadi Nazhir
+              {roleCta.label}
             </Link>
           </div>
         </div>

@@ -23,6 +23,7 @@ import { fetchCampaignAnalytics } from '../services/transparencyApi.js';
 import { fetchCampaignDisbursements } from '../services/disbursementApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { openMidtransSnap } from '../utils/midtransSnap.js';
+import { getSafeExternalUrl } from '../utils/safeUrl.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLiveCampaignUpdates } from '../hooks/useLiveCampaignUpdates.js';
 import { UnitCalculator } from '../components/campaign/UnitCalculator.jsx';
@@ -107,8 +108,11 @@ export function CampaignDetailPage() {
               : Math.max(0, Number(data.target_amount) - Number(data.collected_amount));
           setCustomAmount(Math.min(25000, rem) >= getEffectiveMinAmount(rem) ? Math.min(25000, rem) : getEffectiveMinAmount(rem));
         }
-      } catch {
-        const mock = MOCK_CAMPAIGNS.find((item) => item.slug === slug || item.id === slug) || null;
+      } catch (err) {
+        // Fallback mock hanya saat jaringan offline, bukan ketika server menolak 404/403
+        const mock = !err?.response
+          ? MOCK_CAMPAIGNS.find((item) => item.slug === slug || item.id === slug) || null
+          : null;
         if (!cancelled) {
           setCampaign(mock);
           if (mock) {
@@ -512,17 +516,20 @@ export function CampaignDetailPage() {
                               <span className="font-mono font-bold text-status-success-text tabular-nums">
                                 {formatRupiah(d.amount)}
                               </span>
-                              {d.transfer_proof_url && (
-                                <a
-                                  href={d.transfer_proof_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
-                                >
-                                  <FileText size={14} aria-hidden="true" />
-                                  Bukti Transfer
-                                </a>
-                              )}
+                              {(() => {
+                                const safeProofUrl = getSafeExternalUrl(d.transfer_proof_url);
+                                return safeProofUrl ? (
+                                  <a
+                                    href={safeProofUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                                  >
+                                    <FileText size={14} aria-hidden="true" />
+                                    Bukti Transfer
+                                  </a>
+                                ) : null;
+                              })()}
                             </div>
                           </li>
                         ))}

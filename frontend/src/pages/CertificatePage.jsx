@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, WarningCircle } from '@phosphor-icons/react';
+import { useAuth } from '../context/AuthContext.jsx';
 import { fetchPrivateCertificateByCode } from '../services/transparencyApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CertificateCard } from '../components/certificate/CertificateCard.jsx';
+import { getHomeLabelForRole, getHomeRouteForRole } from '../utils/authRedirect.js';
 
 export function CertificatePage() {
   const { code } = useParams();
+  const { user } = useAuth();
   const [cert, setCert] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -41,11 +44,11 @@ export function CertificatePage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
       <Link
-        to="/dashboard"
+        to={getHomeRouteForRole(user?.role)}
         className="no-print inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        Kembali ke Wakaf Saya
+        {getHomeLabelForRole(user?.role)}
       </Link>
 
       <div className="mt-5">

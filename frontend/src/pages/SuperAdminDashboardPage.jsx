@@ -51,6 +51,7 @@ import { ApproveDisbursementModal } from '../components/admin/ApproveDisbursemen
 import { AnalyticsCharts } from '../components/analytics/AnalyticsCharts.jsx';
 import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
 import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
+import { getSafeExternalUrl } from '../utils/safeUrl.js';
 import {
   APPLICATION_STATUS_META,
   DISBURSEMENT_STATUS_META,
@@ -502,11 +503,11 @@ export function SuperAdminDashboardPage() {
     setBannerMsg(null);
     try {
       const data = await fetchLegalDocumentSignedUrl(applicationId);
-      const url = data?.url;
-      if (!url || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+      const safeUrl = getSafeExternalUrl(data?.url);
+      if (!safeUrl) {
         throw new Error('Tautan dokumen tidak valid');
       }
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(safeUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setBannerMsg({
         type: 'error',
@@ -1108,17 +1109,20 @@ export function SuperAdminDashboardPage() {
                             </Link>
                           )}
 
-                          {d.transfer_proof_url && (
-                            <a
-                              href={d.transfer_proof_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
-                            >
-                              <FileText size={15} weight="bold" aria-hidden="true" />
-                              Lihat Bukti Transfer
-                            </a>
-                          )}
+                          {(() => {
+                            const safeProofUrl = getSafeExternalUrl(d.transfer_proof_url);
+                            return safeProofUrl ? (
+                              <a
+                                href={safeProofUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                              >
+                                <FileText size={15} weight="bold" aria-hidden="true" />
+                                Lihat Bukti Transfer
+                              </a>
+                            ) : null;
+                          })()}
 
                           {d.status === 'PENDING' && (
                             <>

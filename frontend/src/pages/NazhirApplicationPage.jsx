@@ -26,6 +26,7 @@ import {
   NAZHIR_ORG_TYPE_LABEL,
 } from '../utils/formatters.js';
 import { INDONESIA_PROVINCES } from '../utils/provinces.js';
+import { getSafeExternalUrl } from '../utils/safeUrl.js';
 
 const INITIAL_FORM = {
   organization_name: '',
@@ -97,11 +98,11 @@ export function NazhirApplicationPage() {
     setFeedback(null);
     try {
       const docData = await fetchLegalDocumentSignedUrl(applicationId);
-      const url = docData?.url;
-      if (!url || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+      const safeUrl = getSafeExternalUrl(docData?.url);
+      if (!safeUrl) {
         throw new Error('Tautan dokumen tidak valid');
       }
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(safeUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setFeedback({
         type: 'error',

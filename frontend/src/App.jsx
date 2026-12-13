@@ -88,7 +88,7 @@ export function App() {
                 <Route
                   path="/ajukan-nazhir"
                   element={
-                    <ProtectedRoute allowedRoles={['WAKIF', 'NAZHIR', 'SUPER_ADMIN']}>
+                    <ProtectedRoute allowedRoles={['WAKIF']}>
                       <NazhirApplicationPage />
                     </ProtectedRoute>
                   }

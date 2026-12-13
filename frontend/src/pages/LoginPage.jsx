@@ -1,17 +1,25 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { SignIn, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { extractErrorMessage } from '../services/api.js';
+import {
+  getHomeRouteForRole,
+  resolveSafePostLoginRedirect,
+} from '../utils/authRedirect.js';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, user: currentUser, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (!isLoading && isAuthenticated && currentUser) {
+    return <Navigate to={getHomeRouteForRole(currentUser.role)} replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,15 +28,10 @@ export function LoginPage() {
 
     try {
       const user = await login(form);
-      const fallback =
-        user.role === 'SUPER_ADMIN'
-          ? '/admin'
-          : user.role === 'NAZHIR'
-            ? '/nazhir'
-            : '/dashboard';
-      navigate(location.state?.from || fallback, { replace: true });
+      const destination = resolveSafePostLoginRedirect(location.state?.from, user.role);
+      navigate(destination, { replace: true });
     } catch (err) {
-      setError(extractErrorMessage(err, 'Gagal masuk, periksa email dan password Anda'));
+      setError(extractErrorMessage(err, 'Gagal masuk. Periksa kembali email dan kata sandi Anda'));
     } finally {
       setSubmitting(false);
     }
@@ -40,7 +43,7 @@ export function LoginPage() {
         <div className="rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
           <h1 className="text-2xl font-bold tracking-tight text-ink">Masuk ke Akun Wakafin</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
-            Pantau riwayat wakaf, cek status pembayaran, dan unduh Sertifikat Ikrar Digital Anda
+            Pantau riwayat wakaf, cek status pembayaran, dan unduh Sertifikat Ikrar Wakaf Digital Anda
           </p>
 
           {error && (
@@ -72,7 +75,7 @@ export function LoginPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="login-password" className="block text-sm font-semibold text-ink">
-                Password
+                Kata Sandi
               </label>
               <input
                 id="login-password"
@@ -81,7 +84,7 @@ export function LoginPage() {
                 autoComplete="current-password"
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Masukkan password"
+                placeholder="Masukkan kata sandi"
                 className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
@@ -105,15 +108,14 @@ export function LoginPage() {
         </div>
 
         <aside className="rounded-lg border border-border bg-surface-subtle p-6 lg:col-span-5">
-          <h2 className="text-base font-bold text-ink">Prinsip Perlindungan Data Wakif</h2>
+          <h2 className="text-base font-bold text-ink">Privasi Anda Terjaga</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Wakafin menerapkan prinsip minimisasi data dan tidak meminta NIK, nomor KTP, atau
-            alamat rumah lengkap
+            Kami hanya meminta data seperlunya—tanpa NIK, foto KTP, atau alamat rumah lengkap
           </p>
           <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
             <li className="border-t border-border pt-2.5">
-              Data nama dan domisili digunakan hanya untuk penerbitan Sertifikat Ikrar Wakaf dan
-              statistik sebaran daerah
+              Nama dan domisili hanya dipakai untuk Sertifikat Ikrar Wakaf Digital serta ringkasan
+              asal daerah pewakif
             </li>
             <li className="border-t border-border pt-2.5">
               Anda tetap dapat menyembunyikan nama sebagai <strong>Hamba Allah</strong> di daftar

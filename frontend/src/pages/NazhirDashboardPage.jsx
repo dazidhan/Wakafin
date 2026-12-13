@@ -49,9 +49,11 @@ import {
   formatDateTimeID,
   formatRupiah,
   hitungPersen,
+  ROLE_LABEL,
   STATUS_META,
 } from '../utils/formatters.js';
 import { downloadCsv, makeCsvFilename } from '../utils/csvExport.js';
+import { getSafeExternalUrl } from '../utils/safeUrl.js';
 
 export function NazhirDashboardPage() {
   const { user } = useAuth();
@@ -118,7 +120,7 @@ export function NazhirDashboardPage() {
           type: 'success',
           text:
             created?.status === 'MENUNGGU_PERSETUJUAN'
-              ? 'Draf program wakaf berhasil dikirim dan menunggu persetujuan tim pusat'
+              ? 'Draf program wakaf berhasil dikirim dan menunggu persetujuan Tim Wakafin'
               : 'Program wakaf baru berhasil dibuat dan langsung ditayangkan',
         });
       }
@@ -138,7 +140,7 @@ export function NazhirDashboardPage() {
       await resubmitCampaign(item.id);
       setBannerMsg({
         type: 'success',
-        text: `Program "${item.title}" berhasil diajukan ulang untuk persetujuan tim pusat`,
+        text: `Program "${item.title}" berhasil diajukan ulang untuk persetujuan Tim Wakafin`,
       });
       await loadAll();
     } catch (err) {
@@ -182,8 +184,8 @@ export function NazhirDashboardPage() {
         { header: 'Terkumpul (Rp)', accessor: (c) => Number(c.collected_amount || 0) },
         { header: 'Target (Rp)', accessor: (c) => Number(c.target_amount || 0) },
         { header: 'Progres (%)', accessor: (c) => hitungPersen(c.collected_amount, c.target_amount) },
-        { header: 'Unit Aset', accessor: 'unit_name' },
-        { header: 'Harga Unit (Rp)', accessor: (c) => Number(c.unit_price || 0) },
+        { header: 'Paket Utama', accessor: 'unit_name' },
+        { header: 'Harga Paket (Rp)', accessor: (c) => Number(c.unit_price || 0) },
         { header: 'Tenggat', accessor: (c) => formatDateID(c.deadline) },
       ],
       rows: campaigns,
@@ -216,11 +218,11 @@ export function NazhirDashboardPage() {
       setMilestoneTarget(null);
       setBannerMsg({
         type: 'success',
-        text: 'Progres milestone aset berhasil dipublikasikan ke Timeline',
+        text: 'Laporan perkembangan aset berhasil diterbitkan',
       });
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal mempublikasikan milestone'));
+      setModalError(extractErrorMessage(err, 'Gagal menerbitkan laporan perkembangan aset'));
     } finally {
       setSubmitting(false);
     }
@@ -232,7 +234,7 @@ export function NazhirDashboardPage() {
     try {
       await updateCampaignStatus(campaignId, payload);
       setDeadlineTarget(null);
-      setBannerMsg({ type: 'success', text: 'Status / tenggat program berhasil diperbarui' });
+      setBannerMsg({ type: 'success', text: 'Status dan batas waktu program berhasil diperbarui' });
       await loadAll();
     } catch (err) {
       setModalError(extractErrorMessage(err, 'Gagal memperbarui status program'));
@@ -249,11 +251,11 @@ export function NazhirDashboardPage() {
       setDisbursementTarget(null);
       setBannerMsg({
         type: 'success',
-        text: 'Pengajuan pencairan dana Escrow berhasil dikirim dan menunggu persetujuan Super Admin',
+        text: 'Pengajuan pencairan dana berhasil dikirim dan menunggu persetujuan Tim Wakafin',
       });
       await loadAll();
     } catch (err) {
-      setModalError(extractErrorMessage(err, 'Gagal mengajukan pencairan dana Escrow'));
+      setModalError(extractErrorMessage(err, 'Gagal mengirim pengajuan pencairan dana'));
     } finally {
       setSubmitting(false);
     }
@@ -265,15 +267,15 @@ export function NazhirDashboardPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Pengelola Nazhir</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Nazhir</h1>
               <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand border border-brand-border">
                 <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                Pengelola Nazhir
+                {ROLE_LABEL[user?.role] || 'Nazhir'}
               </span>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">
-              Kelola program wakaf, Buku Kas, Timeline Aset, dan Analitik — masuk sebagai{' '}
-              <strong>{user?.name}</strong>
+              Kelola program wakaf, Buku Kas, laporan perkembangan aset, dan pencairan dana — masuk
+              sebagai <strong>{user?.name}</strong>
             </p>
           </div>
 
@@ -322,7 +324,7 @@ export function NazhirDashboardPage() {
             className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
           >
             <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
-            Unduh CSV
+            Unduh Laporan (CSV)
           </button>
         </div>
 
@@ -333,7 +335,7 @@ export function NazhirDashboardPage() {
           </div>
         ) : campaigns.length === 0 ? (
           <p className="mt-6 text-sm text-ink-muted">
-            Belum ada program wakaf, klik <strong>Buat Program Wakaf</strong> untuk menambahkan
+            Belum ada program wakaf. Klik <strong>Buat Program Wakaf</strong> untuk mulai membuat
           </p>
         ) : (
           <div className="mt-5 divide-y divide-border">
@@ -377,8 +379,7 @@ export function NazhirDashboardPage() {
                     <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-status-amber-bg/50 px-3.5 py-2.5 text-xs text-status-amber-text">
                       <Clock size={15} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
                       <span>
-                        Draf program ini sedang menunggu pemeriksaan dan persetujuan Super Admin
-                        sebelum tayang di katalog publik
+                        Program ini sedang ditinjau oleh Tim Wakafin sebelum tayang di halaman publik
                       </span>
                     </div>
                   )}
@@ -389,7 +390,7 @@ export function NazhirDashboardPage() {
                         Program Perlu Revisi Sebelum Dapat Ditayangkan
                       </p>
                       <p className="text-ink">
-                        {item.review_note || 'Silakan perbaiki detail program lalu ajukan ulang'}
+                        {item.review_note || 'Perbaiki detail program lalu ajukan ulang'}
                       </p>
                     </div>
                   )}
@@ -420,10 +421,10 @@ export function NazhirDashboardPage() {
                       disabled={isUnapproved || Number(item.collected_amount || 0) < 10000}
                       title={
                         isUnapproved
-                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          ? 'Tersedia setelah program disetujui Tim Wakafin'
                           : Number(item.collected_amount || 0) < 10000
                             ? 'Belum ada dana wakaf terkumpul untuk dicairkan'
-                            : 'Ajukan pencairan dana Escrow ke rekening lembaga'
+                            : 'Ajukan pencairan dana wakaf ke rekening lembaga'
                       }
                       onClick={() => {
                         setModalError('');
@@ -440,7 +441,7 @@ export function NazhirDashboardPage() {
                       disabled={isUnapproved}
                       title={
                         isUnapproved
-                          ? 'Tersedia setelah program disetujui oleh pusat'
+                          ? 'Tersedia setelah program disetujui Tim Wakafin'
                           : 'Catat pengeluaran dana wakaf'
                       }
                       onClick={() => {
@@ -458,8 +459,8 @@ export function NazhirDashboardPage() {
                       disabled={isUnapproved}
                       title={
                         isUnapproved
-                          ? 'Tersedia setelah program disetujui oleh pusat'
-                          : 'Publikasikan perkembangan aset'
+                          ? 'Tersedia setelah program disetujui Tim Wakafin'
+                          : 'Bagikan perkembangan aset di lapangan'
                       }
                       onClick={() => {
                         setModalError('');
@@ -468,7 +469,7 @@ export function NazhirDashboardPage() {
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                     >
                       <FlagCheckered size={15} aria-hidden="true" />
-                      Update Milestone
+                      Laporkan Progres
                     </button>
 
                     <button
@@ -476,8 +477,8 @@ export function NazhirDashboardPage() {
                       disabled={isUnapproved}
                       title={
                         isUnapproved
-                          ? 'Tersedia setelah program disetujui oleh pusat'
-                          : 'Perpanjang tenggat atau tutup program'
+                          ? 'Tersedia setelah program disetujui Tim Wakafin'
+                          : 'Perpanjang batas waktu atau tutup program'
                       }
                       onClick={() => {
                         setModalError('');
@@ -486,7 +487,7 @@ export function NazhirDashboardPage() {
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                     >
                       <ClockCountdown size={15} aria-hidden="true" />
-                      Tenggat / Tutup
+                      Atur Tenggat
                     </button>
 
                     <button
@@ -499,7 +500,7 @@ export function NazhirDashboardPage() {
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink-secondary hover:text-ink cursor-pointer"
                     >
                       <PencilSimple size={15} aria-hidden="true" />
-                      Edit
+                      Ubah
                     </button>
 
                     <button
@@ -523,7 +524,7 @@ export function NazhirDashboardPage() {
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
               <Bank size={20} className="text-brand" aria-hidden="true" />
-              Riwayat Pencairan Dana Escrow ({disbursementsData.disbursements.length})
+              Riwayat Pencairan Dana ({disbursementsData.disbursements.length})
             </h2>
             <p className="mt-0.5 text-xs text-ink-secondary">
               Total telah dicairkan ke rekening resmi lembaga:{' '}
@@ -542,7 +543,7 @@ export function NazhirDashboardPage() {
           <div className="h-20 animate-pulse rounded-md bg-surface-muted" />
         ) : disbursementsData.disbursements.length === 0 ? (
           <p className="text-sm text-ink-muted">
-            Belum ada pengajuan pencairan dana, klik <strong>Ajukan Pencairan</strong> pada program
+            Belum ada pengajuan pencairan dana. Klik <strong>Ajukan Pencairan</strong> pada program
             yang sudah menghimpun dana
           </p>
         ) : (
@@ -586,22 +587,25 @@ export function NazhirDashboardPage() {
                             : 'border-border bg-surface-subtle text-ink-secondary'
                         }`}
                       >
-                        <strong>Catatan Pusat:</strong> {d.review_note}
+                        <strong>Catatan Tim Wakafin:</strong> {d.review_note}
                       </p>
                     )}
                   </div>
 
-                  {d.transfer_proof_url && (
-                    <a
-                      href={d.transfer_proof_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
-                    >
-                      <FileText size={15} weight="bold" aria-hidden="true" />
-                      Lihat Bukti Transfer
-                    </a>
-                  )}
+                  {(() => {
+                    const safeProofUrl = getSafeExternalUrl(d.transfer_proof_url);
+                    return safeProofUrl ? (
+                      <a
+                        href={safeProofUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
+                      >
+                        <FileText size={15} weight="bold" aria-hidden="true" />
+                        Lihat Bukti Transfer
+                      </a>
+                    ) : null;
+                  })()}
                 </article>
               );
             })}
@@ -659,7 +663,7 @@ export function NazhirDashboardPage() {
         title="Hapus Program Wakaf"
         description={
           deleteTarget
-            ? `Program "${deleteTarget.title}" akan dihapus permanen bila belum memiliki transaksi terverifikasi`
+            ? `Program "${deleteTarget.title}" akan dihapus secara permanen. Program yang sudah memiliki wakaf masuk tidak dapat dihapus`
             : ''
         }
         confirmLabel="Ya, Hapus Program"

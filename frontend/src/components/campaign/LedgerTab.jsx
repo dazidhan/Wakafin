@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, DownloadSimple, Receipt, X } from '@phosphor-icons/react';
 import { formatDateID, formatRupiah } from '../../utils/formatters.js';
 import { downloadCsv, makeCsvFilename } from '../../utils/csvExport.js';
+import { getSafeExternalUrl } from '../../utils/safeUrl.js';
 
 const FILTERS = [
   { key: 'ALL', label: 'Semua' },
@@ -126,16 +127,19 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
                   <div>
                     <p className="text-sm font-semibold text-ink">{entry.description}</p>
                     <p className="mt-0.5 text-xs text-ink-muted">{formatDateID(entry.created_at)}</p>
-                    {entry.receipt_url && (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewUrl(entry.receipt_url)}
-                        className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline cursor-pointer"
-                      >
-                        <Receipt size={14} aria-hidden="true" />
-                        Lihat Bukti Belanja
-                      </button>
-                    )}
+                    {(() => {
+                      const safeReceiptUrl = getSafeExternalUrl(entry.receipt_url);
+                      return safeReceiptUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewUrl(safeReceiptUrl)}
+                          className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline cursor-pointer"
+                        >
+                          <Receipt size={14} aria-hidden="true" />
+                          Lihat Bukti Belanja
+                        </button>
+                      ) : null;
+                    })()}
                   </div>
                 </div>
 
