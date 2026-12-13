@@ -83,12 +83,16 @@ export function Navbar() {
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2.5 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg"
+            aria-label="Beranda Wakafin"
+            className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 rounded-lg"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-xs">
-              <ShieldCheck size={20} weight="bold" aria-hidden="true" />
-            </span>
-            <span className="font-display text-xl font-bold tracking-tight">Wakafin</span>
+            <img
+              src="/logo-wakafin.png"
+              alt="Wakafin"
+              width={147}
+              height={36}
+              className="h-8 sm:h-9 w-auto object-contain"
+            />
           </Link>
 
           {/* 4 Menu Publik Utama — Selalu Lega & Simetris untuk Semua Role */}

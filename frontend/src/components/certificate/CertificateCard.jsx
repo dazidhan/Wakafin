@@ -1,5 +1,5 @@
 import { QRCodeSVG } from 'qrcode.react';
-import { Printer, SealCheck, ShieldCheck } from '@phosphor-icons/react';
+import { Printer, SealCheck } from '@phosphor-icons/react';
 import { formatDateID, formatRupiah } from '../../utils/formatters.js';
 import { formatWakafPortion } from '../../utils/calculator.js';
 
@@ -28,9 +28,13 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
       <article className="rounded-2xl border-2 border-brand bg-surface p-6 sm:p-10 shadow-[var(--shadow-soft)]">
         <div className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white">
-              <ShieldCheck size={22} weight="bold" aria-hidden="true" />
-            </span>
+            <img
+              src="/logo-wakafin2.png"
+              alt="Logo Wakafin"
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 object-contain"
+            />
             <div>
               <p className="text-xs font-semibold text-brand">
                 Sertifikat Ikrar Wakaf Digital

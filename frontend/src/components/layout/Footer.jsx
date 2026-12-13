@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import {
-  ShieldCheck,
   EnvelopeSimple,
   Phone,
   Clock,
@@ -26,11 +25,14 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Kolom 1: Brand & Kepatuhan */}
           <div className="lg:col-span-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 text-ink">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-xs">
-                <ShieldCheck size={20} weight="bold" aria-hidden="true" />
-              </span>
-              <span className="font-display text-xl font-bold tracking-tight">Wakafin</span>
+            <Link to="/" aria-label="Beranda Wakafin" className="inline-flex items-center">
+              <img
+                src="/logo-wakafin.png"
+                alt="Wakafin"
+                width={147}
+                height={36}
+                className="h-9 w-auto object-contain"
+              />
             </Link>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-ink-secondary">
               Platform Wakaf Melalui Uang yang amanah dan terbuka—dari akad ikrar hingga manfaat
