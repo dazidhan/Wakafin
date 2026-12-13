@@ -79,6 +79,7 @@ export function ProjectMapPage() {
   const mapInstanceRef = useRef(null);
   const markersLayerRef = useRef(null);
   const markerByIdRef = useRef(new Map());
+  const cardRefs = useRef(new Map());
 
   useEffect(() => {
     let cancelled = false;
@@ -122,10 +123,9 @@ export function ProjectMapPage() {
       scrollWheelZoom: true,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19,
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 18,
     }).addTo(map);
 
     const layerGroup = L.layerGroup().addTo(map);
@@ -164,6 +164,8 @@ export function ProjectMapPage() {
       const marker = L.marker([Number(campaign.latitude), Number(campaign.longitude)], {
         icon,
         title: campaign.title,
+        riseOnHover: true,
+        zIndexOffset: isSelected ? 500 : 0,
       });
 
       marker.bindPopup(buildPopupHtml(campaign), {
@@ -173,12 +175,38 @@ export function ProjectMapPage() {
 
       marker.on('click', () => {
         setSelectedId(campaign.id);
+        const cardEl = cardRefs.current.get(campaign.id);
+        if (cardEl && typeof cardEl.scrollIntoView === 'function') {
+          cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
 
       marker.addTo(layerGroup);
       markerByIdRef.current.set(campaign.id, marker);
     }
   }, [mappableCampaigns, selectedId]);
+
+  // Auto-fit map viewport whenever filtered locations change (without hijacking user zoom on pin click)
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    if (mappableCampaigns.length === 0) {
+      map.setView(INDONESIA_CENTER, INDONESIA_DEFAULT_ZOOM);
+      return;
+    }
+
+    if (mappableCampaigns.length === 1) {
+      const only = mappableCampaigns[0];
+      map.flyTo([Number(only.latitude), Number(only.longitude)], 8, { duration: 0.65 });
+      return;
+    }
+
+    const bounds = L.latLngBounds(
+      mappableCampaigns.map((c) => [Number(c.latitude), Number(c.longitude)])
+    );
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8 });
+  }, [mappableCampaigns]);
 
   const handleFocusCampaign = (campaign) => {
     setSelectedId(campaign.id);
@@ -285,7 +313,7 @@ export function ProjectMapPage() {
         <div className="isolate overflow-hidden rounded-2xl border border-border bg-surface-subtle lg:col-span-8">
           <div
             ref={mapContainerRef}
-            className="h-[420px] w-full sm:h-[520px]"
+            className="wakafin-osm-map h-[420px] w-full sm:h-[520px]"
             aria-label="Peta interaktif lokasi program wakaf Indonesia"
           />
         </div>
@@ -293,7 +321,7 @@ export function ProjectMapPage() {
         <aside className="rounded-2xl border border-border bg-surface p-5 lg:col-span-4">
           <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
             <h2 className="text-base font-bold text-ink">Daftar Lokasi Program</h2>
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono text-xs font-semibold text-brand tabular-nums border border-brand-border">
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand tabular-nums border border-brand-border">
               {mappableCampaigns.length} titik
             </span>
           </div>
@@ -318,6 +346,10 @@ export function ProjectMapPage() {
                 return (
                   <li
                     key={item.id}
+                    ref={(el) => {
+                      if (el) cardRefs.current.set(item.id, el);
+                      else cardRefs.current.delete(item.id);
+                    }}
                     className={`rounded-xl border p-3.5 transition-colors ${
                       isSelected
                         ? 'border-brand bg-brand-soft/60'
@@ -335,7 +367,7 @@ export function ProjectMapPage() {
                         >
                           {statusInfo.label}
                         </span>
-                        <span className="font-mono text-xs font-semibold text-brand tabular-nums">
+                        <span className="text-xs font-bold text-brand tabular-nums">
                           {persen}%
                         </span>
                       </div>
@@ -368,9 +400,9 @@ export function ProjectMapPage() {
                         />
                       </div>
 
-                      <p className="mt-1.5 font-mono text-xs font-semibold text-ink tabular-nums">
+                      <p className="mt-1.5 font-display text-sm font-bold text-ink tabular-nums">
                         {formatRupiah(item.collected_amount)}{' '}
-                        <span className="font-sans font-normal text-ink-muted">
+                        <span className="font-sans text-xs font-normal text-ink-muted">
                           dari {formatRupiah(item.target_amount)}
                         </span>
                       </p>

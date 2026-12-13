@@ -65,6 +65,11 @@
   }
 }
 
+/* Warm editorial tone for OpenStreetMap tiles (applies only to map tiles, never pins or popups) */
+.wakafin-osm-map .leaflet-tile-pane {
+  filter: saturate(0.82) sepia(0.09) brightness(1.01);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

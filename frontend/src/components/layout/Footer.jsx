@@ -7,8 +7,19 @@ import {
   MapPin,
   Scales,
 } from '@phosphor-icons/react';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export function Footer() {
+  const { user, isAuthenticated } = useAuth();
+
+  const accountLink = !isAuthenticated
+    ? { to: '/register', label: 'Daftar Akun Wakif' }
+    : user?.role === 'SUPER_ADMIN'
+      ? { to: '/admin', label: 'Panel Super Admin' }
+      : user?.role === 'NAZHIR'
+        ? { to: '/nazhir', label: 'Panel Pengelola Nazhir' }
+        : { to: '/dashboard', label: 'Dashboard Wakif' };
+
   return (
     <footer className="no-print border-t border-border/60 bg-surface-subtle">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
@@ -51,8 +62,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/register" className="hover:text-brand transition-colors">
-                  Daftar Akun Wakif
+                <Link to={accountLink.to} className="hover:text-brand transition-colors">
+                  {accountLink.label}
                 </Link>
               </li>
             </ul>
