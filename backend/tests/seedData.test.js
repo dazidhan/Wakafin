@@ -7,6 +7,7 @@ import {
   DEMO_MILESTONES,
   DEMO_AUDIT_LOGS,
   DEMO_NAZHIR_APPLICATIONS,
+  DEMO_DISBURSEMENTS,
 } from '../prisma/seedData.js';
 
 describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
@@ -90,5 +91,32 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
       locations.add(c.locationName);
     }
     expect(locations.size).toBeGreaterThanOrEqual(5);
+  });
+
+  it('keeps multi-package definitions aligned with primary unit and keeps Escrow disbursements within collectedAmount', () => {
+    const multiPkgCampaigns = DEMO_CAMPAIGNS.filter((c) => Array.isArray(c.unitPackages));
+    expect(multiPkgCampaigns.length).toBeGreaterThanOrEqual(3);
+    for (const c of multiPkgCampaigns) {
+      expect(c.unitPackages.length).toBeGreaterThanOrEqual(2);
+      expect(c.unitPackages.length).toBeLessThanOrEqual(4);
+      expect(c.unitPackages[0].name).toBe(c.unitName);
+      expect(c.unitPackages[0].price).toBe(c.unitPrice);
+    }
+
+    for (const app of DEMO_NAZHIR_APPLICATIONS) {
+      expect(app.bankName).toBeTruthy();
+      expect(app.bankAccountNumber).toBeTruthy();
+      expect(app.bankAccountHolder).toBeTruthy();
+    }
+
+    expect(DEMO_DISBURSEMENTS.some((d) => d.status === 'PENDING')).toBe(true);
+    expect(DEMO_DISBURSEMENTS.some((d) => d.status === 'DISBURSED' && d.transferProofUrl)).toBe(true);
+
+    for (const c of DEMO_CAMPAIGNS) {
+      const reserved = DEMO_DISBURSEMENTS.filter(
+        (d) => d.campaignId === c.id && (d.status === 'PENDING' || d.status === 'DISBURSED')
+      ).reduce((sum, d) => sum + d.amount, 0);
+      expect(reserved).toBeLessThanOrEqual(c.collectedAmount);
+    }
   });
 });

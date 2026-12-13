@@ -112,6 +112,9 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
       phone: '081855443322',
       profile_summary:
         'Dewan Kemakmuran Masjid yang mengelola kegiatan ibadah harian dan program wakaf masyarakat sekitar.',
+      bank_name: 'Bank Syariah Indonesia (BSI)',
+      bank_account_number: '7192837465',
+      bank_account_holder: 'DKM Masjid Al-Hidayah Sleman',
     };
 
     // 1. Missing legal document -> 400 LEGAL_DOCUMENT_REQUIRED
@@ -134,6 +137,9 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
       .field('address', baseFields.address)
       .field('phone', baseFields.phone)
       .field('profile_summary', baseFields.profile_summary)
+      .field('bank_name', baseFields.bank_name)
+      .field('bank_account_number', baseFields.bank_account_number)
+      .field('bank_account_holder', baseFields.bank_account_holder)
       .field('integrity_accepted', 'false')
       .attach('legal_document', Buffer.from('%PDF-1.4'), {
         filename: 'sk-dkm.pdf',
@@ -154,6 +160,9 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
       .field('address', baseFields.address)
       .field('phone', baseFields.phone)
       .field('profile_summary', baseFields.profile_summary)
+      .field('bank_name', baseFields.bank_name)
+      .field('bank_account_number', baseFields.bank_account_number)
+      .field('bank_account_holder', baseFields.bank_account_holder)
       .field('integrity_accepted', 'true')
       .attach('legal_document', Buffer.from('plain text'), {
         filename: 'notes.txt',
@@ -174,6 +183,9 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
       .field('address', baseFields.address)
       .field('phone', baseFields.phone)
       .field('profile_summary', baseFields.profile_summary)
+      .field('bank_name', baseFields.bank_name)
+      .field('bank_account_number', baseFields.bank_account_number)
+      .field('bank_account_holder', baseFields.bank_account_holder)
       .field('integrity_accepted', 'true')
       .attach('legal_document', Buffer.from('%PDF-1.4 mock'), {
         filename: 'sk-dkm.pdf',
@@ -183,6 +195,8 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
     const firstAppId = submitRes.body.data.application.id;
     expect(submitRes.body.data.application.status).toBe('PENDING');
     expect(submitRes.body.data.application.legal_document_url).toContain('/legal-docs/');
+    expect(submitRes.body.data.application.bank_name).toBe('Bank Syariah Indonesia (BSI)');
+    expect(submitRes.body.data.application.bank_account_number).toBe('7192837465');
 
     // 5. Duplicate PENDING blocked -> 409
     const dupRes = await request(app)

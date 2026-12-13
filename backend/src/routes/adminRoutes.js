@@ -3,6 +3,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { validate } from '../middlewares/validateMiddleware.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacMiddleware.js';
+import { uploadSingleDocument } from '../middlewares/uploadMiddleware.js';
 import {
   adminUserQuerySchema,
   createNazhirSchema,
@@ -15,11 +16,16 @@ import {
   adminNazhirApplicationQuerySchema,
   reviewDecisionSchema,
 } from '../validators/nazhirApplication.schema.js';
+import {
+  disbursementQuerySchema,
+  reviewDisbursementSchema,
+} from '../validators/disbursement.schema.js';
 
 export function createAdminRoutes(
   adminController,
   nazhirApplicationController,
-  campaignController
+  campaignController,
+  disbursementController
 ) {
   const router = Router();
 
@@ -81,6 +87,21 @@ export function createAdminRoutes(
       '/campaigns/:id/review',
       validate(reviewDecisionSchema),
       asyncHandler((req, res) => campaignController.review(req, res))
+    );
+  }
+
+  if (disbursementController) {
+    router.get(
+      '/disbursements',
+      validate(disbursementQuerySchema, 'query'),
+      asyncHandler((req, res) => disbursementController.listAdmin(req, res))
+    );
+
+    router.patch(
+      '/disbursements/:id/review',
+      uploadSingleDocument('transfer_proof'),
+      validate(reviewDisbursementSchema),
+      asyncHandler((req, res) => disbursementController.review(req, res))
     );
   }
 

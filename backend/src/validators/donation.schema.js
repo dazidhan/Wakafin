@@ -10,6 +10,12 @@ export const checkoutSchema = z
       .int('Jumlah paket harus bilangan bulat.')
       .min(1, 'Minimal 1 paket wakaf.')
       .optional(),
+    package_index: z.coerce
+      .number({ invalid_type_error: 'Pilihan opsi paket harus berupa angka.' })
+      .int('Indeks paket harus bilangan bulat.')
+      .min(0, 'Indeks paket tidak valid.')
+      .max(3, 'Indeks paket maksimal 3.')
+      .optional(),
     amount: z.coerce
       .number({ invalid_type_error: 'Nominal wakaf harus berupa angka.' })
       .int('Nominal wakaf harus berupa bilangan bulat Rupiah.')

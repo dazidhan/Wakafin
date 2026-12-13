@@ -52,6 +52,21 @@ export const createNazhirApplicationSchema = z.object({
     .min(20, 'Profil singkat lembaga minimal 20 karakter.')
     .max(1000),
   legal_document_url: z.string().trim().url('URL dokumen legalitas tidak valid.').optional(),
+  bank_name: z
+    .string({ required_error: 'Nama bank resmi lembaga wajib diisi.' })
+    .trim()
+    .min(3, 'Nama bank minimal 3 karakter.')
+    .max(100),
+  bank_account_number: z
+    .string({ required_error: 'Nomor rekening resmi lembaga wajib diisi.' })
+    .trim()
+    .min(6, 'Nomor rekening minimal 6 karakter.')
+    .max(60),
+  bank_account_holder: z
+    .string({ required_error: 'Nama pemilik rekening lembaga wajib diisi.' })
+    .trim()
+    .min(3, 'Nama pemilik rekening lembaga minimal 3 karakter.')
+    .max(160),
   integrity_accepted: booleanFromForm,
 });
 

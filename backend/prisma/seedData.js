@@ -93,6 +93,11 @@ export const DEMO_CAMPAIGNS = [
     collectedAmount: 10225000,
     unitName: '1 Meter Pengeboran & Pipa',
     unitPrice: 150000,
+    unitPackages: [
+      { id: 'pkg-1', name: '1 Meter Pengeboran & Pipa', price: 150000 },
+      { id: 'pkg-2', name: '1 Paket Semen & Sambungan Pipa', price: 300000 },
+      { id: 'pkg-3', name: '1 Porsi Pompa Submersible', price: 750000 },
+    ],
     status: 'PENGGALANGAN',
     deadline: '2026-12-31T23:59:59.000Z',
     closureNote: null,
@@ -116,6 +121,11 @@ export const DEMO_CAMPAIGNS = [
     collectedAmount: 4510000,
     unitName: '1 Meter Karpet Sajadah',
     unitPrice: 100000,
+    unitPackages: [
+      { id: 'pkg-1', name: '1 Meter Karpet Sajadah', price: 100000 },
+      { id: 'pkg-2', name: '1 Paket Mikrofon & Kabel Audio', price: 250000 },
+      { id: 'pkg-3', name: '1 Unit Speaker Utama Musholla', price: 500000 },
+    ],
     status: 'PENGGALANGAN',
     deadline: '2026-12-28T23:59:59.000Z',
     closureNote: null,
@@ -162,6 +172,11 @@ export const DEMO_CAMPAIGNS = [
     collectedAmount: 12000000,
     unitName: '1 Paket Rak & Buku Referensi',
     unitPrice: 100000,
+    unitPackages: [
+      { id: 'pkg-1', name: '1 Paket Rak & Buku Referensi', price: 100000 },
+      { id: 'pkg-2', name: '1 Set Meja Belajar Kayu Jati', price: 250000 },
+      { id: 'pkg-3', name: '1 Paket Koleksi 30 Kitab Santri', price: 500000 },
+    ],
     status: 'AKTIF',
     deadline: '2026-11-30T23:59:59.000Z',
     closureNote: null,
@@ -744,6 +759,9 @@ export const DEMO_NAZHIR_APPLICATIONS = [
     profileSummary:
       'Lembaga nazhir terdaftar yang berfokus pada pengelolaan aset fisik air bersih, fasilitas ibadah, dan sarana pendidikan masyarakat di seluruh Indonesia secara transparan.',
     legalDocumentUrl: `${DEMO_ASSET_BASE}/legal-bwi-amanah-nusantara.svg`,
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
     integrityAccepted: true,
     status: 'APPROVED',
     reviewNote: 'Dokumen legalitas lembaga dan verifikasi lapangan telah dinyatakan lengkap.',
@@ -764,11 +782,52 @@ export const DEMO_NAZHIR_APPLICATIONS = [
     profileSummary:
       'Dewan Kemakmuran Masjid Al-Hidayah yang menaungi kegiatan ibadah harian, TPA 85 santri, serta program pengadaan fasilitas air bersih dan penerangan mandiri bagi warga sekitar.',
     legalDocumentUrl: `${DEMO_ASSET_BASE}/legal-dkm-alhidayah.svg`,
+    bankName: 'Bank Muamalat Indonesia',
+    bankAccountNumber: '5310088291',
+    bankAccountHolder: 'DKM Masjid Al-Hidayah Sleman',
     integrityAccepted: true,
     status: 'PENDING',
     reviewNote: null,
     reviewedById: null,
     reviewedAt: null,
     createdAt: '2026-12-10T08:15:00.000Z',
+  },
+];
+
+export const DEMO_DISBURSEMENTS = [
+  {
+    id: '90000000-0000-4000-8000-000000000001',
+    campaignId: DEMO_CAMPAIGNS[3].id, // Perpustakaan Nurul Huda (collected 12.000.000)
+    requestedById: DEMO_USERS[0].id,
+    amount: 11400000,
+    purpose:
+      'Pencairan dana pengadaan 20 set meja belajar kayu jati, 4 unit rak buku permanen, dan 160 eksemplar koleksi kitab serta buku referensi Madrasah Nurul Huda.',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
+    status: 'DISBURSED',
+    transferProofUrl: `${DEMO_ASSET_BASE}/transfer-nurulhuda-bsi.svg`,
+    reviewNote:
+      'Rencana pengadaan telah diverifikasi dan dana Rp 11.400.000 telah ditransfer dari Rekening Penampung Wakafin ke rekening BSI resmi lembaga.',
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-11-28T10:30:00.000Z',
+    createdAt: '2026-11-28T08:15:00.000Z',
+  },
+  {
+    id: '90000000-0000-4000-8000-000000000002',
+    campaignId: DEMO_CAMPAIGNS[2].id, // Tempat Wudhu Masjid Al-Ikhlas (collected 10.000.000)
+    requestedById: DEMO_USERS[0].id,
+    amount: 4500000,
+    purpose:
+      'Pencairan termin ke-2 untuk penyelesaian pemasangan keramik dinding area wudhu, saluran pembuangan akhir, dan pengujian tekanan 16 keran air Masjid Al-Ikhlas.',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
+    status: 'PENDING',
+    transferProofUrl: null,
+    reviewNote: null,
+    reviewedById: null,
+    reviewedAt: null,
+    createdAt: '2026-12-10T09:00:00.000Z',
   },
 ];

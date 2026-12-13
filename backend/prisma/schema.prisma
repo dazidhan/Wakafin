@@ -35,6 +35,12 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum DisbursementStatus {
+  PENDING
+  DISBURSED
+  REJECTED
+}
+
 enum PaymentStatus {
   PENDING
   SETTLEMENT
@@ -70,8 +76,10 @@ model User {
   auditLogs            AuditLog[]
   createdCampaigns     Campaign[]          @relation("CreatedCampaigns")
   reviewedCampaigns    Campaign[]          @relation("ReviewedCampaigns")
-  nazhirApplications   NazhirApplication[] @relation("ApplicantApplications")
-  reviewedApplications NazhirApplication[] @relation("ReviewerApplications")
+  nazhirApplications     NazhirApplication[]   @relation("ApplicantApplications")
+  reviewedApplications   NazhirApplication[]   @relation("ReviewerApplications")
+  requestedDisbursements DisbursementRequest[] @relation("RequestedDisbursements")
+  reviewedDisbursements  DisbursementRequest[] @relation("ReviewedDisbursements")
 
   @@map("users")
 }
@@ -86,6 +94,7 @@ model Campaign {
   collectedAmount BigInt           @default(0) @map("collected_amount")
   unitName        String           @map("unit_name") @db.VarChar(100)
   unitPrice       BigInt           @map("unit_price")
+  unitPackages    Json?            @map("unit_packages")
   status          CampaignStatus   @default(PENGGALANGAN)
   deadline        DateTime         @db.Timestamptz(6)
   closureNote     String?          @map("closure_note") @db.Text
@@ -101,9 +110,10 @@ model Campaign {
 
   createdBy       User?            @relation("CreatedCampaigns", fields: [createdById], references: [id], onDelete: SetNull)
   reviewedBy      User?            @relation("ReviewedCampaigns", fields: [reviewedById], references: [id], onDelete: SetNull)
-  donations       Donation[]
-  ledgerEntries   LedgerEntry[]
-  assetMilestones AssetMilestone[]
+  donations            Donation[]
+  ledgerEntries        LedgerEntry[]
+  assetMilestones      AssetMilestone[]
+  disbursementRequests DisbursementRequest[]
 
   @@index([status, createdAt(sort: Desc)])
   @@index([createdById, status])
@@ -116,6 +126,7 @@ model Donation {
   userId        String        @map("user_id") @db.Uuid
   campaignId    String        @map("campaign_id") @db.Uuid
   packageQty    Int?          @map("package_qty")
+  packageLabel  String?       @map("package_label") @db.VarChar(120)
   amount        BigInt
   isAnonymous   Boolean       @default(false) @map("is_anonymous")
   ikrarAccepted Boolean       @map("ikrar_accepted")
@@ -143,6 +154,7 @@ model Certificate {
   wakifName       String   @map("wakif_name") @db.VarChar(120)
   amount          BigInt
   packageQty      Int?     @map("package_qty")
+  packageLabel    String?  @map("package_label") @db.VarChar(120)
   issuedAt        DateTime @default(now()) @map("issued_at") @db.Timestamptz(6)
 
   donation        Donation @relation(fields: [donationId], references: [id], onDelete: Restrict)
@@ -211,6 +223,9 @@ model NazhirApplication {
   phone             String            @db.VarChar(40)
   profileSummary    String            @map("profile_summary") @db.Text
   legalDocumentUrl  String            @map("legal_document_url") @db.Text
+  bankName          String?           @map("bank_name") @db.VarChar(100)
+  bankAccountNumber String?           @map("bank_account_number") @db.VarChar(60)
+  bankAccountHolder String?           @map("bank_account_holder") @db.VarChar(160)
   integrityAccepted Boolean           @map("integrity_accepted")
   status            ApplicationStatus @default(PENDING)
   reviewNote        String?           @map("review_note") @db.Text
@@ -225,4 +240,30 @@ model NazhirApplication {
   @@index([status, createdAt(sort: Desc)])
   @@index([userId, createdAt(sort: Desc)])
   @@map("nazhir_applications")
+}
+
+model DisbursementRequest {
+  id                String             @id @default(uuid()) @db.Uuid
+  campaignId        String             @map("campaign_id") @db.Uuid
+  requestedById     String             @map("requested_by_id") @db.Uuid
+  amount            BigInt
+  purpose           String             @db.Text
+  bankName          String             @map("bank_name") @db.VarChar(100)
+  bankAccountNumber String             @map("bank_account_number") @db.VarChar(60)
+  bankAccountHolder String             @map("bank_account_holder") @db.VarChar(160)
+  status            DisbursementStatus @default(PENDING)
+  transferProofUrl  String?            @map("transfer_proof_url") @db.Text
+  reviewNote        String?            @map("review_note") @db.Text
+  reviewedById      String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt        DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  campaign          Campaign           @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  requestedBy       User               @relation("RequestedDisbursements", fields: [requestedById], references: [id], onDelete: Restrict)
+  reviewedBy        User?              @relation("ReviewedDisbursements", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([campaignId, status])
+  @@map("disbursement_requests")
 }

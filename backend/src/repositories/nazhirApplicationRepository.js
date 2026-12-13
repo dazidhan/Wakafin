@@ -42,6 +42,13 @@ export const prismaNazhirApplicationRepository = {
     });
   },
 
+  findLatestApprovedByUserId(userId) {
+    return prisma.nazhirApplication.findFirst({
+      where: { userId, status: 'APPROVED' },
+      orderBy: [{ reviewedAt: 'desc' }, { createdAt: 'desc' }],
+    });
+  },
+
   findByUserId(userId) {
     return prisma.nazhirApplication.findMany({
       where: { userId },

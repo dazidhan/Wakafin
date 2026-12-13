@@ -57,10 +57,25 @@ export function assertCampaignOwnership(campaign, actor) {
   }
 }
 
+export function normalizeUnitPackages(campaign) {
+  const raw = campaign?.unitPackages ?? campaign?.unit_packages;
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw.slice(0, 4).map((pkg, idx) => ({
+      id: pkg.id || `pkg-${idx + 1}`,
+      name: String(pkg.name || '').trim(),
+      price: Number(pkg.price || 0),
+    }));
+  }
+  const fallbackName = campaign?.unitName ?? campaign?.unit_name ?? 'Paket Wakaf';
+  const fallbackPrice = Number(campaign?.unitPrice ?? campaign?.unit_price ?? 0);
+  return [{ id: 'pkg-1', name: fallbackName, price: fallbackPrice }];
+}
+
 export function formatCampaignDTO(campaign) {
   const target = Number(campaign.targetAmount ?? campaign.target_amount ?? 0);
   const collected = Number(campaign.collectedAmount ?? campaign.collected_amount ?? 0);
   const sisaTarget = Math.max(0, target - collected);
+  const unitPackages = normalizeUnitPackages(campaign);
 
   const dto = {
     id: campaign.id,
@@ -73,6 +88,7 @@ export function formatCampaignDTO(campaign) {
     sisa_target: sisaTarget,
     unit_name: campaign.unitName ?? campaign.unit_name,
     unit_price: Number(campaign.unitPrice ?? campaign.unit_price ?? 0),
+    unit_packages: unitPackages,
     status: campaign.status,
     deadline: campaign.deadline,
     closure_note: campaign.closureNote ?? campaign.closure_note ?? null,
@@ -105,6 +121,7 @@ export function formatCampaignDTO(campaign) {
       city: d.user?.city || null,
       province: d.user?.province || null,
       package_qty: d.packageQty,
+      package_label: d.packageLabel ?? d.package_label ?? null,
       amount: Number(d.amount),
       prayer_note: d.prayerNote ?? d.prayer_note ?? null,
       paid_at: d.paidAt ?? d.createdAt,
@@ -207,6 +224,23 @@ export function createCampaignService({
       const isSuperAdmin = actor?.role === 'SUPER_ADMIN';
       const initialStatus = isSuperAdmin ? 'PENGGALANGAN' : 'MENUNGGU_PERSETUJUAN';
 
+      const normalizedPackages =
+        Array.isArray(payload.unit_packages) && payload.unit_packages.length > 0
+          ? payload.unit_packages.slice(0, 4).map((pkg, idx) => ({
+              id: pkg.id || `pkg-${idx + 1}`,
+              name: pkg.name.trim(),
+              price: Number(pkg.price),
+            }))
+          : [
+              {
+                id: 'pkg-1',
+                name: payload.unit_name.trim(),
+                price: Number(payload.unit_price),
+              },
+            ];
+
+      const primaryPkg = normalizedPackages[0];
+
       const created = await campaignRepository.create({
         title: payload.title,
         slug,
@@ -214,8 +248,9 @@ export function createCampaignService({
         bannerUrl,
         targetAmount: BigInt(payload.target_amount),
         collectedAmount: BigInt(0),
-        unitName: payload.unit_name,
-        unitPrice: BigInt(payload.unit_price),
+        unitName: primaryPkg.name,
+        unitPrice: BigInt(primaryPkg.price),
+        unitPackages: normalizedPackages,
         status: initialStatus,
         deadline: new Date(payload.deadline),
         nazhirContact: payload.nazhir_contact,
@@ -256,8 +291,19 @@ export function createCampaignService({
       if (payload.title !== undefined) updateData.title = payload.title;
       if (payload.description !== undefined) updateData.description = payload.description;
       if (payload.target_amount !== undefined) updateData.targetAmount = BigInt(payload.target_amount);
-      if (payload.unit_name !== undefined) updateData.unitName = payload.unit_name;
-      if (payload.unit_price !== undefined) updateData.unitPrice = BigInt(payload.unit_price);
+      if (Array.isArray(payload.unit_packages) && payload.unit_packages.length > 0) {
+        const normalizedPackages = payload.unit_packages.slice(0, 4).map((pkg, idx) => ({
+          id: pkg.id || `pkg-${idx + 1}`,
+          name: pkg.name.trim(),
+          price: Number(pkg.price),
+        }));
+        updateData.unitPackages = normalizedPackages;
+        updateData.unitName = normalizedPackages[0].name;
+        updateData.unitPrice = BigInt(normalizedPackages[0].price);
+      } else {
+        if (payload.unit_name !== undefined) updateData.unitName = payload.unit_name;
+        if (payload.unit_price !== undefined) updateData.unitPrice = BigInt(payload.unit_price);
+      }
       if (payload.deadline !== undefined) updateData.deadline = new Date(payload.deadline);
       if (payload.nazhir_contact !== undefined) updateData.nazhirContact = payload.nazhir_contact;
       if (payload.location_name !== undefined) updateData.locationName = payload.location_name;
@@ -276,11 +322,17 @@ export function createCampaignService({
 
       const nextTarget = updateData.targetAmount ?? existing.targetAmount;
       const nextUnitPrice = updateData.unitPrice ?? existing.unitPrice;
-      if (nextTarget < nextUnitPrice) {
+      const maxPackagePrice = Array.isArray(updateData.unitPackages)
+        ? updateData.unitPackages.reduce(
+            (max, pkg) => (BigInt(pkg.price) > max ? BigInt(pkg.price) : max),
+            BigInt(0)
+          )
+        : nextUnitPrice;
+      if (nextTarget < maxPackagePrice) {
         throw new AppError(
           400,
           'INVALID_TARGET_AMOUNT',
-          'Target dana harus lebih besar atau sama dengan harga per unit.'
+          'Target dana harus lebih besar atau sama dengan harga paket aset tertinggi.'
         );
       }
 

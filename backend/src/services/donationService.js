@@ -9,7 +9,7 @@ import {
   verifyMidtransSignature,
 } from '../lib/midtrans.js';
 import { MIN_WAKAF_AMOUNT, formatRupiahID } from '../utils/wakafFormat.js';
-import { formatNazhirIdentity } from './campaignService.js';
+import { formatNazhirIdentity, normalizeUnitPackages } from './campaignService.js';
 
 function generateOrderId() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -29,9 +29,10 @@ export function formatDonationDTO(d) {
     campaign_status: d.campaign?.status ?? null,
     nazhir_name: nazhir?.organization_name ?? null,
     nazhir,
-    unit_name: d.campaign?.unitName ?? null,
+    unit_name: d.packageLabel ?? d.package_label ?? d.campaign?.unitName ?? null,
     unit_price: d.campaign?.unitPrice !== undefined ? Number(d.campaign.unitPrice) : null,
     package_qty: d.packageQty !== undefined ? d.packageQty : (d.package_qty ?? null),
+    package_label: d.packageLabel ?? d.package_label ?? null,
     amount: Number(d.amount),
     is_anonymous: Boolean(d.isAnonymous ?? d.is_anonymous),
     ikrar_accepted: Boolean(d.ikrarAccepted ?? d.ikrar_accepted),
@@ -50,6 +51,7 @@ export function formatDonationDTO(d) {
             d.certificate.packageQty !== undefined
               ? d.certificate.packageQty
               : (d.certificate.package_qty ?? null),
+          package_label: d.certificate.packageLabel ?? d.certificate.package_label ?? null,
           issued_at: d.certificate.issuedAt ?? d.certificate.issued_at,
         }
       : null,
@@ -69,6 +71,7 @@ export function createDonationService({
       {
         campaign_id,
         package_qty,
+        package_index = 0,
         amount: customAmount,
         ikrar_accepted,
         is_anonymous = false,
@@ -120,6 +123,7 @@ export function createDonationService({
       const isCustomAmountMode = customAmount !== undefined && customAmount !== null;
       let amount;
       let storedPackageQty;
+      let storedPackageLabel = null;
       let midtransItem;
 
       if (isCustomAmountMode) {
@@ -144,6 +148,7 @@ export function createDonationService({
         }
 
         storedPackageQty = null;
+        storedPackageLabel = null;
         midtransItem = {
           id: campaign.id,
           name: `Patungan Wakaf - ${campaign.title}`,
@@ -151,7 +156,18 @@ export function createDonationService({
           quantity: 1,
         };
       } else {
-        amount = BigInt(package_qty) * BigInt(campaign.unitPrice);
+        const packages = normalizeUnitPackages(campaign);
+        const idx = Number(package_index ?? 0);
+        const selectedPkg = packages[idx];
+        if (!selectedPkg) {
+          throw new AppError(
+            400,
+            'INVALID_PACKAGE_OPTION',
+            'Opsi paket aset yang dipilih tidak tersedia pada program ini.'
+          );
+        }
+
+        amount = BigInt(package_qty) * BigInt(selectedPkg.price);
 
         // T2: Pencegahan overfunding
         if (amount > sisaTarget) {
@@ -163,10 +179,11 @@ export function createDonationService({
         }
 
         storedPackageQty = package_qty;
+        storedPackageLabel = selectedPkg.name;
         midtransItem = {
           id: campaign.id,
-          name: `${campaign.title} (${campaign.unitName})`,
-          unitPrice: Number(campaign.unitPrice),
+          name: `${campaign.title} (${selectedPkg.name})`,
+          unitPrice: Number(selectedPkg.price),
           quantity: package_qty,
         };
       }
@@ -184,6 +201,7 @@ export function createDonationService({
         userId,
         campaignId: campaign.id,
         packageQty: storedPackageQty,
+        packageLabel: storedPackageLabel,
         amount,
         isAnonymous: Boolean(is_anonymous),
         ikrarAccepted: true,
@@ -242,6 +260,12 @@ export function createDonationService({
                 result.certificate.certificateCode ?? result.certificate.certificate_code,
               wakif_name: result.certificate.wakifName ?? result.certificate.wakif_name,
               amount: Number(result.certificate.amount),
+              package_qty:
+                result.certificate.packageQty !== undefined
+                  ? result.certificate.packageQty
+                  : (result.certificate.package_qty ?? null),
+              package_label:
+                result.certificate.packageLabel ?? result.certificate.package_label ?? null,
             }
           : null,
       };
@@ -277,6 +301,12 @@ export function createDonationService({
                   donation.certificate.certificateCode ?? donation.certificate.certificate_code,
                 wakif_name: donation.certificate.wakifName ?? donation.certificate.wakif_name,
                 amount: Number(donation.certificate.amount),
+                package_qty:
+                  donation.certificate.packageQty !== undefined
+                    ? donation.certificate.packageQty
+                    : (donation.certificate.package_qty ?? null),
+                package_label:
+                  donation.certificate.packageLabel ?? donation.certificate.package_label ?? null,
               }
             : null,
         };
@@ -304,6 +334,12 @@ export function createDonationService({
                 result.certificate.certificateCode ?? result.certificate.certificate_code,
               wakif_name: result.certificate.wakifName ?? result.certificate.wakif_name,
               amount: Number(result.certificate.amount),
+              package_qty:
+                result.certificate.packageQty !== undefined
+                  ? result.certificate.packageQty
+                  : (result.certificate.package_qty ?? null),
+              package_label:
+                result.certificate.packageLabel ?? result.certificate.package_label ?? null,
             }
           : null,
       };

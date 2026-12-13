@@ -62,7 +62,7 @@ export const prismaDonationRepository = {
     return prisma.$transaction(async (tx) => {
       // 1. Lock donation row FOR UPDATE
       const lockedDonations = await tx.$queryRaw`
-        SELECT id, order_id, user_id, campaign_id, package_qty, amount, is_anonymous, payment_status
+        SELECT id, order_id, user_id, campaign_id, package_qty, package_label, amount, is_anonymous, payment_status
         FROM donations
         WHERE order_id = ${orderId}
         FOR UPDATE
@@ -148,6 +148,7 @@ export const prismaDonationRepository = {
           wakifName: user?.name || 'Wakif',
           amount: BigInt(donation.amount),
           packageQty: donation.package_qty ?? null,
+          packageLabel: donation.package_label ?? null,
           issuedAt: paidAt,
         },
       });
@@ -163,7 +164,7 @@ export const prismaDonationRepository = {
             publicWakifLabel,
             packageQty: donation.package_qty ?? null,
             amount: donation.amount,
-            unitName: campaign.unit_name,
+            unitName: donation.package_label || campaign.unit_name,
           }),
         },
       });

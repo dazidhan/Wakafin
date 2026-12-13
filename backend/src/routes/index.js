@@ -20,6 +20,9 @@ import { createAdminRoutes } from './adminRoutes.js';
 import { createNazhirApplicationService } from '../services/nazhirApplicationService.js';
 import { createNazhirApplicationController } from '../controllers/nazhirApplicationController.js';
 import { createNazhirApplicationRoutes } from './nazhirApplicationRoutes.js';
+import { createDisbursementService } from '../services/disbursementService.js';
+import { createDisbursementController } from '../controllers/disbursementController.js';
+import { createDisbursementRoutes } from './disbursementRoutes.js';
 import { requireAuth } from '../middlewares/authMiddleware.js';
 import { requireRole } from '../middlewares/rbacMiddleware.js';
 import { sendSuccess } from '../utils/response.js';
@@ -31,6 +34,7 @@ export function createApiRouter({
   transparencyService = createTransparencyService(),
   adminService = createAdminService(),
   nazhirApplicationService = createNazhirApplicationService(),
+  disbursementService = createDisbursementService(),
   rateLimitOptions = {},
 } = {}) {
   const router = Router();
@@ -40,6 +44,7 @@ export function createApiRouter({
   const transparencyController = createTransparencyController(transparencyService);
   const adminController = createAdminController(adminService);
   const nazhirApplicationController = createNazhirApplicationController(nazhirApplicationService);
+  const disbursementController = createDisbursementController(disbursementService);
 
   // Attach authService so requireAuth performs live user active-status & role verification
   router.use((req, _res, next) => {
@@ -60,7 +65,10 @@ export function createApiRouter({
 
   router.use('/auth', createAuthRoutes(authController, rateLimitOptions));
   router.use('/users', createUserRoutes(authController, rateLimitOptions));
-  router.use('/campaigns', createCampaignRoutes(campaignController, transparencyController));
+  router.use(
+    '/campaigns',
+    createCampaignRoutes(campaignController, transparencyController, disbursementController)
+  );
   router.use('/donations', createDonationRoutes(donationController));
   router.use('/payments', createPaymentRoutes(donationController));
   router.use('/certificates', createCertificateRoutes(transparencyController));
@@ -69,9 +77,15 @@ export function createApiRouter({
     '/nazhir-applications',
     createNazhirApplicationRoutes(nazhirApplicationController)
   );
+  router.use('/disbursements', createDisbursementRoutes(disbursementController));
   router.use(
     '/admin',
-    createAdminRoutes(adminController, nazhirApplicationController, campaignController)
+    createAdminRoutes(
+      adminController,
+      nazhirApplicationController,
+      campaignController,
+      disbursementController
+    )
   );
 
   // Endpoint ping khusus Nazhir / Super Admin untuk verifikasi RBAC (R1 / T9)

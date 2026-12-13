@@ -160,6 +160,21 @@ const LEGAL_DOCUMENTS = [
   },
 ];
 
+const TRANSFER_PROOFS = [
+  {
+    objectPath: 'demo/transfer-nurulhuda-bsi.svg',
+    refNo: 'BSI-TRF-20261128-90412',
+    date: '28 November 2026, 10:28 WIB',
+    sourceAccount: 'Rekening Penampung Wakaf Wakafin (BSI Escrow)',
+    destBank: 'Bank Syariah Indonesia (BSI)',
+    destAccount: '7189004412',
+    destHolder: 'Yayasan Nazhir Amanah Nusantara',
+    program: 'Wakaf Perpustakaan & Meja Belajar Madrasah Nurul Huda',
+    amount: 'Rp 11.400.000',
+    note: 'Pencairan penuh tahap pengadaan 20 meja jati, 4 rak buku, dan 160 kitab/buku referensi',
+  },
+];
+
 function escapeXml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -283,6 +298,53 @@ function buildLegalDocSvg(doc) {
 </svg>`;
 }
 
+function buildTransferProofSvg(t) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="860" viewBox="0 0 800 860">
+  <rect width="800" height="860" fill="#F3EFE6" />
+  <rect x="36" y="32" width="728" height="796" rx="16" fill="#FFFDF9" stroke="#D9CCB4" stroke-width="2" />
+  <rect x="36" y="32" width="728" height="14" rx="7" fill="#0F766E" />
+
+  <text x="72" y="92" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#0F766E">BUKTI TRANSFER PENCAIRAN DANA ESCROW WAKAF</text>
+  <text x="72" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#1C1917">Bank Syariah Indonesia (Contoh Demo)</text>
+  <text x="72" y="156" font-family="Consolas, monospace" font-size="14" fill="#57534E">No. Referensi: ${escapeXml(t.refNo)} · ${escapeXml(t.date)}</text>
+
+  <rect x="72" y="186" width="656" height="92" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" />
+  <text x="96" y="218" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#047857">NOMINAL PENCAIRAN BERHASIL DITRANSFER</text>
+  <text x="96" y="258" font-family="Consolas, monospace" font-size="30" font-weight="800" fill="#065F46">${escapeXml(t.amount)}</text>
+
+  <rect x="72" y="302" width="656" height="360" rx="12" fill="#FAF7F0" stroke="#E5DAC6" stroke-width="1.5" />
+
+  <text x="98" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#78716C">SUMBER DANA</text>
+  <text x="98" y="364" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1C1917">${escapeXml(t.sourceAccount)}</text>
+
+  <line x1="98" y1="386" x2="702" y2="386" stroke="#E5DAC6" stroke-width="1" />
+
+  <text x="98" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#78716C">REKENING LEMBAGA TUJUAN</text>
+  <text x="98" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#1C1917">${escapeXml(t.destHolder)}</text>
+  <text x="98" y="468" font-family="Consolas, monospace" font-size="15" font-weight="700" fill="#9A6B16">${escapeXml(t.destBank)} — ${escapeXml(t.destAccount)}</text>
+
+  <line x1="98" y1="490" x2="702" y2="490" stroke="#E5DAC6" stroke-width="1" />
+
+  <text x="98" y="520" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#78716C">PROGRAM WAKAF TERKAIT</text>
+  <text x="98" y="544" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#1C1917">${escapeXml(t.program)}</text>
+
+  <text x="98" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#78716C">PERUNTUKAN PENCAIRAN</text>
+  <text x="98" y="612" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#44403C">${escapeXml(t.note)}</text>
+
+  <g transform="translate(88, 696)">
+    <rect x="0" y="0" width="232" height="58" rx="8" fill="#FAF4E6" stroke="#9A6B16" stroke-width="2" />
+    <text x="116" y="27" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#9A6B16" text-anchor="middle">DICAIRKAN KE NAZHIR</text>
+    <text x="116" y="46" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#57534E" text-anchor="middle">Diverifikasi Super Admin Wakafin</text>
+  </g>
+
+  <text x="720" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#57534E" text-anchor="end">Dicatat otomatis pada Log Audit</text>
+  <text x="720" y="744" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#1C1917" text-anchor="end">Super Admin Wakafin</text>
+
+  <text x="400" y="802" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#78716C" text-anchor="middle">Contoh bukti transfer pencairan Escrow Wakafin ke rekening resmi lembaga Nazhir</text>
+</svg>`;
+}
+
 async function uploadBuffer({ objectPath, buffer, contentType }) {
   const uploadUrl = `${BASE_URL}/storage/v1/object/${BUCKET}/${objectPath}`;
   const res = await fetch(uploadUrl, {
@@ -341,12 +403,24 @@ async function main() {
     console.log(`✓ Dokumen legalitas diunggah: ${doc.objectPath}`);
   }
 
-  // Verifikasi publik (HEAD request tanpa auth) pada 1 foto, 1 kuitansi & 2 dokumen legalitas
+  for (const trf of TRANSFER_PROOFS) {
+    const svg = buildTransferProofSvg(trf);
+    const publicUrl = await uploadBuffer({
+      objectPath: trf.objectPath,
+      buffer: Buffer.from(svg, 'utf8'),
+      contentType: 'image/svg+xml',
+    });
+    uploaded[trf.objectPath] = publicUrl;
+    console.log(`✓ Bukti transfer pencairan diunggah: ${trf.objectPath}`);
+  }
+
+  // Verifikasi publik (HEAD request tanpa auth) pada 1 foto, 1 kuitansi, 2 legalitas & 1 bukti transfer
   const sampleChecks = [
     uploaded['demo/banner-sumur-bor.jpg'],
     uploaded['demo/receipt-keramik-alikhlas.svg'],
     uploaded['demo/legal-bwi-amanah-nusantara.svg'],
     uploaded['demo/legal-dkm-alhidayah.svg'],
+    uploaded['demo/transfer-nurulhuda-bsi.svg'],
   ];
   for (const url of sampleChecks) {
     const check = await fetch(url, { method: 'HEAD' });
@@ -358,7 +432,11 @@ async function main() {
 
   console.log(`\nTotal ${Object.keys(uploaded).length} aset kontekstual siap di Supabase Storage!`);
 
-  if (process.argv.includes('--sync-db') || process.argv.includes('--sync-governance')) {
+  if (
+    process.argv.includes('--sync-db') ||
+    process.argv.includes('--sync-governance') ||
+    process.argv.includes('--sync-escrow')
+  ) {
     const { PrismaClient } = await import('@prisma/client');
     const {
       DEMO_CAMPAIGNS,
@@ -366,6 +444,7 @@ async function main() {
       DEMO_EXPENSES,
       DEMO_MILESTONES,
       DEMO_NAZHIR_APPLICATIONS,
+      DEMO_DISBURSEMENTS,
     } = await import('../prisma/seedData.js');
     const prisma = new PrismaClient();
     try {
@@ -482,6 +561,73 @@ async function main() {
             (SELECT count(*)::int FROM nazhir_applications WHERE status = 'APPROVED') AS approved_nazhir_apps`
         );
         console.log('✓ Sinkronisasi tata kelola Nazhir live selesai:', JSON.stringify(govCheck[0]));
+      }
+
+      if (process.argv.includes('--sync-escrow')) {
+        for (const c of DEMO_CAMPAIGNS.filter((x) => Array.isArray(x.unitPackages))) {
+          await prisma.$executeRawUnsafe(
+            'UPDATE campaigns SET unit_packages = $1::jsonb WHERE id = $2::uuid',
+            JSON.stringify(c.unitPackages),
+            c.id
+          );
+        }
+
+        for (const app of DEMO_NAZHIR_APPLICATIONS) {
+          await prisma.$executeRawUnsafe(
+            `UPDATE nazhir_applications
+             SET bank_name = COALESCE(bank_name, $1),
+                 bank_account_number = COALESCE(bank_account_number, $2),
+                 bank_account_holder = COALESCE(bank_account_holder, $3)
+             WHERE id = $4::uuid`,
+            app.bankName ?? null,
+            app.bankAccountNumber ?? null,
+            app.bankAccountHolder ?? null,
+            app.id
+          );
+        }
+
+        for (const d of DEMO_DISBURSEMENTS) {
+          await prisma.$executeRawUnsafe(
+            `INSERT INTO disbursement_requests (
+              id, campaign_id, requested_by_id, amount, purpose,
+              bank_name, bank_account_number, bank_account_holder,
+              status, transfer_proof_url, review_note, reviewed_by_id, reviewed_at,
+              created_at, updated_at
+            ) VALUES (
+              $1::uuid, $2::uuid, $3::uuid, $4::bigint, $5,
+              $6, $7, $8,
+              $9::"DisbursementStatus", $10, $11, $12::uuid, $13::timestamptz,
+              $14::timestamptz, NOW()
+            )
+            ON CONFLICT (id) DO UPDATE SET
+              transfer_proof_url = COALESCE(disbursement_requests.transfer_proof_url, EXCLUDED.transfer_proof_url),
+              updated_at = NOW()`,
+            d.id,
+            d.campaignId,
+            d.requestedById,
+            String(d.amount),
+            d.purpose,
+            d.bankName,
+            d.bankAccountNumber,
+            d.bankAccountHolder,
+            d.status,
+            d.transferProofUrl ?? null,
+            d.reviewNote ?? null,
+            d.reviewedById ?? null,
+            d.reviewedAt ?? null,
+            d.createdAt
+          );
+        }
+
+        const escrowCheck = await prisma.$queryRawUnsafe(
+          `SELECT
+            (SELECT count(*)::int FROM campaigns WHERE unit_packages IS NOT NULL) AS multipkg_campaigns,
+            (SELECT count(*)::int FROM nazhir_applications WHERE bank_account_number IS NOT NULL) AS apps_with_bank,
+            (SELECT count(*)::int FROM disbursement_requests) AS total_disbursements,
+            (SELECT count(*)::int FROM disbursement_requests WHERE status = 'PENDING') AS pending_disbursements,
+            (SELECT count(*)::int FROM disbursement_requests WHERE status = 'DISBURSED') AS disbursed_count`
+        );
+        console.log('✓ Sinkronisasi Multi-Paket & Escrow live selesai:', JSON.stringify(escrowCheck[0]));
       }
 
       if (process.argv.includes('--sync-db')) {

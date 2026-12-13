@@ -16,6 +16,7 @@ export function createInMemoryRepositories() {
   const assetMilestones = new Map();
   const auditLogs = new Map();
   const nazhirApplications = new Map();
+  const disbursementRequests = new Map();
 
   const PUBLIC_STATUSES = ['PENGGALANGAN', 'TERDANAI', 'AKTIF', 'DITUTUP'];
 
@@ -273,6 +274,7 @@ export function createInMemoryRepositories() {
         wakifName: user?.name || 'Wakif',
         amount: BigInt(donation.amount),
         packageQty: donation.packageQty ?? null,
+        packageLabel: donation.packageLabel ?? null,
         issuedAt: paidAt,
       };
       certificates.set(cert.id, cert);
@@ -288,7 +290,7 @@ export function createInMemoryRepositories() {
           publicWakifLabel,
           packageQty: donation.packageQty ?? null,
           amount: donation.amount,
-          unitName: campaign.unitName,
+          unitName: donation.packageLabel || campaign.unitName,
         }),
         receiptUrl: null,
         createdAt: paidAt,
@@ -652,6 +654,12 @@ export function createInMemoryRepositories() {
         .sort((a, b) => b.createdAt - a.createdAt)
         .map(hydrateApplication);
     },
+    async findLatestApprovedByUserId(userId) {
+      const approved = Array.from(nazhirApplications.values())
+        .filter((a) => a.userId === userId && a.status === 'APPROVED')
+        .sort((a, b) => (b.reviewedAt ?? b.createdAt) - (a.reviewedAt ?? a.createdAt));
+      return approved[0] ? hydrateApplication(approved[0]) : null;
+    },
     async findAll({ status } = {}) {
       return Array.from(nazhirApplications.values())
         .filter((a) => (!status || status === 'ALL' ? true : a.status === status))
@@ -692,6 +700,112 @@ export function createInMemoryRepositories() {
     },
   };
 
+  function hydrateDisbursement(d) {
+    if (!d) return null;
+    const camp = campaigns.get(d.campaignId) ?? null;
+    const requester = d.requestedById ? users.get(d.requestedById) ?? null : null;
+    const reviewer = d.reviewedById ? users.get(d.reviewedById) ?? null : null;
+    return {
+      ...d,
+      campaign: camp
+        ? {
+            id: camp.id,
+            title: camp.title,
+            slug: camp.slug,
+            status: camp.status,
+            collectedAmount: camp.collectedAmount,
+            targetAmount: camp.targetAmount,
+          }
+        : null,
+      requestedBy: requester
+        ? { id: requester.id, name: requester.name, email: requester.email, role: requester.role }
+        : null,
+      reviewedBy: reviewer
+        ? { id: reviewer.id, name: reviewer.name, email: reviewer.email }
+        : null,
+    };
+  }
+
+  const disbursementRepository = {
+    async create(data) {
+      const now = new Date();
+      const row = {
+        id: crypto.randomUUID(),
+        transferProofUrl: null,
+        reviewNote: null,
+        reviewedById: null,
+        reviewedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        ...data,
+      };
+      disbursementRequests.set(row.id, row);
+      return hydrateDisbursement(row);
+    },
+    async findById(id) {
+      return hydrateDisbursement(disbursementRequests.get(id));
+    },
+    async findByCampaignId(campaignId) {
+      return Array.from(disbursementRequests.values())
+        .filter((d) => d.campaignId === campaignId)
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(hydrateDisbursement);
+    },
+    async findForOwnerOrAdmin({ requestedById = null, status } = {}) {
+      return Array.from(disbursementRequests.values())
+        .filter((d) => {
+          if (requestedById && d.requestedById !== requestedById) return false;
+          if (status && status !== 'ALL' && d.status !== status) return false;
+          return true;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map(hydrateDisbursement);
+    },
+    async getCampaignEscrowBreakdown(campaignId) {
+      let totalPending = BigInt(0);
+      let totalDisbursed = BigInt(0);
+      for (const d of disbursementRequests.values()) {
+        if (d.campaignId !== campaignId) continue;
+        if (d.status === 'PENDING') totalPending += BigInt(d.amount);
+        else if (d.status === 'DISBURSED') totalDisbursed += BigInt(d.amount);
+      }
+      return {
+        totalPending: Number(totalPending),
+        totalDisbursed: Number(totalDisbursed),
+        totalReserved: Number(totalPending + totalDisbursed),
+      };
+    },
+    async markDisbursed({ id, reviewerId, transferProofUrl, reviewNote }) {
+      const existing = disbursementRequests.get(id);
+      if (!existing) return null;
+      const updated = {
+        ...existing,
+        status: 'DISBURSED',
+        transferProofUrl,
+        reviewNote: reviewNote ?? null,
+        reviewedById: reviewerId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      };
+      disbursementRequests.set(id, updated);
+      return hydrateDisbursement(updated);
+    },
+    async markRejected({ id, reviewerId, reviewNote }) {
+      const existing = disbursementRequests.get(id);
+      if (!existing) return null;
+      const updated = {
+        ...existing,
+        status: 'REJECTED',
+        reviewNote,
+        reviewedById: reviewerId,
+        reviewedAt: new Date(),
+        updatedAt: new Date(),
+      };
+      disbursementRequests.set(id, updated);
+      return hydrateDisbursement(updated);
+    },
+  };
+
   return {
     stores: {
       users,
@@ -702,6 +816,7 @@ export function createInMemoryRepositories() {
       assetMilestones,
       auditLogs,
       nazhirApplications,
+      disbursementRequests,
     },
     userRepository,
     campaignRepository,
@@ -710,6 +825,7 @@ export function createInMemoryRepositories() {
     auditRepository,
     adminRepository,
     nazhirApplicationRepository,
+    disbursementRepository,
     seedDefaultActors,
   };
 }

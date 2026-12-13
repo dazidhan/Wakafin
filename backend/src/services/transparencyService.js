@@ -174,6 +174,12 @@ export function createTransparencyService({
         wakif_name: cert.wakifName ?? cert.wakif_name,
         amount: Number(cert.amount),
         package_qty: cert.packageQty !== undefined ? cert.packageQty : (cert.package_qty ?? null),
+        package_label:
+          cert.packageLabel ??
+          cert.package_label ??
+          cert.donation?.packageLabel ??
+          cert.donation?.package_label ??
+          null,
         issued_at: cert.issuedAt ?? cert.issued_at,
         order_id: cert.donation?.orderId ?? cert.donation?.order_id ?? null,
         campaign: campaign

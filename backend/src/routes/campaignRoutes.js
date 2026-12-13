@@ -16,8 +16,13 @@ import {
   createMilestoneSchema,
   updateCampaignStatusSchema,
 } from '../validators/transparency.schema.js';
+import { createDisbursementSchema } from '../validators/disbursement.schema.js';
 
-export function createCampaignRoutes(campaignController, transparencyController) {
+export function createCampaignRoutes(
+  campaignController,
+  transparencyController,
+  disbursementController
+) {
   const router = Router();
 
   router.get(
@@ -119,6 +124,21 @@ export function createCampaignRoutes(campaignController, transparencyController)
     validate(createMilestoneSchema),
     asyncHandler((req, res) => transparencyController.createMilestone(req, res))
   );
+
+  if (disbursementController) {
+    router.get(
+      '/:id/disbursements',
+      asyncHandler((req, res) => disbursementController.listByCampaign(req, res))
+    );
+
+    router.post(
+      '/:id/disbursements',
+      requireAuth,
+      requireRole('NAZHIR', 'SUPER_ADMIN'),
+      validate(createDisbursementSchema),
+      asyncHandler((req, res) => disbursementController.request(req, res))
+    );
+  }
 
   return router;
 }

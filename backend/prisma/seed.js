@@ -9,6 +9,7 @@ import {
   DEMO_MILESTONES,
   DEMO_AUDIT_LOGS,
   DEMO_NAZHIR_APPLICATIONS,
+  DEMO_DISBURSEMENTS,
 } from './seedData.js';
 import { formatWakafLedgerDescription } from '../src/utils/wakafFormat.js';
 
@@ -57,6 +58,7 @@ async function main() {
       collectedAmount: BigInt(c.collectedAmount),
       unitName: c.unitName,
       unitPrice: BigInt(c.unitPrice),
+      unitPackages: c.unitPackages ?? undefined,
       status: c.status,
       deadline: new Date(c.deadline),
       closureNote: c.closureNote,
@@ -186,6 +188,7 @@ async function main() {
       where: { id: c.id },
       data: {
         bannerUrl: c.bannerUrl,
+        unitPackages: c.unitPackages ?? undefined,
         collectedAmount: settledByCampaign.get(c.id) ?? BigInt(c.collectedAmount),
         locationName: c.locationName ?? null,
         latitude: c.latitude ?? null,
@@ -241,12 +244,36 @@ async function main() {
       phone: app.phone,
       profileSummary: app.profileSummary,
       legalDocumentUrl: app.legalDocumentUrl,
+      bankName: app.bankName ?? null,
+      bankAccountNumber: app.bankAccountNumber ?? null,
+      bankAccountHolder: app.bankAccountHolder ?? null,
       integrityAccepted: app.integrityAccepted,
       status: app.status,
       reviewNote: app.reviewNote ?? null,
       reviewedById: app.reviewedById ?? null,
       reviewedAt: app.reviewedAt ? new Date(app.reviewedAt) : null,
       createdAt: new Date(app.createdAt),
+    })),
+  });
+
+  // 10. Disbursement Requests (1 DISBURSED + 1 PENDING demo queue)
+  await prisma.disbursementRequest.createMany({
+    skipDuplicates: true,
+    data: DEMO_DISBURSEMENTS.map((d) => ({
+      id: d.id,
+      campaignId: d.campaignId,
+      requestedById: d.requestedById,
+      amount: BigInt(d.amount),
+      purpose: d.purpose,
+      bankName: d.bankName,
+      bankAccountNumber: d.bankAccountNumber,
+      bankAccountHolder: d.bankAccountHolder,
+      status: d.status,
+      transferProofUrl: d.transferProofUrl ?? null,
+      reviewNote: d.reviewNote ?? null,
+      reviewedById: d.reviewedById ?? null,
+      reviewedAt: d.reviewedAt ? new Date(d.reviewedAt) : null,
+      createdAt: new Date(d.createdAt),
     })),
   });
 
@@ -259,6 +286,7 @@ async function main() {
     asset_milestones: await prisma.assetMilestone.count(),
     audit_logs: await prisma.auditLog.count(),
     nazhir_applications: await prisma.nazhirApplication.count(),
+    disbursement_requests: await prisma.disbursementRequest.count(),
   };
 
   console.log('Seed Wakafin berhasil! Ringkasan baris di database:', JSON.stringify(counts));
