@@ -181,12 +181,8 @@ export function NazhirApplicationPage() {
       </Link>
 
       {/* Header */}
-      <section className="rounded-2xl border border-brand-border bg-surface-subtle p-6 sm:p-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-          <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-          Pendaftaran Lembaga Nazhir
-        </span>
-        <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+      <section className="rounded-2xl bg-surface p-6 sm:p-8 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
+        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           Ajukan Lembaga Menjadi Nazhir Terverifikasi
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
@@ -201,7 +197,7 @@ export function NazhirApplicationPage() {
           className={`flex items-start gap-2.5 rounded-xl border px-4 py-3.5 text-sm ${
             feedback.type === 'success'
               ? 'border-status-success-border bg-status-success-bg text-status-success-text'
-              : 'border-red-200 bg-danger-bg text-danger'
+              : 'border-danger-border bg-danger-bg text-danger'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -214,12 +210,12 @@ export function NazhirApplicationPage() {
       )}
 
       {loading ? (
-        <div className="space-y-4 rounded-2xl border border-border bg-surface p-6">
+        <div className="space-y-4 rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
           <div className="h-6 w-56 animate-pulse rounded bg-surface-muted" />
           <div className="h-40 w-full animate-pulse rounded-xl bg-surface-muted" />
         </div>
       ) : isAlreadyManager ? (
-        <section className="rounded-2xl border border-status-success-border bg-surface p-6 sm:p-8 space-y-4">
+        <section className="rounded-2xl bg-surface p-6 sm:p-8 ring-1 ring-status-success-border shadow-[var(--shadow-soft)] space-y-4">
           <div className="flex items-start gap-3">
             <SealCheck
               size={30}
@@ -244,7 +240,7 @@ export function NazhirApplicationPage() {
           <div className="pt-2">
             <Link
               to="/nazhir"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
             >
               Buka Panel Nazhir
               <ArrowRight size={16} weight="bold" aria-hidden="true" />
@@ -260,7 +256,7 @@ export function NazhirApplicationPage() {
                 latest.status === 'PENDING'
                   ? 'border-amber-200 bg-status-amber-bg/60'
                   : latest.status === 'REJECTED'
-                    ? 'border-red-200 bg-danger-bg/60'
+                    ? 'border-danger-border bg-danger-bg/60'
                     : 'border-status-success-border bg-status-success-bg/60'
               }`}
             >
@@ -310,8 +306,8 @@ export function NazhirApplicationPage() {
               )}
 
               {latest.status === 'REJECTED' && (
-                <div className="rounded-xl border border-red-200 bg-surface p-4 text-sm">
-                  <p className="text-xs font-bold uppercase tracking-wider text-danger">
+                <div className="rounded-xl bg-surface p-4 text-sm">
+                  <p className="text-xs font-semibold text-danger">
                     Catatan Revisi dari Tim Wakafin
                   </p>
                   <p className="mt-1 text-ink">{latest.review_note}</p>
@@ -341,9 +337,9 @@ export function NazhirApplicationPage() {
           {!hasPending && (
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-border bg-surface p-6 sm:p-8 space-y-5"
+              className="rounded-2xl bg-surface p-6 sm:p-8 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-6"
             >
-              <div className="flex items-center gap-2 border-b border-border pb-4">
+              <div className="flex items-center gap-2 border-b border-border/70 pb-4">
                 <Buildings size={20} className="text-brand" aria-hidden="true" />
                 <h2 className="text-lg font-bold text-ink">
                   {latest?.status === 'REJECTED'
@@ -513,7 +509,7 @@ export function NazhirApplicationPage() {
                   />
                 </div>
 
-                <div className="sm:col-span-2 rounded-xl border border-border bg-surface-subtle p-4 space-y-3">
+                <div className="sm:col-span-2 border-t border-border/70 pt-5 space-y-3">
                   <div className="flex items-start gap-2">
                     <Bank size={18} weight="bold" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                     <div>
@@ -613,7 +609,7 @@ export function NazhirApplicationPage() {
                       </div>
                       <label
                         htmlFor="legal-doc-file"
-                        className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 cursor-pointer"
+                        className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 cursor-pointer"
                       >
                         Pilih Berkas
                       </label>
@@ -630,7 +626,7 @@ export function NazhirApplicationPage() {
               </div>
 
               {/* Pakta Integritas Amanah */}
-              <div className="rounded-xl border border-brand-border bg-brand-soft/50 p-4">
+              <div className="rounded-xl bg-brand-soft/60 p-4">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -638,7 +634,7 @@ export function NazhirApplicationPage() {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, integrity_accepted: e.target.checked }))
                     }
-                    className="mt-1 h-4 w-4 rounded border-brand-border text-brand focus:ring-brand"
+                    className="mt-1 h-4 w-4 rounded border-brand-border accent-brand"
                   />
                   <span className="text-xs leading-relaxed text-ink">
                     <strong>Komitmen Amanah Nazhir:</strong> Saya menyatakan data dan dokumen
@@ -653,7 +649,7 @@ export function NazhirApplicationPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-6 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:opacity-50 transition-all cursor-pointer"
                 >
                   <ShieldCheck size={17} weight="bold" aria-hidden="true" />
                   {submitting ? 'Mengirim Pengajuan...' : 'Kirim Pengajuan Nazhir'}

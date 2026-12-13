@@ -84,7 +84,7 @@ export function ApproveDisbursementModal({
           onClick={onCancel}
           disabled={loading}
           aria-label="Tutup dialog persetujuan pencairan"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -92,17 +92,17 @@ export function ApproveDisbursementModal({
 
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          <div className="rounded-xl border border-border bg-surface-subtle p-4 space-y-2 text-xs">
+          <div className="rounded-xl bg-surface-subtle p-4 space-y-2.5 text-xs">
             <p className="text-sm font-bold text-ink">
               {disbursement.campaign?.title || 'Program Wakaf'}
             </p>
-            <div className="flex items-baseline justify-between gap-2 border-t border-border pt-2">
+            <div className="flex items-baseline justify-between gap-2 border-t border-border/70 pt-2.5">
               <span className="text-ink-muted">Nominal Dicairkan</span>
-              <span className="font-mono text-base font-bold text-brand tabular-nums">
+              <span className="font-display text-base font-bold text-brand tabular-nums">
                 {formatRupiah(disbursement.amount)}
               </span>
             </div>
-            <div className="space-y-0.5 border-t border-border pt-2 text-ink-secondary">
+            <div className="space-y-0.5 border-t border-border/70 pt-2.5 text-ink-secondary">
               <p>
                 <strong>Bank Tujuan:</strong> {disbursement.bank_name}
               </p>
@@ -124,7 +124,7 @@ export function ApproveDisbursementModal({
           {displayError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+              className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
             >
               <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>{displayError}</span>
@@ -147,7 +147,7 @@ export function ApproveDisbursementModal({
                 </div>
                 <label
                   htmlFor="transfer-proof-file"
-                  className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 cursor-pointer"
+                  className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 cursor-pointer"
                 >
                   Pilih Berkas
                 </label>
@@ -177,7 +177,7 @@ export function ApproveDisbursementModal({
               value={reviewNote}
               onChange={(e) => setReviewNote(e.target.value)}
               placeholder="Contoh: Transfer BI-FAST Ref. 20261213-BSI-0041 telah berhasil dikirim ke rekening lembaga"
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
         </div>
@@ -187,14 +187,14 @@ export function ApproveDisbursementModal({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={loading || !proofFile}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
             <CheckCircle size={16} weight="bold" aria-hidden="true" />
             {loading ? 'Memproses Pencairan...' : 'Setujui & Cairkan Dana'}

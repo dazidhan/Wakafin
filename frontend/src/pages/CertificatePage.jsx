@@ -53,9 +53,9 @@ export function CertificatePage() {
 
       <div className="mt-5">
         {loading ? (
-          <div className="h-96 animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-96 animate-pulse rounded-2xl bg-surface-muted" />
         ) : error ? (
-          <div className="rounded-lg border border-red-200 bg-danger-bg p-8 text-center">
+          <div className="rounded-2xl border border-danger-border bg-danger-bg p-8 text-center">
             <WarningCircle size={32} weight="fill" className="mx-auto text-danger" />
             <h1 className="mt-3 text-lg font-bold text-ink">Sertifikat Tidak Ditemukan</h1>
             <p className="mt-1 text-sm text-danger">{error}</p>

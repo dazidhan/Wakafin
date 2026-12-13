@@ -189,18 +189,18 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
           onClick={onClose}
           disabled={submitting}
           aria-label="Tutup formulir program wakaf"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           {displayError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+              className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
             >
               <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
               <span>{displayError}</span>
@@ -218,7 +218,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="Contoh: Wakaf Sumur Bor Desa Sukamaju"
-              className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -233,7 +233,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Jelaskan spesifikasi aset fisik yang akan diadakan dan manfaatnya"
-              className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -249,7 +249,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                 required
                 value={form.target_amount}
                 onChange={(e) => setForm({ ...form, target_amount: e.target.value })}
-                className="min-h-11 w-full rounded-md border border-border px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -263,12 +263,12 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                 required
                 value={form.deadline}
                 onChange={(e) => setForm({ ...form, deadline: e.target.value })}
-                className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-4">
+          <div className="border-t border-border/70 pt-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-ink">
@@ -287,7 +287,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                       { id: `pkg-${prev.length + 1}`, name: '', price: '' },
                     ])
                   }
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-brand-border bg-brand-soft px-3 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors cursor-pointer"
                 >
                   <Plus size={14} weight="bold" aria-hidden="true" />
                   Tambah Opsi Paket
@@ -299,7 +299,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               {packages.map((pkg, idx) => (
                 <div
                   key={pkg.id || idx}
-                  className="grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface p-3 sm:grid-cols-12 sm:items-end"
+                  className="grid grid-cols-1 gap-2.5 rounded-xl bg-surface-subtle p-3.5 sm:grid-cols-12 sm:items-end"
                 >
                   <div className="space-y-1 sm:col-span-6">
                     <label
@@ -330,7 +330,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                             ? 'Contoh: 1 Meter Keramik Lantai'
                             : 'Contoh: 1 Paket Material Lengkap'
                       }
-                      className="min-h-10 w-full rounded-md border border-border px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="min-h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
 
@@ -357,7 +357,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                         )
                       }
                       placeholder="100000"
-                      className="min-h-10 w-full rounded-md border border-border px-3 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="min-h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                     />
                   </div>
 
@@ -369,7 +369,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                           setPackages((prev) => prev.filter((_, i) => i !== idx))
                         }
                         aria-label={`Hapus Paket ${idx + 1}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-red-200 text-danger hover:bg-danger-bg cursor-pointer"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-danger-border bg-surface text-danger hover:bg-danger-bg cursor-pointer"
                       >
                         <Trash size={15} aria-hidden="true" />
                       </button>
@@ -391,11 +391,11 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               value={form.nazhir_contact}
               onChange={(e) => setForm({ ...form, nazhir_contact: e.target.value })}
               placeholder="Contoh: nazhir@wakafin.id | WA 0812-3456-7890"
-              className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
-          <div className="space-y-3 rounded-xl border border-border bg-surface-subtle p-4">
+          <div className="border-t border-border/70 pt-5 space-y-3">
             <div>
               <p className="text-sm font-semibold text-ink">Lokasi &amp; Titik Peta Program (Opsional)</p>
               <p className="mt-0.5 text-xs text-ink-muted">
@@ -427,12 +427,12 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
                 value={form.location_name}
                 onChange={(e) => setForm({ ...form, location_name: e.target.value })}
                 placeholder="Contoh: Masjid Al-Falah, Kec. Baleendah, Kabupaten Bandung, Jawa Barat"
-                className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="border-t border-border/70 pt-5 space-y-1.5">
             <label htmlFor="camp-banner" className="block text-sm font-semibold text-ink">
               Unggah Foto Sampul Program (JPG, PNG, WEBP, maks. 3 MB)
             </label>
@@ -441,7 +441,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
-              className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-md file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-muted"
+              className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-xl file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-muted"
             />
           </div>
         </div>
@@ -451,14 +451,14 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Menyimpan...' : initialData ? 'Simpan Perubahan' : 'Buat Program'}
           </button>

@@ -62,7 +62,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
           onClick={onClose}
           disabled={submitting}
           aria-label="Tutup formulir perkembangan aset"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -77,7 +77,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
           {displayError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+              className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
             >
               <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
               <span>{displayError}</span>
@@ -92,7 +92,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               id="ms-phase"
               value={phase}
               onChange={(e) => setPhase(e.target.value)}
-              className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             >
               <option value="PENGADAAN">Tahap Pengadaan / Pembangunan</option>
               <option value="AKTIF">Aset Beroperasi</option>
@@ -111,7 +111,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Pengeboran Mencapai Kedalaman 45 Meter"
-              className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -126,7 +126,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ceritakan kondisi fisik aset di lapangan dan manfaat yang mulai dirasakan warga"
-              className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleFileChange}
-              className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-md file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink"
+              className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-xl file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-muted"
             />
           </div>
         </div>
@@ -149,14 +149,14 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Menerbitkan...' : 'Terbitkan Laporan'}
           </button>

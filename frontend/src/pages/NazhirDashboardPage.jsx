@@ -6,7 +6,6 @@ import {
   Plus,
   PencilSimple,
   Trash,
-  ShieldCheck,
   WarningCircle,
   CheckCircle,
   Receipt,
@@ -16,6 +15,7 @@ import {
   FileText,
   PaperPlaneTilt,
   Clock,
+  DotsThree,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
@@ -78,6 +78,25 @@ export function NazhirDashboardPage() {
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
   const [bannerMsg, setBannerMsg] = useState(null);
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setOpenMenuId(null);
+    };
+    const handleClick = (e) => {
+      if (!e.target.closest('[data-program-actions-menu]')) {
+        setOpenMenuId(null);
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClick);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, [openMenuId]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -263,19 +282,13 @@ export function NazhirDashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
-      <section className="rounded-lg border border-border bg-surface p-6">
+      <section className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Nazhir</h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand border border-brand-border">
-                <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-                {ROLE_LABEL[user?.role] || 'Nazhir'}
-              </span>
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Nazhir</h1>
             <p className="mt-1 text-sm text-ink-secondary">
               Kelola program wakaf, Buku Kas, laporan perkembangan aset, dan pencairan dana — masuk
-              sebagai <strong>{user?.name}</strong>
+              sebagai <strong>{user?.name}</strong> ({ROLE_LABEL[user?.role] || 'Nazhir'})
             </p>
           </div>
 
@@ -286,7 +299,7 @@ export function NazhirDashboardPage() {
               setModalError('');
               setCampaignModalOpen(true);
             }}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-xs"
           >
             <Plus size={18} weight="bold" aria-hidden="true" />
             Buat Program Wakaf
@@ -297,10 +310,10 @@ export function NazhirDashboardPage() {
       {bannerMsg && (
         <div
           role="status"
-          className={`flex items-start gap-2.5 rounded-md border px-4 py-3 text-sm ${
+          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
             bannerMsg.type === 'success'
               ? 'border-brand-border bg-brand-soft text-brand'
-              : 'border-red-200 bg-danger-bg text-danger'
+              : 'border-danger-border bg-danger-bg text-danger'
           }`}
         >
           {bannerMsg.type === 'success' ? (
@@ -314,14 +327,14 @@ export function NazhirDashboardPage() {
 
       {!loading && <AnalyticsCharts analytics={analytics} />}
 
-      <section className="rounded-lg border border-border bg-surface p-6">
+      <section className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-ink">Daftar Program Wakaf ({campaigns.length})</h2>
           <button
             type="button"
             onClick={handleExportCampaignsCsv}
             disabled={campaigns.length === 0}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
           >
             <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
             Unduh Laporan (CSV)
@@ -330,53 +343,212 @@ export function NazhirDashboardPage() {
 
         {loading ? (
           <div className="mt-5 space-y-3">
-            <div className="h-20 animate-pulse rounded-md bg-surface-muted" />
-            <div className="h-20 animate-pulse rounded-md bg-surface-muted" />
+            <div className="h-20 animate-pulse rounded-xl bg-surface-muted" />
+            <div className="h-20 animate-pulse rounded-xl bg-surface-muted" />
           </div>
         ) : campaigns.length === 0 ? (
           <p className="mt-6 text-sm text-ink-muted">
             Belum ada program wakaf. Klik <strong>Buat Program Wakaf</strong> untuk mulai membuat
           </p>
         ) : (
-          <div className="mt-5 divide-y divide-border">
+          <div className="mt-5 divide-y divide-border/60">
             {campaigns.map((item) => {
               const statusInfo = STATUS_META[item.status] || STATUS_META.PENGGALANGAN;
               const persen = hitungPersen(item.collected_amount, item.target_amount);
               const isUnapproved =
                 item.status === 'MENUNGGU_PERSETUJUAN' || item.status === 'DITOLAK';
+              const isMenuOpen = openMenuId === item.id;
 
               return (
                 <div key={item.id} className="flex flex-col gap-4 py-5">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.label}
                         </span>
-                        <span className="font-mono text-xs text-ink-muted tabular-nums">
-                          {persen}% · {formatRupiah(item.collected_amount)} /{' '}
-                          {formatRupiah(item.target_amount)}
+                        <span className="font-display text-xs font-bold text-ink tabular-nums">
+                          {persen}%
+                        </span>
+                        <span className="text-xs text-ink-muted tabular-nums">
+                          {formatRupiah(item.collected_amount)} / {formatRupiah(item.target_amount)}
                         </span>
                         {Array.isArray(item.unit_packages) && item.unit_packages.length > 1 && (
-                          <span className="rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
-                            {item.unit_packages.length} opsi paket
+                          <span className="text-xs text-ink-muted">
+                            · {item.unit_packages.length} opsi paket
                           </span>
                         )}
                       </div>
                       <Link
                         to={`/campaigns/${item.slug}`}
-                        className="mt-1 inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand hover:underline transition-colors"
+                        className="mt-1.5 inline-flex items-center gap-1.5 text-base font-bold text-ink hover:text-brand hover:underline transition-colors"
                       >
                         <span>{item.title}</span>
                         <ArrowSquareOut size={14} className="shrink-0 text-brand" aria-hidden="true" />
                       </Link>
                     </div>
+
+                    {/* Aksi Ringkas: Maksimal 2-3 Aksi Primer + Menu Dropdown Lainnya */}
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {isUnapproved ? (
+                        <>
+                          {item.status === 'DITOLAK' && (
+                            <button
+                              type="button"
+                              disabled={resubmittingId === item.id}
+                              onClick={() => handleResubmitCampaign(item)}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                            >
+                              <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
+                              {resubmittingId === item.id ? 'Mengajukan...' : 'Ajukan Ulang'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditing(item);
+                              setModalError('');
+                              setCampaignModalOpen(true);
+                            }}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+                          >
+                            <PencilSimple size={15} aria-hidden="true" />
+                            Ubah Program
+                          </button>
+                          <Link
+                            to={`/campaigns/${item.slug}`}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-surface-subtle px-3.5 text-xs font-semibold text-ink hover:text-brand transition-colors"
+                          >
+                            <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
+                            Pratinjau Draf
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalError('');
+                              setExpenseTarget(item);
+                            }}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-soft px-3.5 text-xs font-semibold text-brand ring-1 ring-brand-border/70 hover:bg-brand hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Receipt size={15} aria-hidden="true" />
+                            Catat Pengeluaran
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalError('');
+                              setMilestoneTarget(item);
+                            }}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+                          >
+                            <FlagCheckered size={15} aria-hidden="true" />
+                            Laporkan Progres
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={Number(item.collected_amount || 0) < 10000}
+                            title={
+                              Number(item.collected_amount || 0) < 10000
+                                ? 'Belum ada dana wakaf terkumpul untuk dicairkan'
+                                : 'Ajukan pencairan dana wakaf ke rekening lembaga'
+                            }
+                            onClick={() => {
+                              setModalError('');
+                              setDisbursementTarget(item);
+                            }}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-status-success-bg/80 px-3.5 text-xs font-semibold text-status-success-text ring-1 ring-status-success-border hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                          >
+                            <Bank size={15} weight="bold" aria-hidden="true" />
+                            Ajukan Pencairan
+                          </button>
+                        </>
+                      )}
+
+                      <div className="relative" data-program-actions-menu>
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenuId(isMenuOpen ? null : item.id)}
+                          aria-haspopup="menu"
+                          aria-expanded={isMenuOpen}
+                          aria-label={`Aksi lainnya untuk ${item.title}`}
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-ink-secondary hover:bg-surface-subtle hover:text-ink cursor-pointer"
+                        >
+                          <DotsThree size={20} weight="bold" aria-hidden="true" />
+                        </button>
+
+                        {isMenuOpen && (
+                          <div
+                            role="menu"
+                            aria-label="Aksi tambahan program"
+                            className="absolute right-0 z-20 mt-1.5 w-48 origin-top-right rounded-xl border border-border bg-surface p-1.5 shadow-lg ring-1 ring-ink/5"
+                          >
+                            {!isUnapproved && (
+                              <>
+                                <Link
+                                  to={`/campaigns/${item.slug}`}
+                                  role="menuitem"
+                                  onClick={() => setOpenMenuId(null)}
+                                  className="flex min-h-9 items-center gap-2 rounded-lg px-3 text-xs font-medium text-ink hover:bg-surface-subtle"
+                                >
+                                  <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
+                                  Lihat Detail Publik
+                                </Link>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setModalError('');
+                                    setDeadlineTarget(item);
+                                  }}
+                                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-medium text-ink hover:bg-surface-subtle cursor-pointer"
+                                >
+                                  <ClockCountdown size={15} className="text-ink-muted" aria-hidden="true" />
+                                  Atur Tenggat / Tutup
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setEditing(item);
+                                    setModalError('');
+                                    setCampaignModalOpen(true);
+                                  }}
+                                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-medium text-ink hover:bg-surface-subtle cursor-pointer"
+                                >
+                                  <PencilSimple size={15} className="text-ink-muted" aria-hidden="true" />
+                                  Ubah Program
+                                </button>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setDeleteTarget(item);
+                              }}
+                              className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-danger hover:bg-danger-bg cursor-pointer"
+                            >
+                              <Trash size={15} aria-hidden="true" />
+                              Hapus Program
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {item.status === 'MENUNGGU_PERSETUJUAN' && (
-                    <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-status-amber-bg/50 px-3.5 py-2.5 text-xs text-status-amber-text">
+                    <div className="flex items-start gap-2 rounded-xl bg-status-amber-bg/60 px-3.5 py-2.5 text-xs text-status-amber-text">
                       <Clock size={15} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
                       <span>
                         Program ini sedang ditinjau oleh Tim Wakafin sebelum tayang di halaman publik
@@ -385,7 +557,7 @@ export function NazhirDashboardPage() {
                   )}
 
                   {item.status === 'DITOLAK' && (
-                    <div className="rounded-lg border border-red-200 bg-danger-bg/60 px-3.5 py-3 text-xs space-y-1.5">
+                    <div className="rounded-xl border border-danger-border bg-danger-bg/60 px-3.5 py-3 text-xs space-y-1">
                       <p className="font-bold text-danger">
                         Program Perlu Revisi Sebelum Dapat Ditayangkan
                       </p>
@@ -394,124 +566,6 @@ export function NazhirDashboardPage() {
                       </p>
                     </div>
                   )}
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                      to={`/campaigns/${item.slug}`}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:text-brand transition-colors"
-                    >
-                      <ArrowSquareOut size={15} className="text-brand" aria-hidden="true" />
-                      {isUnapproved ? 'Pratinjau Draf' : 'Lihat Detail'}
-                    </Link>
-
-                    {item.status === 'DITOLAK' && (
-                      <button
-                        type="button"
-                        disabled={resubmittingId === item.id}
-                        onClick={() => handleResubmitCampaign(item)}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-brand px-3.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
-                      >
-                        <PaperPlaneTilt size={15} weight="bold" aria-hidden="true" />
-                        {resubmittingId === item.id ? 'Mengajukan...' : 'Ajukan Ulang'}
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={isUnapproved || Number(item.collected_amount || 0) < 10000}
-                      title={
-                        isUnapproved
-                          ? 'Tersedia setelah program disetujui Tim Wakafin'
-                          : Number(item.collected_amount || 0) < 10000
-                            ? 'Belum ada dana wakaf terkumpul untuk dicairkan'
-                            : 'Ajukan pencairan dana wakaf ke rekening lembaga'
-                      }
-                      onClick={() => {
-                        setModalError('');
-                        setDisbursementTarget(item);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-status-success-border bg-status-success-bg/70 px-3 text-xs font-semibold text-status-success-text hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                    >
-                      <Bank size={15} weight="bold" aria-hidden="true" />
-                      Ajukan Pencairan
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isUnapproved}
-                      title={
-                        isUnapproved
-                          ? 'Tersedia setelah program disetujui Tim Wakafin'
-                          : 'Catat pengeluaran dana wakaf'
-                      }
-                      onClick={() => {
-                        setModalError('');
-                        setExpenseTarget(item);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-brand-soft/60 px-3 text-xs font-semibold text-brand hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                    >
-                      <Receipt size={15} aria-hidden="true" />
-                      Catat Pengeluaran
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isUnapproved}
-                      title={
-                        isUnapproved
-                          ? 'Tersedia setelah program disetujui Tim Wakafin'
-                          : 'Bagikan perkembangan aset di lapangan'
-                      }
-                      onClick={() => {
-                        setModalError('');
-                        setMilestoneTarget(item);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                    >
-                      <FlagCheckered size={15} aria-hidden="true" />
-                      Laporkan Progres
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={isUnapproved}
-                      title={
-                        isUnapproved
-                          ? 'Tersedia setelah program disetujui Tim Wakafin'
-                          : 'Perpanjang batas waktu atau tutup program'
-                      }
-                      onClick={() => {
-                        setModalError('');
-                        setDeadlineTarget(item);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                    >
-                      <ClockCountdown size={15} aria-hidden="true" />
-                      Atur Tenggat
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditing(item);
-                        setModalError('');
-                        setCampaignModalOpen(true);
-                      }}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink-secondary hover:text-ink cursor-pointer"
-                    >
-                      <PencilSimple size={15} aria-hidden="true" />
-                      Ubah
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(item)}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-red-200 px-3 text-xs font-semibold text-danger hover:bg-danger-bg cursor-pointer"
-                    >
-                      <Trash size={15} aria-hidden="true" />
-                      Hapus
-                    </button>
-                  </div>
                 </div>
               );
             })}
@@ -519,7 +573,7 @@ export function NazhirDashboardPage() {
         )}
       </section>
 
-      <section className="rounded-lg border border-border bg-surface p-6 space-y-4">
+      <section className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold text-ink">
@@ -528,11 +582,11 @@ export function NazhirDashboardPage() {
             </h2>
             <p className="mt-0.5 text-xs text-ink-secondary">
               Total telah dicairkan ke rekening resmi lembaga:{' '}
-              <strong className="font-mono text-status-success-text tabular-nums">
+              <strong className="font-display font-bold text-status-success-text tabular-nums">
                 {formatRupiah(disbursementsData.summary?.total_disbursed_amount || 0)}
               </strong>{' '}
               · Menunggu persetujuan:{' '}
-              <strong className="font-mono text-ink tabular-nums">
+              <strong className="font-display font-bold text-ink tabular-nums">
                 {disbursementsData.summary?.pending || 0}
               </strong>
             </p>
@@ -540,14 +594,14 @@ export function NazhirDashboardPage() {
         </div>
 
         {loading ? (
-          <div className="h-20 animate-pulse rounded-md bg-surface-muted" />
+          <div className="h-20 animate-pulse rounded-xl bg-surface-muted" />
         ) : disbursementsData.disbursements.length === 0 ? (
           <p className="text-sm text-ink-muted">
             Belum ada pengajuan pencairan dana. Klik <strong>Ajukan Pencairan</strong> pada program
             yang sudah menghimpun dana
           </p>
         ) : (
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-border/60">
             {disbursementsData.disbursements.map((d) => {
               const statusMeta =
                 DISBURSEMENT_STATUS_META[d.status] || DISBURSEMENT_STATUS_META.PENDING;
@@ -563,7 +617,7 @@ export function NazhirDashboardPage() {
                       >
                         {statusMeta.label}
                       </span>
-                      <span className="font-mono text-sm font-bold text-brand tabular-nums">
+                      <span className="font-display text-sm font-bold text-brand tabular-nums">
                         {formatRupiah(d.amount)}
                       </span>
                       <span className="text-xs text-ink-muted">
@@ -583,7 +637,7 @@ export function NazhirDashboardPage() {
                       <p
                         className={`rounded-md border px-3 py-2 text-xs ${
                           d.status === 'REJECTED'
-                            ? 'border-red-200 bg-danger-bg/60 text-danger'
+                            ? 'border-danger-border bg-danger-bg/60 text-danger'
                             : 'border-border bg-surface-subtle text-ink-secondary'
                         }`}
                       >

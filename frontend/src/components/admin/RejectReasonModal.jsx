@@ -62,7 +62,7 @@ export function RejectReasonModal({
           disabled={loading}
           onClick={onCancel}
           aria-label="Tutup dialog penolakan"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -94,7 +94,7 @@ export function RejectReasonModal({
           </div>
 
           {(localError || error) && (
-            <div className="rounded-lg border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger">
+            <div className="rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger">
               {localError || error}
             </div>
           )}
@@ -105,14 +105,14 @@ export function RejectReasonModal({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="min-h-10 rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+            className="min-h-11 rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="min-h-10 rounded-lg bg-danger px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="min-h-11 rounded-xl bg-danger px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Memproses...' : confirmLabel}
           </button>

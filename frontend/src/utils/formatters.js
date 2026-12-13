@@ -83,7 +83,7 @@ export const STATUS_META = {
   },
   DITOLAK: {
     label: 'Perlu Revisi',
-    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+    badgeClass: 'bg-danger-bg text-danger border border-danger-border',
   },
   PENGGALANGAN: {
     label: 'Sedang Berjalan',
@@ -130,7 +130,7 @@ export const APPLICATION_STATUS_META = {
   },
   REJECTED: {
     label: 'Perlu Revisi',
-    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+    badgeClass: 'bg-danger-bg text-danger border border-danger-border',
   },
 };
 
@@ -150,7 +150,7 @@ export const PAYMENT_STATUS_META = {
   },
   FAILED: {
     label: 'Dibatalkan',
-    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+    badgeClass: 'bg-danger-bg text-danger border border-danger-border',
   },
 };
 
@@ -166,7 +166,7 @@ export const DISBURSEMENT_STATUS_META = {
   },
   REJECTED: {
     label: 'Perlu Revisi',
-    badgeClass: 'bg-danger-bg text-danger border border-red-200',
+    badgeClass: 'bg-danger-bg text-danger border border-danger-border',
   },
 };
 

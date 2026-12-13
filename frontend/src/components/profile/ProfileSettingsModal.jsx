@@ -151,7 +151,7 @@ export function ProfileSettingsModal({ open, onClose }) {
           onClick={onClose}
           disabled={isBusy}
           aria-label="Tutup pengaturan akun"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-secondary hover:bg-surface-subtle hover:text-ink cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-secondary hover:bg-surface-subtle hover:text-ink cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -159,7 +159,7 @@ export function ProfileSettingsModal({ open, onClose }) {
 
       <div className="shrink-0 px-6 pt-4">
         <div
-          className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
+          className="inline-flex rounded-full bg-surface-subtle p-1"
           role="tablist"
           aria-label="Menu Pengaturan Akun"
         >
@@ -176,7 +176,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   setActiveTab(tab.key);
                   setFeedback(null);
                 }}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-brand text-white'
                     : 'text-ink-secondary hover:text-ink'
@@ -194,10 +194,10 @@ export function ProfileSettingsModal({ open, onClose }) {
           {feedback && (
             <div
               role={feedback.type === 'error' ? 'alert' : 'status'}
-              className={`mb-4 flex items-start gap-2.5 rounded-md border px-3.5 py-2.5 text-xs ${
+              className={`mb-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs ${
                 feedback.type === 'success'
                   ? 'border-status-success-border bg-status-success-bg text-status-success-text'
-                  : 'border-red-200 bg-danger-bg text-danger'
+                  : 'border-danger-border bg-danger-bg text-danger'
               }`}
             >
               {feedback.type === 'success' ? (
@@ -219,7 +219,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   id="profile-province"
                   value={province}
                   onChange={(e) => setProvince(e.target.value)}
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 >
                   {provinceOptions.map((prov) => (
                     <option key={prov} value={prov}>
@@ -240,7 +240,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Contoh: Kota Bandung"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -254,14 +254,14 @@ export function ProfileSettingsModal({ open, onClose }) {
                   type="button"
                   onClick={onClose}
                   disabled={domicileSubmitting}
-                  className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
                 >
                   Tutup
                 </button>
                 <button
                   type="submit"
                   disabled={domicileSubmitting}
-                  className="inline-flex min-h-11 items-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                 >
                   {domicileSubmitting ? 'Menyimpan...' : 'Simpan Domisili'}
                 </button>
@@ -281,7 +281,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Masukkan kata sandi Anda saat ini"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -298,7 +298,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Minimal 8 karakter"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -315,7 +315,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi baru"
-                  className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -324,14 +324,14 @@ export function ProfileSettingsModal({ open, onClose }) {
                   type="button"
                   onClick={onClose}
                   disabled={passwordSubmitting}
-                  className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
                 >
                   Tutup
                 </button>
                 <button
                   type="submit"
                   disabled={passwordSubmitting}
-                  className="inline-flex min-h-11 items-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                 >
                   {passwordSubmitting ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
                 </button>

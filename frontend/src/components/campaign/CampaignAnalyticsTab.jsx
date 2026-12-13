@@ -12,7 +12,7 @@ import {
 import { Wallet, ArrowsLeftRight, Coins, UsersThree } from '@phosphor-icons/react';
 import { formatRupiah, formatRupiahCompact } from '../../utils/formatters.js';
 
-const BREAKDOWN_COLORS = ['#78716c', '#9a6b16', '#0f766e', '#166534'];
+const BREAKDOWN_COLORS = ['#78716c', '#9a6b16', '#0f4c5c', '#166534'];
 
 function truncateLabel(text, maxLen = 18) {
   const str = String(text || '');
@@ -109,7 +109,7 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Dana Tersalurkan</span>
-            <ArrowsLeftRight size={17} className="text-teal-700 shrink-0" aria-hidden="true" />
+            <ArrowsLeftRight size={17} className="text-status-teal-text shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-1.5 font-display text-xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.total_disbursed_amount)}

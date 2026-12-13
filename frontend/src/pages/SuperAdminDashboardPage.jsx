@@ -9,7 +9,6 @@ import {
   ChartLineUp,
   CheckCircle,
   ClipboardText,
-  Crown,
   DownloadSimple,
   FileText,
   FolderSimpleStar,
@@ -542,28 +541,20 @@ export function SuperAdminDashboardPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
       {/* Header Panel Admin */}
-      <section className="rounded-xl border border-brand-border bg-surface-subtle p-6">
+      <section className="rounded-2xl bg-surface p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-                Panel Admin
-              </h1>
-              <span className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand">
-                <Crown size={14} weight="fill" aria-hidden="true" />
-                Admin Pusat
-              </span>
-            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink">Panel Admin</h1>
             <p className="mt-1 text-sm text-ink-secondary">
               Kelola akun Nazhir, tinjau program serta pencairan dana, dan pantau aktivitas penting
-              — masuk sebagai <strong>{currentUser?.name}</strong>
+              — masuk sebagai <strong>{currentUser?.name}</strong> (Admin Pusat)
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/nazhir"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-ink hover:bg-surface-muted/60 transition-colors whitespace-nowrap"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-subtle px-5 text-sm font-semibold text-ink ring-1 ring-border/80 hover:bg-surface-muted/60 transition-colors whitespace-nowrap"
             >
               <ShieldCheck size={17} className="text-brand" aria-hidden="true" />
               Buka Panel Nazhir
@@ -574,7 +565,7 @@ export function SuperAdminDashboardPage() {
                 setModalError('');
                 setModalOpen(true);
               }}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-xs"
             >
               <UserPlus size={17} weight="bold" aria-hidden="true" />
               Tambah Akun Nazhir
@@ -586,10 +577,10 @@ export function SuperAdminDashboardPage() {
       {bannerMsg && (
         <div
           role="status"
-          className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm ${
+          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
             bannerMsg.type === 'success'
               ? 'border-status-success-border bg-status-success-bg text-status-success-text'
-              : 'border-red-200 bg-danger-bg text-danger'
+              : 'border-danger-border bg-danger-bg text-danger'
           }`}
         >
           {bannerMsg.type === 'success' ? (
@@ -603,7 +594,7 @@ export function SuperAdminDashboardPage() {
 
       {/* Navigasi Tab Panel Admin */}
       <div
-        className="flex flex-wrap gap-2 border-b border-border pb-3"
+        className="flex flex-wrap gap-2 border-b border-border/70 pb-3.5"
         role="tablist"
         aria-label="Menu Panel Admin"
       >
@@ -625,17 +616,17 @@ export function SuperAdminDashboardPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-brand text-white'
-                  : 'border border-border bg-surface text-ink-secondary hover:text-ink'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
               }`}
             >
-              <Icon size={16} weight="bold" aria-hidden="true" />
+              <Icon size={15} weight="bold" aria-hidden="true" />
               <span>{tab.label}</span>
               {badgeCount > 0 && (
                 <span
-                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                  className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-display text-[11px] font-bold tabular-nums ${
                     active ? 'bg-white text-brand' : 'bg-amber-100 text-amber-800'
                   }`}
                 >
@@ -650,34 +641,34 @@ export function SuperAdminDashboardPage() {
       {/* TAB BARU 1: PENGAJUAN NAZHIR */}
       {activeTab === 'NAZHIR_APPS' && (
         <section className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="grid grid-cols-2 rounded-2xl bg-surface ring-1 ring-border/60 shadow-[var(--shadow-soft)] overflow-hidden divide-y sm:divide-y-0 lg:grid-cols-4 lg:divide-x divide-border/70">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Total Pengajuan</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
                 {appsData.summary.total}
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-status-amber-bg/40 p-4">
-              <p className="text-xs text-status-amber-text">Menunggu Verifikasi</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-status-amber-text tabular-nums">
+            <div className="bg-status-amber-bg/35 p-5">
+              <p className="text-xs font-semibold text-status-amber-text">Menunggu Verifikasi</p>
+              <p className="mt-1 font-display text-2xl font-bold text-status-amber-text tabular-nums">
                 {appsData.summary.pending}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Disetujui (Nazhir)</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-status-success-text tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-status-success-text tabular-nums">
                 {appsData.summary.approved}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Perlu Revisi</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-danger tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-danger tabular-nums">
                 {appsData.summary.rejected}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+          <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-bold text-ink">
@@ -810,7 +801,7 @@ export function SuperAdminDashboardPage() {
                                     description: `Tuliskan catatan perbaikan untuk ${app.organization_name} agar pemohon dapat melengkapi dokumen legalitasnya`,
                                   });
                                 }}
-                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-border px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
                               >
                                 <XCircle size={15} weight="bold" aria-hidden="true" />
                                 Tolak
@@ -830,7 +821,7 @@ export function SuperAdminDashboardPage() {
 
       {/* TAB BARU 2: PERSETUJUAN PROGRAM WAKAF */}
       {activeTab === 'CAMPAIGN_APPROVALS' && (
-        <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">
@@ -903,7 +894,7 @@ export function SuperAdminDashboardPage() {
 
                           <p className="text-xs text-ink-secondary">
                             Target{' '}
-                            <strong className="font-mono text-ink tabular-nums">
+                            <strong className="font-display font-bold text-ink tabular-nums">
                               {formatRupiah(camp.target_amount)}
                             </strong>{' '}
                             · Paket utama: {camp.unit_name} ({formatRupiah(camp.unit_price)}) · Tenggat{' '}
@@ -922,7 +913,7 @@ export function SuperAdminDashboardPage() {
                           </p>
 
                           {camp.review_note && (
-                            <p className="rounded-lg border border-red-200 bg-danger-bg/60 px-3 py-2 text-xs text-danger">
+                            <p className="rounded-lg border border-danger-border bg-danger-bg/60 px-3 py-2 text-xs text-danger">
                               <strong>Catatan Revisi:</strong> {camp.review_note}
                             </p>
                           )}
@@ -962,7 +953,7 @@ export function SuperAdminDashboardPage() {
                                   description: `Berikan catatan revisi yang jelas untuk program "${camp.title}" agar Nazhir dapat memperbaikinya lalu mengajukan ulang`,
                                 });
                               }}
-                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-border px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
                             >
                               <XCircle size={15} weight="bold" aria-hidden="true" />
                               Tolak
@@ -979,37 +970,37 @@ export function SuperAdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB BARU 3: PENCAIRAN DANA ESCROW */}
+      {/* TAB BARU 3: PENCAIRAN DANA */}
       {activeTab === 'DISBURSEMENTS' && (
         <section className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="grid grid-cols-2 rounded-2xl bg-surface ring-1 ring-border/60 shadow-[var(--shadow-soft)] overflow-hidden divide-y sm:divide-y-0 lg:grid-cols-4 lg:divide-x divide-border/70">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Total Pengajuan</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
                 {disbursementsData.summary.total}
               </p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-status-amber-bg/40 p-4">
-              <p className="text-xs text-status-amber-text">Menunggu Pencairan</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-status-amber-text tabular-nums">
+            <div className="bg-status-amber-bg/35 p-5">
+              <p className="text-xs font-semibold text-status-amber-text">Menunggu Pencairan</p>
+              <p className="mt-1 font-display text-2xl font-bold text-status-amber-text tabular-nums">
                 {disbursementsData.summary.pending}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Berhasil Dicairkan</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-status-success-text tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-status-success-text tabular-nums">
                 {disbursementsData.summary.disbursed}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Total Nominal Dicairkan</p>
-              <p className="mt-1 font-mono text-xl font-bold text-brand tabular-nums">
+              <p className="mt-1 font-display text-xl font-bold text-brand tabular-nums">
                 {formatRupiah(disbursementsData.summary.total_disbursed_amount)}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+          <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-bold text-ink">
@@ -1068,7 +1059,7 @@ export function SuperAdminDashboardPage() {
                             >
                               {statusMeta.label}
                             </span>
-                            <span className="font-mono text-sm font-bold text-brand tabular-nums">
+                            <span className="font-display text-sm font-bold text-brand tabular-nums">
                               {formatRupiah(d.amount)}
                             </span>
                             <span className="text-xs text-ink-muted">
@@ -1151,7 +1142,7 @@ export function SuperAdminDashboardPage() {
                                     description: `Tuliskan alasan penolakan pencairan ${formatRupiah(d.amount)} agar lembaga Nazhir dapat melengkapi RAB atau rincian pengadaan`,
                                   });
                                 }}
-                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-red-200 px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-danger-border px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
                               >
                                 <XCircle size={15} weight="bold" aria-hidden="true" />
                                 Tolak
@@ -1172,34 +1163,34 @@ export function SuperAdminDashboardPage() {
       {/* TAB 1: PENGGUNA & NAZHIR */}
       {activeTab === 'USERS' && (
         <section className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="grid grid-cols-2 rounded-2xl bg-surface ring-1 ring-border/60 shadow-[var(--shadow-soft)] overflow-hidden divide-y sm:divide-y-0 lg:grid-cols-4 lg:divide-x divide-border/70">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Total Pengguna</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
                 {usersData.summary.total}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Akun Wakif</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-ink tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
                 {usersData.summary.wakif}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Akun Nazhir</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-brand tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-brand tabular-nums">
                 {usersData.summary.nazhir}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
+            <div className="p-5">
               <p className="text-xs text-ink-muted">Akun Dibekukan</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-danger tabular-nums">
+              <p className="mt-1 font-display text-2xl font-bold text-danger tabular-nums">
                 {usersData.summary.suspended}
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-5 space-y-4">
+          <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 max-w-md">
                 <MagnifyingGlass
@@ -1271,7 +1262,7 @@ export function SuperAdminDashboardPage() {
                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                               u.is_active
                                 ? 'border border-status-success-border bg-status-success-bg text-status-success-text'
-                                : 'border border-red-200 bg-danger-bg text-danger'
+                                : 'border border-danger-border bg-danger-bg text-danger'
                             }`}
                           >
                             {u.is_active ? 'Aktif' : 'Dibekukan'}
@@ -1304,7 +1295,7 @@ export function SuperAdminDashboardPage() {
                               onClick={() => handleToggleStatus(u)}
                               className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50 cursor-pointer ${
                                 u.is_active
-                                  ? 'border-red-200 text-danger hover:bg-danger-bg'
+                                  ? 'border-danger-border text-danger hover:bg-danger-bg'
                                   : 'border-status-success-border bg-status-success-bg text-status-success-text hover:opacity-90'
                               }`}
                             >
@@ -1332,9 +1323,9 @@ export function SuperAdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 2: MONITOR SELURUH TRANSAKSI */}
+      {/* TAB 2: DAFTAR SELURUH TRANSAKSI */}
       {activeTab === 'DONATIONS' && (
-        <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">
@@ -1342,7 +1333,7 @@ export function SuperAdminDashboardPage() {
               </h2>
               <p className="text-xs text-ink-secondary">
                 Total wakaf terverifikasi:{' '}
-                <strong className="font-mono text-brand tabular-nums">
+                <strong className="font-display font-bold text-brand tabular-nums">
                   {formatRupiah(donationsData.settled_amount)}
                 </strong>
               </p>
@@ -1432,7 +1423,7 @@ export function SuperAdminDashboardPage() {
                           compact: true,
                         })}{' '}
                         ·{' '}
-                        <strong className="font-mono text-brand tabular-nums">
+                        <strong className="font-display font-bold text-brand tabular-nums">
                           {formatRupiah(d.amount)}
                         </strong>{' '}
                         · {formatDateID(d.created_at)}
@@ -1470,9 +1461,9 @@ export function SuperAdminDashboardPage() {
         </section>
       )}
 
-      {/* TAB 3: LOG AUDIT AKTIVITAS SENSITIF */}
+      {/* TAB 3: RIWAYAT AKTIVITAS */}
       {activeTab === 'AUDIT' && (
-        <section className="rounded-xl border border-border bg-surface p-5 space-y-4">
+        <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">

@@ -128,29 +128,29 @@ export function DisbursementRequestModal({
           onClick={onClose}
           disabled={submitting}
           aria-label="Tutup dialog pengajuan pencairan"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
-          <div className="rounded-xl border border-border bg-surface-subtle p-4 space-y-2.5">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+          <div className="rounded-xl bg-surface-subtle p-4 space-y-3">
             <p className="text-sm font-bold text-ink">{campaign.title}</p>
             {loadingEscrow ? (
-              <div className="h-12 animate-pulse rounded-lg bg-surface-muted" />
+              <div className="h-12 animate-pulse rounded-xl bg-surface-muted" />
             ) : (
-              <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="grid grid-cols-2 divide-x divide-border/70 border-t border-border/70 pt-3 text-xs">
+                <div className="pr-3">
                   <p className="text-ink-muted">Dana Siap Cair</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-brand tabular-nums">
+                  <p className="mt-0.5 font-display text-base font-bold text-brand tabular-nums">
                     {formatRupiah(availableEscrow)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-border bg-surface px-3 py-2">
+                <div className="pl-3">
                   <p className="text-ink-muted">Dicairkan / Menunggu</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
+                  <p className="mt-0.5 font-display text-base font-bold text-ink tabular-nums">
                     {formatRupiah(
                       Number(escrowSummary?.total_disbursed || 0) +
                         Number(escrowSummary?.total_pending || 0)
@@ -164,7 +164,7 @@ export function DisbursementRequestModal({
           {displayError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+              className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
             >
               <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>{displayError}</span>
@@ -172,7 +172,7 @@ export function DisbursementRequestModal({
           )}
 
           {!loadingEscrow && availableEscrow < 10000 ? (
-            <div className="rounded-lg border border-amber-200 bg-status-amber-bg/60 p-4 text-xs text-status-amber-text">
+            <div className="rounded-xl border border-amber-200 bg-status-amber-bg/60 p-4 text-xs text-status-amber-text">
               Dana siap cair pada program ini kurang dari Rp 10.000, atau seluruh dana terkumpul
               sedang dalam antrean pencairan
             </div>
@@ -202,7 +202,7 @@ export function DisbursementRequestModal({
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Contoh: 2500000"
-                  className="min-h-11 w-full rounded-md border border-border px-3.5 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink tabular-nums focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
@@ -219,11 +219,11 @@ export function DisbursementRequestModal({
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
                   placeholder="Contoh: Pembelian 40 gulung karpet saf kualitas masjid dan perangkat amplifier di toko penyedia resmi"
-                  className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
-              <div className="rounded-xl border border-border bg-surface-subtle p-3.5 space-y-3">
+              <div className="border-t border-border/70 pt-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-ink">Rekening Tujuan Resmi Lembaga</p>
                   <button
@@ -253,7 +253,7 @@ export function DisbursementRequestModal({
                         value={bankName}
                         onChange={(e) => setBankName(e.target.value)}
                         placeholder="Contoh: Bank Syariah Indonesia (BSI)"
-                        className="min-h-10 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none"
+                        className="min-h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
                     <div className="space-y-1">
@@ -267,7 +267,7 @@ export function DisbursementRequestModal({
                         value={bankAccountNumber}
                         onChange={(e) => setBankAccountNumber(e.target.value)}
                         placeholder="7189004412"
-                        className="min-h-10 w-full rounded-md border border-border bg-surface px-3 font-mono text-sm text-ink focus:border-brand focus:outline-none"
+                        className="min-h-10 w-full rounded-xl border border-border bg-surface px-3 font-mono text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
                     <div className="space-y-1">
@@ -281,7 +281,7 @@ export function DisbursementRequestModal({
                         value={bankAccountHolder}
                         onChange={(e) => setBankAccountHolder(e.target.value)}
                         placeholder="Yayasan / DKM Resmi"
-                        className="min-h-10 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none"
+                        className="min-h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                       />
                     </div>
                   </div>
@@ -296,14 +296,14 @@ export function DisbursementRequestModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting || loadingEscrow || availableEscrow < 10000}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Mengirim Pengajuan...' : 'Kirim Pengajuan Pencairan'}
           </button>

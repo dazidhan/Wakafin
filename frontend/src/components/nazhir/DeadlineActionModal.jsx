@@ -60,7 +60,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
           onClick={onClose}
           disabled={submitting}
           aria-label="Tutup dialog tenggat"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -75,7 +75,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
           {displayError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-red-200 bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
+              className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-bg px-3.5 py-2.5 text-xs text-danger"
             >
               <WarningCircle size={16} weight="fill" className="mt-0.5 shrink-0" />
               <span>{displayError}</span>
@@ -86,10 +86,10 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
             <button
               type="button"
               onClick={() => setAction('EXTEND_DEADLINE')}
-              className={`min-h-11 rounded-md border text-xs font-semibold cursor-pointer ${
+              className={`min-h-11 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                 action === 'EXTEND_DEADLINE'
                   ? 'border-brand bg-brand-soft text-brand'
-                  : 'border-border bg-surface text-ink-secondary'
+                  : 'border-border bg-surface text-ink-secondary hover:bg-surface-subtle'
               }`}
             >
               Perpanjang Tenggat
@@ -97,10 +97,10 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
             <button
               type="button"
               onClick={() => setAction('CLOSE_CAMPAIGN')}
-              className={`min-h-11 rounded-md border text-xs font-semibold cursor-pointer ${
+              className={`min-h-11 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                 action === 'CLOSE_CAMPAIGN'
                   ? 'border-brand bg-brand-soft text-brand'
-                  : 'border-border bg-surface text-ink-secondary'
+                  : 'border-border bg-surface text-ink-secondary hover:bg-surface-subtle'
               }`}
             >
               Tutup Program
@@ -118,7 +118,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
                 required
                 value={newDeadline}
                 onChange={(e) => setNewDeadline(e.target.value)}
-                className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           ) : (
@@ -133,7 +133,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
                 value={closureNote}
                 onChange={(e) => setClosureNote(e.target.value)}
                 placeholder="Jelaskan penyesuaian pengadaan aset sesuai dana terkumpul atau pengalihan ke program sejenis. Catatan ini akan tampil terbuka di halaman program"
-                className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
           )}
@@ -144,14 +144,14 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Memproses...' : 'Simpan Keputusan'}
           </button>

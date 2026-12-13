@@ -30,9 +30,9 @@ function TrendTooltip({ active, payload, label, mode }) {
   const item = payload[0]?.payload;
   const displayLabel = mode === 'DAILY' ? formatShortDateID(label) : label;
   return (
-    <div className="rounded-md border border-border bg-surface px-3.5 py-2.5 shadow-md text-xs">
+    <div className="rounded-xl bg-surface px-3.5 py-2.5 shadow-lg ring-1 ring-border/70 text-xs">
       <p className="font-semibold text-ink">{displayLabel}</p>
-      <p className="mt-1 font-mono text-sm font-bold text-brand tabular-nums">
+      <p className="mt-1 font-display text-sm font-bold text-brand tabular-nums">
         {formatRupiah(item?.amount || 0)}
       </p>
       {item?.transactions !== undefined && (
@@ -46,9 +46,9 @@ function RegionTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const item = payload[0]?.payload;
   return (
-    <div className="rounded-md border border-border bg-surface px-3.5 py-2.5 shadow-md text-xs">
+    <div className="rounded-xl bg-surface px-3.5 py-2.5 shadow-lg ring-1 ring-border/70 text-xs">
       <p className="font-semibold text-ink">{item?.region}</p>
-      <p className="mt-1 font-mono text-sm font-bold text-brand tabular-nums">
+      <p className="mt-1 font-display text-sm font-bold text-brand tabular-nums">
         {formatRupiah(item?.total_amount || 0)}
       </p>
       {item?.wakif_transactions !== undefined && (
@@ -63,23 +63,27 @@ function ProgramTooltip({ active, payload }) {
   const item = payload[0]?.payload;
   const statusLabel = STATUS_META[item?.status]?.label || item?.status;
   return (
-    <div className="max-w-xs rounded-md border border-border bg-surface px-3.5 py-2.5 shadow-md text-xs">
+    <div className="max-w-xs rounded-xl bg-surface px-3.5 py-2.5 shadow-lg ring-1 ring-border/70 text-xs">
       <p className="font-semibold text-ink leading-snug">{item?.title}</p>
       <p className="mt-0.5 text-[11px] text-ink-muted">
         Status: {statusLabel} · Progres {item?.progress_percent ?? 0}%
       </p>
-      <div className="mt-2 space-y-1 border-t border-border pt-2 font-mono tabular-nums">
+      <div className="mt-2 space-y-1 border-t border-border/70 pt-2 tabular-nums">
         <p className="flex items-center justify-between gap-4">
-          <span className="font-sans text-ink-secondary">Terkumpul:</span>
-          <strong className="text-brand">{formatRupiah(item?.collected_amount || 0)}</strong>
+          <span className="text-ink-secondary">Terkumpul:</span>
+          <strong className="font-display text-brand">{formatRupiah(item?.collected_amount || 0)}</strong>
         </p>
         <p className="flex items-center justify-between gap-4">
-          <span className="font-sans text-ink-secondary">Tersalurkan:</span>
-          <strong className="text-teal-700">{formatRupiah(item?.disbursed_amount || 0)}</strong>
+          <span className="text-ink-secondary">Tersalurkan:</span>
+          <strong className="font-display text-status-teal-text">
+            {formatRupiah(item?.disbursed_amount || 0)}
+          </strong>
         </p>
         <p className="flex items-center justify-between gap-4">
-          <span className="font-sans text-ink-secondary">Target:</span>
-          <span className="text-ink">{formatRupiah(item?.target_amount || 0)}</span>
+          <span className="text-ink-secondary">Target:</span>
+          <span className="font-display font-semibold text-ink">
+            {formatRupiah(item?.target_amount || 0)}
+          </span>
         </p>
       </div>
     </div>
@@ -93,14 +97,10 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
   if (loading) {
     return (
       <section className="space-y-6" aria-label="Memuat analitik wakaf">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-lg bg-surface-muted" />
-          ))}
-        </div>
+        <div className="h-28 animate-pulse rounded-2xl bg-surface-muted" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-lg bg-surface-muted" />
-          <div className="h-72 animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />
+          <div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />
         </div>
       </section>
     );
@@ -137,14 +137,14 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
 
   return (
     <section className="space-y-6" aria-label="Ringkasan dan Grafik Dana Wakaf">
-      {/* 4 Kartu KPI Ringkas */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-border bg-surface p-4">
+      {/* Bar KPI Terpadu */}
+      <div className="grid grid-cols-1 gap-5 rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border/70">
+        <div className="lg:pr-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Total Dana Masuk</span>
             <Wallet size={18} className="text-brand shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-2 font-mono text-xl font-bold text-ink tabular-nums">
+          <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.total_settled_amount)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -152,12 +152,12 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
           </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="lg:px-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Dana Tersalurkan</span>
-            <ArrowsLeftRight size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
+            <ArrowsLeftRight size={18} className="text-status-teal-text shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-2 font-mono text-xl font-bold text-ink tabular-nums">
+          <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.total_disbursed_amount)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -165,23 +165,23 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
           </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="lg:px-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Saldo Kas Tersedia</span>
             <Coins size={18} className="text-brand shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-2 font-mono text-xl font-bold text-brand tabular-nums">
+          <p className="mt-2 font-display text-2xl font-bold text-brand tabular-nums">
             {formatRupiah(kpi.cash_balance)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">Tercatat terbuka pada Buku Kas</p>
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-4">
+        <div className="lg:pl-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Rata-Rata Wakaf</span>
             <UsersThree size={18} className="text-brand shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-2 font-mono text-xl font-bold text-ink tabular-nums">
+          <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.average_donation_amount)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
@@ -192,7 +192,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
 
       {/* 2 Chart Inti: Tren Dana Masuk + 5 Daerah Pewakif Terbanyak */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-lg border border-border bg-surface p-5">
+        <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">Tren Dana Wakaf Masuk</h2>
@@ -202,7 +202,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
             </div>
 
             <div
-              className="inline-flex rounded-md border border-border bg-surface-subtle p-0.5 self-start"
+              className="inline-flex rounded-full bg-surface-subtle p-1 self-start"
               role="tablist"
               aria-label="Periode tren dana masuk"
             >
@@ -211,9 +211,9 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 role="tab"
                 aria-selected={effectiveTrendMode === 'DAILY'}
                 onClick={() => setTrendMode('DAILY')}
-                className={`min-h-9 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-8 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                   effectiveTrendMode === 'DAILY'
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-white shadow-xs'
                     : 'text-ink-secondary hover:text-ink'
                 }`}
               >
@@ -224,9 +224,9 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 role="tab"
                 aria-selected={effectiveTrendMode === 'WEEKLY'}
                 onClick={() => setTrendMode('WEEKLY')}
-                className={`min-h-9 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-8 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                   effectiveTrendMode === 'WEEKLY'
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-white shadow-xs'
                     : 'text-ink-secondary hover:text-ink'
                 }`}
               >
@@ -236,7 +236,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
           </div>
 
           {activeTrend.length === 0 ? (
-            <div className="mt-6 flex h-60 items-center justify-center rounded-md border border-dashed border-border bg-surface-subtle text-xs text-ink-muted">
+            <div className="mt-6 flex h-60 items-center justify-center rounded-xl bg-surface-subtle text-xs text-ink-muted">
               Belum ada transaksi terverifikasi untuk ditampilkan
             </div>
           ) : (
@@ -271,7 +271,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
           )}
         </div>
 
-        <div className="rounded-lg border border-border bg-surface p-5">
+        <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">5 Daerah Pewakif Terbanyak</h2>
@@ -281,7 +281,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
             </div>
 
             <div
-              className="inline-flex rounded-md border border-border bg-surface-subtle p-0.5 self-start"
+              className="inline-flex rounded-full bg-surface-subtle p-1 self-start"
               role="tablist"
               aria-label="Pilih tampilan provinsi atau kota"
             >
@@ -290,9 +290,9 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 role="tab"
                 aria-selected={regionMode === 'PROVINCE'}
                 onClick={() => setRegionMode('PROVINCE')}
-                className={`min-h-9 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-8 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                   regionMode === 'PROVINCE'
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-white shadow-xs'
                     : 'text-ink-secondary hover:text-ink'
                 }`}
               >
@@ -303,9 +303,9 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                 role="tab"
                 aria-selected={regionMode === 'CITY'}
                 onClick={() => setRegionMode('CITY')}
-                className={`min-h-9 rounded px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-8 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
                   regionMode === 'CITY'
-                    ? 'bg-brand text-white'
+                    ? 'bg-brand text-white shadow-xs'
                     : 'text-ink-secondary hover:text-ink'
                 }`}
               >
@@ -315,7 +315,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
           </div>
 
           {activeRegions.length === 0 ? (
-            <div className="mt-6 flex h-60 items-center justify-center rounded-md border border-dashed border-border bg-surface-subtle text-xs text-ink-muted">
+            <div className="mt-6 flex h-60 items-center justify-center rounded-xl bg-surface-subtle text-xs text-ink-muted">
               Belum ada data asal daerah pewakif
             </div>
           ) : (
@@ -344,7 +344,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                     dataKey="total_amount"
                     name="Total Wakaf"
                     fill="#9a6b16"
-                    radius={[0, 4, 4, 0]}
+                    radius={[0, 6, 6, 0]}
                   />
                 </BarChart>
               </ResponsiveContainer>
@@ -353,9 +353,9 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
         </div>
       </div>
 
-      {/* Chart 3: Realisasi & Penyaluran Kas per Program (tampil penuh di /transparansi & /nazhir) */}
+      {/* Chart 3: Realisasi & Penyaluran Kas per Program */}
       {!compact && campaignPerformance.length > 0 && (
-        <div className="rounded-lg border border-border bg-surface p-5">
+        <div className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
           <div>
             <h2 className="text-base font-bold text-ink">
               Dana Terkumpul &amp; Tersalurkan per Program
@@ -388,13 +388,13 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
                   dataKey="collected_amount"
                   name="Dana Terkumpul"
                   fill="#9a6b16"
-                  radius={[4, 4, 0, 0]}
+                  radius={[6, 6, 0, 0]}
                 />
                 <Bar
                   dataKey="disbursed_amount"
                   name="Tersalurkan ke Aset"
-                  fill="#0f766e"
-                  radius={[4, 4, 0, 0]}
+                  fill="#0f4c5c"
+                  radius={[6, 6, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
