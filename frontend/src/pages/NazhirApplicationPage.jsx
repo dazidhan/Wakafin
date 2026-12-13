@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import {
   fetchMyNazhirApplications,
   submitNazhirApplication,
+  fetchLegalDocumentSignedUrl,
 } from '../services/nazhirApplicationApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import {
@@ -48,6 +49,7 @@ export function NazhirApplicationPage() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [docFile, setDocFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [openingDoc, setOpeningDoc] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const isAlreadyManager = user?.role === 'NAZHIR' || user?.role === 'SUPER_ADMIN';
@@ -90,6 +92,26 @@ export function NazhirApplicationPage() {
     loadHistory();
   }, [loadHistory]);
 
+  const handleOpenLegalDoc = async (applicationId) => {
+    setOpeningDoc(true);
+    setFeedback(null);
+    try {
+      const docData = await fetchLegalDocumentSignedUrl(applicationId);
+      const url = docData?.url;
+      if (!url || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+        throw new Error('Tautan dokumen tidak valid');
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: extractErrorMessage(err, 'Gagal membuka dokumen legalitas terunggah'),
+      });
+    } finally {
+      setOpeningDoc(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
@@ -97,7 +119,7 @@ export function NazhirApplicationPage() {
     if (!docFile) {
       setFeedback({
         type: 'error',
-        text: 'Mohon unggah dokumen legalitas lembaga (SK DKM, Akta Yayasan, atau SK Nazhir BWI) dalam format JPG, PNG, WEBP, atau PDF',
+        text: 'Unggah dokumen legalitas lembaga terlebih dahulu (format JPG, PNG, WEBP, atau PDF)',
       });
       return;
     }
@@ -105,7 +127,7 @@ export function NazhirApplicationPage() {
     if (!form.integrity_accepted) {
       setFeedback({
         type: 'error',
-        text: 'Anda wajib menyetujui Pakta Integritas Amanah Pengelolaan Wakaf sebelum mengirim pengajuan',
+        text: 'Anda wajib menyetujui Komitmen Amanah Nazhir sebelum mengirim pengajuan',
       });
       return;
     }
@@ -131,7 +153,7 @@ export function NazhirApplicationPage() {
       setDocFile(null);
       setFeedback({
         type: 'success',
-        text: 'Pengajuan menjadi Nazhir berhasil dikirim dan kini menunggu verifikasi Super Admin pusat',
+        text: 'Pengajuan lembaga Anda telah dikirim dan sedang menunggu verifikasi Tim Wakafin',
       });
       await loadHistory();
     } catch (err) {
@@ -154,21 +176,21 @@ export function NazhirApplicationPage() {
         className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        Kembali ke Dashboard
+        Kembali ke Wakaf Saya
       </Link>
 
       {/* Header */}
       <section className="rounded-2xl border border-brand-border bg-surface-subtle p-6 sm:p-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
           <ShieldCheck size={14} weight="bold" aria-hidden="true" />
-          Seleksi Mitra Pengelola Wakaf
+          Pendaftaran Lembaga Nazhir
         </span>
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
           Ajukan Lembaga Menjadi Nazhir Terverifikasi
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
-          Setiap lembaga pengelola program wakaf di Wakafin melalui verifikasi legalitas lembaga
-          oleh tim pusat agar amanah dana umat tetap terjaga tanpa mengumpulkan KTP pribadi
+          Kami memverifikasi legalitas setiap masjid dan yayasan demi menjaga amanah dana wakaf—tanpa
+          meminta KTP pribadi
         </p>
       </section>
 
@@ -206,14 +228,14 @@ export function NazhirApplicationPage() {
             />
             <div>
               <span className="inline-flex rounded-full border border-status-success-border bg-status-success-bg px-3 py-0.5 text-xs font-semibold text-status-success-text">
-                Akun Pengelola Aktif
+                Akun Nazhir Aktif
               </span>
               <h2 className="mt-2 text-xl font-bold text-ink">
-                Akun Anda Sudah Terdaftar sebagai Pengelola Nazhir
+                Akun Anda Sudah Terdaftar sebagai Nazhir
               </h2>
               <p className="mt-1 text-sm text-ink-secondary">
-                Anda sudah dapat mengajukan draf program wakaf baru, mencatat Buku Kas Transparansi,
-                dan memperbarui dokumentasi lapangan melalui Panel Pengelola Nazhir
+                Anda kini dapat membuat program wakaf, mencatat Buku Kas, dan membagikan perkembangan
+                lapangan melalui Panel Nazhir
               </p>
             </div>
           </div>
@@ -223,7 +245,7 @@ export function NazhirApplicationPage() {
               to="/nazhir"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover transition-colors"
             >
-              Buka Panel Pengelola Nazhir
+              Buka Panel Nazhir
               <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </Link>
           </div>
@@ -281,34 +303,34 @@ export function NazhirApplicationPage() {
 
               {latest.status === 'PENDING' && (
                 <p className="text-sm text-ink-secondary">
-                  Tim Super Admin sedang memeriksa keabsahan dokumen legalitas lembaga Anda, akun
-                  akan otomatis beralih menjadi Nazhir begitu permohonan disetujui
+                  Tim Wakafin sedang memeriksa dokumen legalitas lembaga Anda. Setelah disetujui,
+                  akun Anda otomatis aktif sebagai Nazhir
                 </p>
               )}
 
               {latest.status === 'REJECTED' && (
                 <div className="rounded-xl border border-red-200 bg-surface p-4 text-sm">
                   <p className="text-xs font-bold uppercase tracking-wider text-danger">
-                    Catatan Revisi dari Tim Pusat
+                    Catatan Revisi dari Tim Wakafin
                   </p>
                   <p className="mt-1 text-ink">{latest.review_note}</p>
                   <p className="mt-2 text-xs text-ink-muted">
-                    Silakan perbaiki data atau unggah ulang dokumen legalitas pada formulir di bawah
+                    Perbaiki data atau unggah ulang dokumen legalitas pada formulir di bawah
                   </p>
                 </div>
               )}
 
-              {latest.legal_document_url && (
+              {latest.has_legal_document && (
                 <div>
-                  <a
-                    href={latest.legal_document_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+                  <button
+                    type="button"
+                    disabled={openingDoc}
+                    onClick={() => handleOpenLegalDoc(latest.id)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline disabled:opacity-50 cursor-pointer"
                   >
                     <FileText size={15} aria-hidden="true" />
-                    Lihat Dokumen Legalitas Terunggah
-                  </a>
+                    {openingDoc ? 'Membuka Dokumen...' : 'Lihat Dokumen Legalitas Terunggah'}
+                  </button>
                 </div>
               )}
             </section>
@@ -495,7 +517,7 @@ export function NazhirApplicationPage() {
                     <Bank size={18} weight="bold" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-bold text-ink">
-                        Rekening Bank Resmi Lembaga (Tujuan Pencairan Escrow)
+                        Rekening Resmi Lembaga (Tujuan Pencairan Dana Wakaf)
                       </p>
                       <p className="mt-0.5 text-xs text-ink-muted">
                         Gunakan rekening atas nama lembaga/masjid/yayasan resmi, bukan rekening
@@ -585,7 +607,7 @@ export function NazhirApplicationPage() {
                         <span>
                           {docFile
                             ? `${docFile.name} (${Math.round(docFile.size / 1024)} KB)`
-                            : 'Unggah pindaian JPG, PNG, WEBP, atau PDF (maksimal 5 MB, tanpa KTP pribadi)'}
+                            : 'Unggah foto atau scan dokumen (JPG, PNG, WEBP, atau PDF, maks. 5 MB). Jangan unggah KTP pribadi'}
                         </span>
                       </div>
                       <label
@@ -618,10 +640,10 @@ export function NazhirApplicationPage() {
                     className="mt-1 h-4 w-4 rounded border-brand-border text-brand focus:ring-brand"
                   />
                   <span className="text-xs leading-relaxed text-ink">
-                    <strong>Pakta Integritas Amanah Nazhir:</strong> Saya menyatakan data lembaga
-                    dan dokumen legalitas di atas benar dan sah, serta berkomitmen menyalurkan 100%
-                    dana Wakaf Melalui Uang sesuai akad aset fisik, melampirkan nota resmi pada
-                    setiap pengeluaran Buku Kas, dan melaporkan perkembangan aset secara terbuka
+                    <strong>Komitmen Amanah Nazhir:</strong> Saya menyatakan data dan dokumen
+                    lembaga di atas benar. Saya berkomitmen menyalurkan 100% dana wakaf sesuai
+                    peruntukan, melampirkan nota resmi di Buku Kas, dan melaporkan perkembangan aset
+                    secara terbuka
                   </span>
                 </label>
               </div>

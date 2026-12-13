@@ -5,7 +5,15 @@ export function createTransparencyController(transparencyService) {
     async verifyCertificate(req, res) {
       const data = await transparencyService.verifyCertificate(req.params.code);
       return sendSuccess(res, {
-        message: 'Sertifikat Ikrar Wakaf valid dan terverifikasi.',
+        message: 'Sertifikat Ikrar Wakaf valid dan terverifikasi',
+        data,
+      });
+    },
+
+    async getPrivateCertificate(req, res) {
+      const data = await transparencyService.getPrivateCertificate(req.params.code, req.user);
+      return sendSuccess(res, {
+        message: 'Sertifikat Ikrar Wakaf berhasil dimuat',
         data,
       });
     },

@@ -26,7 +26,18 @@ export function createNazhirApplicationController(nazhirApplicationService) {
     async listAll(req, res) {
       const data = await nazhirApplicationService.listApplications(req.query);
       return sendSuccess(res, {
-        message: 'Daftar pengajuan Nazhir berhasil diambil.',
+        message: 'Daftar pengajuan Nazhir berhasil diambil',
+        data,
+      });
+    },
+
+    async getDocument(req, res) {
+      const data = await nazhirApplicationService.getLegalDocumentSignedUrl(
+        req.params.id,
+        req.user
+      );
+      return sendSuccess(res, {
+        message: 'Tautan sementara dokumen legalitas berhasil dibuat',
         data,
       });
     },

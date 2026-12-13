@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, WarningCircle } from '@phosphor-icons/react';
-import { verifyCertificateByCode } from '../services/transparencyApi.js';
+import { fetchPrivateCertificateByCode } from '../services/transparencyApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { CertificateCard } from '../components/certificate/CertificateCard.jsx';
 
@@ -17,7 +17,7 @@ export function CertificatePage() {
       setLoading(true);
       setError('');
       try {
-        const data = await verifyCertificateByCode(code);
+        const data = await fetchPrivateCertificateByCode(code);
         if (!cancelled) setCert(data);
       } catch (err) {
         if (!cancelled) {

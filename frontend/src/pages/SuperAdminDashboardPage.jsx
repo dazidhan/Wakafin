@@ -39,6 +39,7 @@ import {
 import { fetchMyCampaigns } from '../services/campaignApi.js';
 import { checkDonationStatus } from '../services/donationApi.js';
 import { fetchAnalyticsSummary } from '../services/transparencyApi.js';
+import { fetchLegalDocumentSignedUrl } from '../services/nazhirApplicationApi.js';
 import {
   fetchAdminDisbursements,
   reviewAdminDisbursement,
@@ -68,9 +69,9 @@ const ADMIN_TABS = [
   { key: 'CAMPAIGN_APPROVALS', label: 'Persetujuan Program', icon: FolderSimpleStar },
   { key: 'DISBURSEMENTS', label: 'Pencairan Dana', icon: Bank },
   { key: 'USERS', label: 'Pengguna & Nazhir', icon: UsersThree },
-  { key: 'DONATIONS', label: 'Monitor Transaksi', icon: Receipt },
-  { key: 'AUDIT', label: 'Log Audit', icon: ClipboardText },
-  { key: 'ANALYTICS', label: 'Analitik Global', icon: ChartLineUp },
+  { key: 'DONATIONS', label: 'Daftar Transaksi', icon: Receipt },
+  { key: 'AUDIT', label: 'Riwayat Aktivitas', icon: ClipboardText },
+  { key: 'ANALYTICS', label: 'Ringkasan Data', icon: ChartLineUp },
 ];
 
 const AUDIT_ACTION_LABELS = {
@@ -81,16 +82,16 @@ const AUDIT_ACTION_LABELS = {
   APPROVE_CAMPAIGN: 'Setujui & Tayangkan Program',
   REJECT_CAMPAIGN: 'Tolak Program (Revisi)',
   RESUBMIT_CAMPAIGN: 'Ajukan Ulang Program',
-  REQUEST_DISBURSEMENT: 'Ajukan Pencairan Escrow',
-  APPROVE_DISBURSEMENT: 'Cairkan Dana Escrow',
-  REJECT_DISBURSEMENT: 'Tolak Pencairan Escrow',
+  REQUEST_DISBURSEMENT: 'Ajukan Pencairan Dana',
+  APPROVE_DISBURSEMENT: 'Cairkan Dana Wakaf',
+  REJECT_DISBURSEMENT: 'Tolak Pencairan Dana',
   CREATE_NAZHIR_ACCOUNT: 'Buat Akun Nazhir',
-  UPDATE_USER_ROLE: 'Ubah Role Pengguna',
-  TOGGLE_USER_STATUS: 'Suspend / Aktifkan Akun',
+  UPDATE_USER_ROLE: 'Ubah Peran Pengguna',
+  TOGGLE_USER_STATUS: 'Bekukan / Aktifkan Akun',
   CREATE_CAMPAIGN: 'Buat Program Wakaf',
   DELETE_CAMPAIGN: 'Hapus Program Kosong',
   RECORD_EXPENSE: 'Catat Pengeluaran Kas',
-  CHANGE_PASSWORD: 'Ubah Password Akun',
+  CHANGE_PASSWORD: 'Ubah Kata Sandi',
   CLOSE_CAMPAIGN: 'Tutup Program',
 };
 
@@ -245,7 +246,7 @@ export function SuperAdminDashboardPage() {
         if (!cancelled) {
           setBannerMsg({
             type: 'error',
-            text: extractErrorMessage(err, 'Gagal memuat data Panel Super Admin'),
+            text: extractErrorMessage(err, 'Gagal memuat data Panel Admin'),
           });
         }
       } finally {
@@ -275,7 +276,7 @@ export function SuperAdminDashboardPage() {
       setModalOpen(false);
       setBannerMsg({
         type: 'success',
-        text: `Akun pengelola Nazhir untuk ${created.name} berhasil dibuat dan tercatat pada Log Audit`,
+        text: `Akun Nazhir untuk ${created.name} berhasil dibuat dan tercatat di Riwayat Aktivitas`,
       });
       await loadUsers();
       return true;
@@ -293,8 +294,8 @@ export function SuperAdminDashboardPage() {
       type: 'ROLE',
       targetUser,
       nextRole,
-      title: 'Ubah Hak Akses Pengguna',
-      description: `Role akun ${targetUser.name} (${targetUser.email}) akan diubah menjadi ${ROLE_LABEL[nextRole]} dan tercatat pada Log Audit`,
+      title: 'Ubah Peran Pengguna',
+      description: `Peran akun ${targetUser.name} (${targetUser.email}) akan diubah menjadi ${ROLE_LABEL[nextRole]} dan tercatat di Riwayat Aktivitas`,
       confirmLabel: `Ubah ke ${ROLE_LABEL[nextRole]}`,
       variant: 'warning',
     });
@@ -306,11 +307,11 @@ export function SuperAdminDashboardPage() {
       type: 'STATUS',
       targetUser,
       nextActive,
-      title: nextActive ? 'Aktifkan Kembali Akun' : 'Nonaktifkan (Suspend) Akun',
+      title: nextActive ? 'Aktifkan Kembali Akun' : 'Bekukan Akun',
       description: nextActive
         ? `Akun ${targetUser.name} (${targetUser.email}) akan kembali diizinkan masuk dan beraktivitas di Wakafin`
-        : `Akun ${targetUser.name} (${targetUser.email}) akan dinonaktifkan segera dan seluruh sesi aktifnya dicabut otomatis`,
-      confirmLabel: nextActive ? 'Aktifkan Akun' : 'Ya, Suspend Akun',
+        : `Akun ${targetUser.name} (${targetUser.email}) akan segera dibekukan dan seluruh sesi aktifnya akan dikeluarkan`,
+      confirmLabel: nextActive ? 'Aktifkan Akun' : 'Ya, Bekukan Akun',
       variant: nextActive ? 'brand' : 'danger',
     });
   };
@@ -321,7 +322,7 @@ export function SuperAdminDashboardPage() {
       targetId: app.id,
       app,
       title: 'Setujui & Angkat Lembaga Nazhir',
-      description: `Pengajuan "${app.organization_name}" akan disetujui dan akun ${app.applicant?.name || ''} (${app.applicant?.email || ''}) otomatis diangkat menjadi NAZHIR`,
+      description: `Pengajuan "${app.organization_name}" akan disetujui dan akun ${app.applicant?.name || ''} (${app.applicant?.email || ''}) otomatis diangkat menjadi Nazhir`,
       confirmLabel: 'Ya, Setujui & Angkat Nazhir',
       variant: 'brand',
     });
@@ -333,7 +334,7 @@ export function SuperAdminDashboardPage() {
       targetId: camp.id,
       campaign: camp,
       title: 'Setujui & Tayangkan Program Wakaf',
-      description: `Program "${camp.title}" oleh ${camp.nazhir?.organization_name || 'Nazhir'} akan berubah menjadi status Penggalangan dan langsung tayang di katalog publik`,
+      description: `Program "${camp.title}" oleh ${camp.nazhir?.organization_name || 'Nazhir'} akan mulai berjalan dan langsung tayang di halaman program wakaf`,
       confirmLabel: 'Ya, Tayangkan ke Publik',
       variant: 'brand',
     });
@@ -374,7 +375,7 @@ export function SuperAdminDashboardPage() {
         });
         setBannerMsg({
           type: 'success',
-          text: `Pengajuan pencairan "${rejectState.label}" ditolak dan saldo Escrow kembali tersedia`,
+          text: `Pengajuan pencairan "${rejectState.label}" ditolak dan dana siap cair kembali tersedia`,
         });
         setRejectState(null);
         await loadDisbursements();
@@ -395,11 +396,11 @@ export function SuperAdminDashboardPage() {
       setApproveDisbTarget(null);
       setBannerMsg({
         type: 'success',
-        text: 'Dana Escrow berhasil dicairkan beserta bukti transfer resmi dan tercatat pada Log Audit',
+        text: 'Dana wakaf berhasil dicairkan beserta bukti transfer resmi dan tercatat di Riwayat Aktivitas',
       });
       await loadDisbursements();
     } catch (err) {
-      setApproveDisbError(extractErrorMessage(err, 'Gagal memproses pencairan dana Escrow'));
+      setApproveDisbError(extractErrorMessage(err, 'Gagal memproses pencairan dana wakaf'));
     } finally {
       setBusyId(null);
     }
@@ -423,7 +424,7 @@ export function SuperAdminDashboardPage() {
         await reviewAdminCampaign(campaign.id, { decision: 'APPROVE' });
         setBannerMsg({
           type: 'success',
-          text: `Program "${campaign.title}" telah disetujui dan resmi tayang di katalog publik`,
+          text: `Program "${campaign.title}" telah disetujui dan resmi tayang untuk umum`,
         });
         setConfirmState(null);
         await loadReviewCampaigns();
@@ -431,7 +432,7 @@ export function SuperAdminDashboardPage() {
         await updateAdminUserRole(targetUser.id, nextRole);
         setBannerMsg({
           type: 'success',
-          text: `Role ${targetUser.name} berhasil diubah menjadi ${ROLE_LABEL[nextRole]}`,
+          text: `Peran ${targetUser.name} berhasil diubah menjadi ${ROLE_LABEL[nextRole]}`,
         });
         setConfirmState(null);
         await loadUsers();
@@ -441,7 +442,7 @@ export function SuperAdminDashboardPage() {
           type: 'success',
           text: nextActive
             ? `Akun ${targetUser.name} telah diaktifkan kembali`
-            : `Akun ${targetUser.name} telah dinonaktifkan dan sesi aktifnya dicabut`,
+            : `Akun ${targetUser.name} telah dibekukan dan sesi aktifnya telah dikeluarkan`,
         });
         setConfirmState(null);
         await loadUsers();
@@ -449,7 +450,7 @@ export function SuperAdminDashboardPage() {
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal memproses keputusan Super Admin'),
+        text: extractErrorMessage(err, 'Gagal memproses keputusan Admin Pusat'),
       });
       setConfirmState(null);
     } finally {
@@ -460,9 +461,9 @@ export function SuperAdminDashboardPage() {
   const handleExportDonationsCsv = () => {
     if (donationsData.donations.length === 0) return;
     downloadCsv({
-      filename: makeCsvFilename(`monitor-transaksi-${donationStatusFilter.toLowerCase()}`),
+      filename: makeCsvFilename(`daftar-transaksi-${donationStatusFilter.toLowerCase()}`),
       columns: [
-        { header: 'Order ID', accessor: 'order_id' },
+        { header: 'Kode Transaksi', accessor: 'order_id' },
         { header: 'Tanggal', accessor: (d) => formatDateTimeID(d.created_at) },
         { header: 'Nama Wakif', accessor: 'wakif_name' },
         { header: 'Email Wakif', accessor: 'wakif_email' },
@@ -473,7 +474,7 @@ export function SuperAdminDashboardPage() {
           accessor: (d) => PAYMENT_STATUS_META[d.payment_status]?.label || d.payment_status,
         },
         { header: 'Anonim Publik', accessor: (d) => (d.is_anonymous ? 'Ya' : 'Tidak') },
-        { header: 'Kode Sertifikat', accessor: (d) => d.certificate_code || '-' },
+        { header: 'Nomor Sertifikat', accessor: (d) => d.certificate_code || '-' },
       ],
       rows: donationsData.donations,
     });
@@ -482,17 +483,38 @@ export function SuperAdminDashboardPage() {
   const handleExportAuditCsv = () => {
     if (auditData.logs.length === 0) return;
     downloadCsv({
-      filename: makeCsvFilename(`log-audit-${auditActionFilter.toLowerCase()}`),
+      filename: makeCsvFilename(`riwayat-aktivitas-${auditActionFilter.toLowerCase()}`),
       columns: [
         { header: 'Waktu', accessor: (l) => formatDateTimeID(l.created_at) },
-        { header: 'Aksi', accessor: (l) => AUDIT_ACTION_LABELS[l.action] || l.action },
-        { header: 'Aktor', accessor: 'actor_name' },
-        { header: 'Role', accessor: (l) => ROLE_LABEL[l.actor_role] || l.actor_role },
-        { header: 'Target', accessor: 'target_type' },
+        { header: 'Aktivitas', accessor: (l) => AUDIT_ACTION_LABELS[l.action] || l.action },
+        { header: 'Pelaku', accessor: 'actor_name' },
+        { header: 'Peran', accessor: (l) => ROLE_LABEL[l.actor_role] || l.actor_role },
+        { header: 'Kategori', accessor: 'target_type' },
         { header: 'Ringkasan', accessor: 'summary' },
       ],
       rows: auditData.logs,
     });
+  };
+
+  const handleOpenLegalDoc = async (applicationId) => {
+    const busyKey = `doc-${applicationId}`;
+    setBusyId(busyKey);
+    setBannerMsg(null);
+    try {
+      const data = await fetchLegalDocumentSignedUrl(applicationId);
+      const url = data?.url;
+      if (!url || (!url.startsWith('https://') && !url.startsWith('http://'))) {
+        throw new Error('Tautan dokumen tidak valid');
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setBannerMsg({
+        type: 'error',
+        text: extractErrorMessage(err, 'Gagal membuka dokumen legalitas lembaga'),
+      });
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const handleCheckDonation = async (orderId) => {
@@ -509,7 +531,7 @@ export function SuperAdminDashboardPage() {
     } catch (err) {
       setBannerMsg({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal mengecek status pembayaran ke Midtrans'),
+        text: extractErrorMessage(err, 'Gagal memeriksa status pembayaran saat ini'),
       });
     } finally {
       setBusyId(null);
@@ -518,22 +540,22 @@ export function SuperAdminDashboardPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
-      {/* Header Panel Super Admin */}
+      {/* Header Panel Admin */}
       <section className="rounded-xl border border-brand-border bg-surface-subtle p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-                Panel Super Admin
+                Panel Admin
               </h1>
               <span className="inline-flex items-center gap-1 rounded-full border border-brand-border bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand">
                 <Crown size={14} weight="fill" aria-hidden="true" />
-                Pengawas Platform
+                Admin Pusat
               </span>
             </div>
             <p className="mt-1 text-sm text-ink-secondary">
-              Kelola akun Nazhir, awasi seluruh transaksi lintas program, dan pantau Log Audit —
-              masuk sebagai <strong>{currentUser?.name}</strong>
+              Kelola akun Nazhir, tinjau program serta pencairan dana, dan pantau aktivitas penting
+              — masuk sebagai <strong>{currentUser?.name}</strong>
             </p>
           </div>
 
@@ -578,11 +600,11 @@ export function SuperAdminDashboardPage() {
         </div>
       )}
 
-      {/* Navigasi Tab Super Admin */}
+      {/* Navigasi Tab Panel Admin */}
       <div
         className="flex flex-wrap gap-2 border-b border-border pb-3"
         role="tablist"
-        aria-label="Menu Panel Super Admin"
+        aria-label="Menu Panel Admin"
       >
         {ADMIN_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -647,7 +669,7 @@ export function SuperAdminDashboardPage() {
               </p>
             </div>
             <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs text-ink-muted">Ditolak / Revisi</p>
+              <p className="text-xs text-ink-muted">Perlu Revisi</p>
               <p className="mt-1 font-mono text-2xl font-bold text-danger tabular-nums">
                 {appsData.summary.rejected}
               </p>
@@ -662,7 +684,7 @@ export function SuperAdminDashboardPage() {
                 </h2>
                 <p className="text-xs text-ink-secondary">
                   Periksa legalitas lembaga dan dokumen SK/Akta sebelum mengangkat akun menjadi
-                  pengelola Nazhir
+                  Nazhir
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -670,7 +692,7 @@ export function SuperAdminDashboardPage() {
                   { key: 'ALL', label: 'Semua' },
                   { key: 'PENDING', label: 'Menunggu' },
                   { key: 'APPROVED', label: 'Disetujui' },
-                  { key: 'REJECTED', label: 'Ditolak' },
+                  { key: 'REJECTED', label: 'Perlu Revisi' },
                 ].map((f) => (
                   <button
                     key={f.key}
@@ -743,21 +765,25 @@ export function SuperAdminDashboardPage() {
                           </p>
                           {app.review_note && (
                             <p className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
-                              <strong>Catatan Review:</strong> {app.review_note}
+                              <strong>Catatan Peninjauan:</strong> {app.review_note}
                             </p>
                           )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <a
-                            href={app.legal_document_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors"
-                          >
-                            <FileText size={15} weight="bold" aria-hidden="true" />
-                            Lihat Dokumen Legalitas
-                          </a>
+                          {app.has_legal_document && (
+                            <button
+                              type="button"
+                              disabled={busyId === `doc-${app.id}`}
+                              onClick={() => handleOpenLegalDoc(app.id)}
+                              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand-border bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                            >
+                              <FileText size={15} weight="bold" aria-hidden="true" />
+                              {busyId === `doc-${app.id}`
+                                ? 'Membuka Dokumen...'
+                                : 'Lihat Dokumen Legalitas'}
+                            </button>
+                          )}
 
                           {app.status === 'PENDING' && (
                             <>
@@ -807,11 +833,11 @@ export function SuperAdminDashboardPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">
-                Gerbang Persetujuan Tayang Program Wakaf
+                Persetujuan Program Wakaf
               </h2>
               <p className="text-xs text-ink-secondary">
-                Setiap draf program dari Nazhir wajib disetujui pusat terlebih dahulu sebelum tampil
-                di katalog dan menerima wakaf publik
+                Setiap draf program dari Nazhir wajib disetujui Tim Wakafin terlebih dahulu sebelum
+                tampil dan menerima wakaf dari masyarakat
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -879,7 +905,7 @@ export function SuperAdminDashboardPage() {
                             <strong className="font-mono text-ink tabular-nums">
                               {formatRupiah(camp.target_amount)}
                             </strong>{' '}
-                            · Unit {camp.unit_name} ({formatRupiah(camp.unit_price)}) · Tenggat{' '}
+                            · Paket utama: {camp.unit_name} ({formatRupiah(camp.unit_price)}) · Tenggat{' '}
                             {formatDateID(camp.deadline)}
                           </p>
 
@@ -986,11 +1012,11 @@ export function SuperAdminDashboardPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base font-bold text-ink">
-                  Antrean Persetujuan Pencairan Dana Escrow
+                  Antrean Pencairan Dana Wakaf
                 </h2>
                 <p className="text-xs text-ink-secondary">
-                  Verifikasi RAB pengadaan dan rekening resmi lembaga sebelum mencairkan dana dari
-                  Rekening Penampung Wakafin beserta unggah bukti transfer
+                  Periksa rencana pengadaan dan rekening resmi lembaga sebelum mencairkan dana dari
+                  Rekening Penampung Resmi beserta bukti transfer
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -998,7 +1024,7 @@ export function SuperAdminDashboardPage() {
                   { key: 'ALL', label: 'Semua' },
                   { key: 'PENDING', label: 'Menunggu' },
                   { key: 'DISBURSED', label: 'Dicairkan' },
-                  { key: 'REJECTED', label: 'Ditolak' },
+                  { key: 'REJECTED', label: 'Perlu Revisi' },
                 ].map((f) => (
                   <button
                     key={f.key}
@@ -1066,7 +1092,7 @@ export function SuperAdminDashboardPage() {
                           </p>
                           {d.review_note && (
                             <p className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
-                              <strong>Catatan Review:</strong> {d.review_note}
+                              <strong>Catatan Peninjauan:</strong> {d.review_note}
                             </p>
                           )}
                         </div>
@@ -1156,13 +1182,13 @@ export function SuperAdminDashboardPage() {
               </p>
             </div>
             <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs text-ink-muted">Pengelola Nazhir</p>
+              <p className="text-xs text-ink-muted">Akun Nazhir</p>
               <p className="mt-1 font-mono text-2xl font-bold text-brand tabular-nums">
                 {usersData.summary.nazhir}
               </p>
             </div>
             <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs text-ink-muted">Akun Nonaktif (Suspend)</p>
+              <p className="text-xs text-ink-muted">Akun Dibekukan</p>
               <p className="mt-1 font-mono text-2xl font-bold text-danger tabular-nums">
                 {usersData.summary.suspended}
               </p>
@@ -1192,7 +1218,7 @@ export function SuperAdminDashboardPage() {
                   { key: 'ALL', label: 'Semua' },
                   { key: 'WAKIF', label: 'Wakif' },
                   { key: 'NAZHIR', label: 'Nazhir' },
-                  { key: 'SUPER_ADMIN', label: 'Super Admin' },
+                  { key: 'SUPER_ADMIN', label: 'Admin Pusat' },
                 ].map((f) => (
                   <button
                     key={f.key}
@@ -1244,7 +1270,7 @@ export function SuperAdminDashboardPage() {
                                 : 'border border-red-200 bg-danger-bg text-danger'
                             }`}
                           >
-                            {u.is_active ? 'Aktif' : 'Nonaktif'}
+                            {u.is_active ? 'Aktif' : 'Dibekukan'}
                           </span>
                         </div>
                         <p className="mt-0.5 text-xs text-ink-secondary">
@@ -1256,7 +1282,7 @@ export function SuperAdminDashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         {isProtected ? (
                           <span className="rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink-muted">
-                            {isSelf ? 'Akun Anda' : 'Super Admin Terlindungi'}
+                            {isSelf ? 'Akun Anda' : 'Admin Pusat Terlindungi'}
                           </span>
                         ) : (
                           <>
@@ -1281,7 +1307,7 @@ export function SuperAdminDashboardPage() {
                               {u.is_active ? (
                                 <>
                                   <Prohibit size={14} weight="bold" aria-hidden="true" />
-                                  Nonaktifkan
+                                  Bekukan Akun
                                 </>
                               ) : (
                                 <>
@@ -1311,7 +1337,7 @@ export function SuperAdminDashboardPage() {
                 Seluruh Transaksi Lintas Program ({donationsData.total_count})
               </h2>
               <p className="text-xs text-ink-secondary">
-                Total terverifikasi lunas pada filter ini:{' '}
+                Total wakaf terverifikasi:{' '}
                 <strong className="font-mono text-brand tabular-nums">
                   {formatRupiah(donationsData.settled_amount)}
                 </strong>
@@ -1348,7 +1374,7 @@ export function SuperAdminDashboardPage() {
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
               >
                 <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
-                Unduh CSV
+                Unduh Laporan (CSV)
               </button>
             </div>
           </div>
@@ -1418,7 +1444,7 @@ export function SuperAdminDashboardPage() {
                           className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
                         >
                           <ArrowsClockwise size={15} aria-hidden="true" />
-                          {busyId === d.order_id ? 'Mengecek...' : 'Cek Status Midtrans'}
+                          {busyId === d.order_id ? 'Memeriksa...' : 'Periksa Status Pembayaran'}
                         </button>
                       )}
                       {d.certificate_code && (
@@ -1446,17 +1472,17 @@ export function SuperAdminDashboardPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">
-                Log Audit Aktivitas Sensitif ({auditData.total_count})
+                Riwayat Aktivitas Penting ({auditData.total_count})
               </h2>
               <p className="text-xs text-ink-secondary">
-                Rekam jejak otomatis untuk perubahan hak akses, pengeluaran kas, dan penutupan
-                program
+                Rekam jejak otomatis untuk perubahan peran, persetujuan program, pencairan dana,
+                dan pengeluaran kas
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <select
-                aria-label="Filter kategori log audit"
+                aria-label="Filter kategori riwayat aktivitas"
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
                 className="min-h-10 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink focus:border-brand focus:outline-none"
@@ -1474,7 +1500,7 @@ export function SuperAdminDashboardPage() {
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
               >
                 <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
-                Unduh CSV
+                Unduh Laporan (CSV)
               </button>
             </div>
           </div>
@@ -1486,7 +1512,7 @@ export function SuperAdminDashboardPage() {
             </div>
           ) : auditData.logs.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink-muted">
-              Belum ada catatan audit pada kategori ini
+              Belum ada riwayat aktivitas pada kategori ini
             </p>
           ) : (
             <ol className="divide-y divide-border">

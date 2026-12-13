@@ -172,7 +172,64 @@ export function createTransparencyService({
         throw new AppError(
           404,
           'CERTIFICATE_NOT_FOUND',
-          'Sertifikat Ikrar Wakaf tidak ditemukan atau kode tidak valid.'
+          'Sertifikat Ikrar Wakaf tidak ditemukan atau kode tidak valid'
+        );
+      }
+
+      const campaign = cert.donation?.campaign;
+      const nazhir = campaign ? formatNazhirIdentity(campaign.createdBy) : null;
+      return {
+        valid: true,
+        certificate_code: cert.certificateCode ?? cert.certificate_code,
+        wakif_name: cert.wakifName ?? cert.wakif_name,
+        amount: Number(cert.amount),
+        package_qty: cert.packageQty !== undefined ? cert.packageQty : (cert.package_qty ?? null),
+        package_label:
+          cert.packageLabel ??
+          cert.package_label ??
+          cert.donation?.packageLabel ??
+          cert.donation?.package_label ??
+          null,
+        issued_at: cert.issuedAt ?? cert.issued_at,
+        campaign: campaign
+          ? {
+              id: campaign.id,
+              title: campaign.title,
+              slug: campaign.slug,
+              unit_name: campaign.unitName ?? campaign.unit_name,
+              unit_price:
+                campaign.unitPrice !== undefined
+                  ? Number(campaign.unitPrice)
+                  : campaign.unit_price !== undefined
+                    ? Number(campaign.unit_price)
+                    : null,
+              status: campaign.status,
+              nazhir_contact: campaign.nazhirContact ?? campaign.nazhir_contact,
+              nazhir_name: nazhir?.organization_name ?? 'Nazhir Amanah Nusantara',
+              nazhir,
+            }
+          : null,
+      };
+    },
+
+    async getPrivateCertificate(code, actor) {
+      const normalized = String(code || '').trim().toUpperCase();
+      const cert = await transparencyRepository.findCertificateByCode(normalized);
+      if (!cert) {
+        throw new AppError(
+          404,
+          'CERTIFICATE_NOT_FOUND',
+          'Sertifikat Ikrar Wakaf tidak ditemukan atau kode tidak valid'
+        );
+      }
+
+      const ownerId = cert.donation?.userId ?? cert.donation?.user_id ?? null;
+      const isAllowed = actor?.role === 'SUPER_ADMIN' || (ownerId && ownerId === actor?.id);
+      if (!isAllowed) {
+        throw new AppError(
+          403,
+          'FORBIDDEN_RESOURCE',
+          'Anda tidak memiliki izin untuk mencetak sertifikat ini'
         );
       }
 

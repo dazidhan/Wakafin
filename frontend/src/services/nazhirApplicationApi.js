@@ -11,3 +11,10 @@ export async function submitNazhirApplication(formData) {
   });
   return res.data?.data?.application;
 }
+
+export async function fetchLegalDocumentSignedUrl(applicationId) {
+  const res = await api.get(
+    `/nazhir-applications/${encodeURIComponent(applicationId)}/document`
+  );
+  return res.data?.data;
+}

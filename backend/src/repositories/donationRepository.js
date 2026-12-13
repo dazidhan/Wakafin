@@ -6,7 +6,7 @@ import { CREATED_BY_NAZHIR_SELECT } from './campaignRepository.js';
 
 function generateCertificateCode() {
   const year = new Date().getFullYear();
-  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
+  const rand = crypto.randomBytes(6).toString('hex').toUpperCase();
   return `WKF-${year}-${rand}`;
 }
 

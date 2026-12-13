@@ -270,7 +270,7 @@ export function createInMemoryRepositories() {
       const cert = {
         id: crypto.randomUUID(),
         donationId: donation.id,
-        certificateCode: `WKF-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+        certificateCode: `WKF-2026-${crypto.randomBytes(6).toString('hex').toUpperCase()}`,
         wakifName: user?.name || 'Wakif',
         amount: BigInt(donation.amount),
         packageQty: donation.packageQty ?? null,

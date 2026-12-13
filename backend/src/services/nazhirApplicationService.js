@@ -1,9 +1,13 @@
 import { AppError } from '../utils/response.js';
 import { prismaNazhirApplicationRepository } from '../repositories/nazhirApplicationRepository.js';
 import { prismaAuditRepository } from '../repositories/auditRepository.js';
-import { uploadDocumentBuffer } from '../lib/supabase.js';
+import {
+  uploadPrivateDocumentBuffer,
+  createSignedPrivateUrl,
+} from '../lib/supabase.js';
 
 export function formatNazhirApplicationDTO(app) {
+  const rawDoc = app.legalDocumentUrl ?? app.legal_document_url ?? null;
   return {
     id: app.id,
     user_id: app.userId ?? app.user_id,
@@ -25,7 +29,7 @@ export function formatNazhirApplicationDTO(app) {
     address: app.address,
     phone: app.phone,
     profile_summary: app.profileSummary ?? app.profile_summary,
-    legal_document_url: app.legalDocumentUrl ?? app.legal_document_url,
+    has_legal_document: Boolean(rawDoc),
     bank_name: app.bankName ?? app.bank_name ?? null,
     bank_account_number: app.bankAccountNumber ?? app.bank_account_number ?? null,
     bank_account_holder: app.bankAccountHolder ?? app.bank_account_holder ?? null,
@@ -49,7 +53,8 @@ export function createNazhirApplicationService({
   auditRepository = nazhirApplicationRepository === prismaNazhirApplicationRepository
     ? prismaAuditRepository
     : null,
-  uploadDocument = uploadDocumentBuffer,
+  uploadDocument = uploadPrivateDocumentBuffer,
+  getSignedDocumentUrl = createSignedPrivateUrl,
 } = {}) {
   return {
     async submitApplication(actor, payload, file) {
@@ -153,6 +158,35 @@ export function createNazhirApplicationService({
       return {
         summary,
         applications: filtered.map(formatNazhirApplicationDTO),
+      };
+    },
+
+    async getLegalDocumentSignedUrl(applicationId, actor) {
+      const existing = await nazhirApplicationRepository.findById(applicationId);
+      if (!existing) {
+        throw new AppError(404, 'APPLICATION_NOT_FOUND', 'Data pengajuan Nazhir tidak ditemukan');
+      }
+
+      const isAllowed =
+        actor?.role === 'SUPER_ADMIN' || existing.userId === actor?.id;
+      if (!isAllowed) {
+        throw new AppError(
+          403,
+          'FORBIDDEN_RESOURCE',
+          'Anda tidak memiliki izin untuk mengakses dokumen legalitas ini'
+        );
+      }
+
+      const storageRef = existing.legalDocumentUrl ?? existing.legal_document_url;
+      if (!storageRef) {
+        throw new AppError(404, 'DOCUMENT_NOT_FOUND', 'Dokumen legalitas belum tersedia');
+      }
+
+      const expiresIn = 300;
+      const url = await getSignedDocumentUrl({ storageRef, expiresIn });
+      return {
+        url,
+        expires_in_seconds: expiresIn,
       };
     },
 

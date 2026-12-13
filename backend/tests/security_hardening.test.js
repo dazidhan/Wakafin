@@ -40,6 +40,9 @@ describe('Fase SEC-1 — Security Hardening (Anti-BOLA, Isolasi Tenant, Safe URL
 
     const mockImageUpload = async ({ folder }) => `https://storage.example.test/${folder}/img.jpg`;
     const mockDocUpload = async ({ folder }) => `https://storage.example.test/${folder}/doc.pdf`;
+    const mockPrivateDocUpload = async ({ folder }) => `private://${folder}/sk-rahasia.pdf`;
+    const mockSignPrivateUrl = async ({ storageRef, expiresIn }) =>
+      `https://signed.example.test/${storageRef.replace('private://', '')}?exp=${expiresIn}`;
 
     const authService = createAuthService(repos.userRepository, repos.auditRepository);
     const campaignService = createCampaignService({
@@ -71,7 +74,8 @@ describe('Fase SEC-1 — Security Hardening (Anti-BOLA, Isolasi Tenant, Safe URL
     const nazhirApplicationService = createNazhirApplicationService({
       nazhirApplicationRepository: repos.nazhirApplicationRepository,
       auditRepository: repos.auditRepository,
-      uploadDocument: mockDocUpload,
+      uploadDocument: mockPrivateDocUpload,
+      getSignedDocumentUrl: mockSignPrivateUrl,
     });
     const disbursementService = createDisbursementService({
       campaignRepository: repos.campaignRepository,
@@ -437,5 +441,176 @@ describe('Fase SEC-1 — Security Hardening (Anti-BOLA, Isolasi Tenant, Safe URL
       JWT_SECRET: 'super-strong-production-secret-key-64chars-2026',
     });
     expect(prodCustom.success).toBe(true);
+  });
+
+  it('T-03: Stores legal docs privately, hides raw URL in DTO, blocks NAZHIR/ADMIN submit (403), and enforces RBAC on Signed URL endpoint', async () => {
+    const baseFields = {
+      organization_name: 'DKM Masjid Al-Ikhlas Privat',
+      organization_type: 'DKM_MASJID',
+      legal_number: 'SK-DKM/099/2026',
+      province: 'Jawa Barat',
+      city: 'Kota Bandung',
+      address: 'Jalan Masjid Al-Ikhlas No. 12 Bandung',
+      phone: '081299887766',
+      profile_summary: 'Lembaga pengelola wakaf masjid setempat untuk fasilitas warga.',
+      bank_name: 'Bank Syariah Indonesia',
+      bank_account_number: '7189004412',
+      bank_account_holder: 'DKM Masjid Al-Ikhlas',
+    };
+
+    // NAZHIR & SUPER_ADMIN blocked at route middleware (403 FORBIDDEN_ROLE)
+    const nazhirSubmit = await request(app)
+      .post('/api/nazhir-applications')
+      .set('Authorization', `Bearer ${nazhirAToken}`)
+      .send({ ...baseFields, integrity_accepted: true });
+    expect(nazhirSubmit.status).toBe(403);
+
+    const adminSubmit = await request(app)
+      .post('/api/nazhir-applications')
+      .set('Authorization', `Bearer ${superAdminToken}`)
+      .send({ ...baseFields, integrity_accepted: true });
+    expect(adminSubmit.status).toBe(403);
+
+    // Valid WAKIF upload -> private storage, DTO hides raw URL
+    const submitRes = await request(app)
+      .post('/api/nazhir-applications')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .field('organization_name', baseFields.organization_name)
+      .field('organization_type', baseFields.organization_type)
+      .field('legal_number', baseFields.legal_number)
+      .field('province', baseFields.province)
+      .field('city', baseFields.city)
+      .field('address', baseFields.address)
+      .field('phone', baseFields.phone)
+      .field('profile_summary', baseFields.profile_summary)
+      .field('bank_name', baseFields.bank_name)
+      .field('bank_account_number', baseFields.bank_account_number)
+      .field('bank_account_holder', baseFields.bank_account_holder)
+      .field('integrity_accepted', 'true')
+      .attach('legal_document', Buffer.from('%PDF-1.4 sk'), {
+        filename: 'sk-dkm.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(submitRes.status).toBe(201);
+    const appId = submitRes.body.data.application.id;
+    expect(submitRes.body.data.application.has_legal_document).toBe(true);
+    expect(submitRes.body.data.application.legal_document_url).toBeUndefined();
+
+    // Signed URL endpoint RBAC: GUEST -> 401, Wakif B -> 403, Nazhir -> 403, Applicant -> 200, Admin -> 200
+    expect((await request(app).get(`/api/nazhir-applications/${appId}/document`)).status).toBe(401);
+    expect(
+      (
+        await request(app)
+          .get(`/api/nazhir-applications/${appId}/document`)
+          .set('Authorization', `Bearer ${wakifBToken}`)
+      ).status
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .get(`/api/nazhir-applications/${appId}/document`)
+          .set('Authorization', `Bearer ${nazhirAToken}`)
+      ).status
+    ).toBe(403);
+
+    const applicantDoc = await request(app)
+      .get(`/api/nazhir-applications/${appId}/document`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+    expect(applicantDoc.status).toBe(200);
+    expect(applicantDoc.body.data.url).toContain('https://signed.example.test/legal-docs/sk-rahasia.pdf');
+    expect(applicantDoc.body.data.expires_in_seconds).toBe(300);
+
+    const adminDoc = await request(app)
+      .get(`/api/nazhir-applications/${appId}/document`)
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(adminDoc.status).toBe(200);
+    expect(adminDoc.body.data.url).toContain('https://signed.example.test/legal-docs/sk-rahasia.pdf');
+  });
+
+  it('S-05: Enforces 48-bit cert entropy, strips order_id on public verify, blocks cross-Wakif /private cert IDOR, and rate-limits public verify', async () => {
+    const camp = await repos.campaignRepository.create({
+      title: 'Wakaf Perpustakaan Desa',
+      slug: 'wakaf-perpustakaan-desa',
+      description: 'Pengadaan buku dan rak perpustakaan warga.',
+      bannerUrl: 'https://storage.example.test/banners/lib.jpg',
+      targetAmount: BigInt(1000000),
+      collectedAmount: BigInt(0),
+      unitName: '1 Paket Buku',
+      unitPrice: BigInt(100000),
+      status: 'PENGGALANGAN',
+      deadline: new Date('2027-06-30T23:59:59.000Z'),
+      nazhirContact: 'nazhir@wakafin.id',
+      createdById: actors.nazhir.id,
+    });
+
+    const checkout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: camp.id, package_qty: 1, ikrar_accepted: true });
+    const settle = await request(app)
+      .post(`/api/donations/${checkout.body.data.order_id}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+    const certCode = settle.body.data.certificate.certificate_code;
+
+    // 48-bit (12 hex chars) entropy format
+    expect(certCode).toMatch(/^WKF-\d{4}-[0-9A-F]{12}$/);
+
+    // Public verify strips order_id
+    const pubVerify = await request(app).get(`/api/certificates/${certCode}`);
+    expect(pubVerify.status).toBe(200);
+    expect(pubVerify.body.data.order_id).toBeUndefined();
+
+    // Private print endpoint anti-IDOR: GUEST -> 401, Wakif B -> 403, Nazhir -> 403, Owner -> 200, Admin -> 200
+    expect((await request(app).get(`/api/certificates/${certCode}/private`)).status).toBe(401);
+    expect(
+      (
+        await request(app)
+          .get(`/api/certificates/${certCode}/private`)
+          .set('Authorization', `Bearer ${wakifBToken}`)
+      ).status
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .get(`/api/certificates/${certCode}/private`)
+          .set('Authorization', `Bearer ${nazhirAToken}`)
+      ).status
+    ).toBe(403);
+
+    const ownerPriv = await request(app)
+      .get(`/api/certificates/${certCode}/private`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+    expect(ownerPriv.status).toBe(200);
+    expect(ownerPriv.body.data.order_id).toBe(checkout.body.data.order_id);
+
+    const adminPriv = await request(app)
+      .get(`/api/certificates/${certCode}/private`)
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(adminPriv.status).toBe(200);
+
+    // Rate limiting on GET /api/certificates/:code
+    const limitedApp = createApp({
+      authService: createAuthService(repos.userRepository, repos.auditRepository),
+      campaignService: createCampaignService({ campaignRepository: repos.campaignRepository }),
+      donationService: createDonationService({
+        campaignRepository: repos.campaignRepository,
+        donationRepository: repos.donationRepository,
+        userRepository: repos.userRepository,
+      }),
+      transparencyService: createTransparencyService({
+        campaignRepository: repos.campaignRepository,
+        transparencyRepository: repos.transparencyRepository,
+      }),
+      rateLimitOptions: {
+        certificateVerify: { enabled: true, max: 2, windowMs: 60000 },
+      },
+    });
+
+    expect((await request(limitedApp).get(`/api/certificates/${certCode}`)).status).toBe(200);
+    expect((await request(limitedApp).get(`/api/certificates/${certCode}`)).status).toBe(200);
+    const blocked = await request(limitedApp).get(`/api/certificates/${certCode}`);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+    expect(blocked.headers['retry-after']).toBeDefined();
   });
 });

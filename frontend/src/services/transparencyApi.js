@@ -5,6 +5,11 @@ export async function verifyCertificateByCode(code) {
   return res.data?.data;
 }
 
+export async function fetchPrivateCertificateByCode(code) {
+  const res = await api.get(`/certificates/${encodeURIComponent(code)}/private`);
+  return res.data?.data;
+}
+
 export async function fetchCampaignLedger(campaignIdOrSlug, type = 'ALL') {
   const res = await api.get(`/campaigns/${encodeURIComponent(campaignIdOrSlug)}/ledger`, {
     params: { type },

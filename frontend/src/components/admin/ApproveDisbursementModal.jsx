@@ -50,7 +50,7 @@ export function ApproveDisbursementModal({
     e.preventDefault();
     setLocalError('');
     if (!proofFile) {
-      setLocalError('Bukti transfer resmi wajib diunggah sebelum mencairkan dana Escrow');
+      setLocalError('Unggah bukti transfer resmi terlebih dahulu sebelum mencairkan dana');
       return;
     }
     const fd = new FormData();
@@ -76,7 +76,7 @@ export function ApproveDisbursementModal({
         <div className="flex items-center gap-2">
           <Bank size={20} weight="bold" className="text-brand" aria-hidden="true" />
           <h2 id="approve-disb-title" className="text-base font-bold text-ink">
-            Setujui &amp; Cairkan Dana Escrow
+            Setujui &amp; Cairkan Dana
           </h2>
         </div>
         <button
@@ -133,7 +133,7 @@ export function ApproveDisbursementModal({
 
           <div className="space-y-1.5">
             <label htmlFor="transfer-proof-file" className="block text-xs font-semibold text-ink">
-              Unggah Bukti Transfer Resmi (Wajib — JPG, PNG, WEBP, atau PDF maks. 5 MB)
+              Bukti Transfer Resmi (Wajib)
             </label>
             <div className="rounded-xl border border-dashed border-brand-border bg-surface-subtle p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -142,7 +142,7 @@ export function ApproveDisbursementModal({
                   <span className="truncate">
                     {proofFile
                       ? `${proofFile.name} (${Math.round(proofFile.size / 1024)} KB)`
-                      : 'Pilih resi transfer bank dari Rekening Penampung Wakafin'}
+                      : 'Unggah bukti transfer dari rekening Wakafin (JPG, PNG, WEBP, atau PDF, maks. 5 MB)'}
                   </span>
                 </div>
                 <label
@@ -160,6 +160,10 @@ export function ApproveDisbursementModal({
                 className="sr-only"
               />
             </div>
+            <p className="text-[11px] leading-relaxed text-ink-muted">
+              Demi privasi, pastikan nomor rekening sumber internal sudah disensor sebelum diunggah
+              karena bukti transfer ini tampil terbuka pada halaman program
+            </p>
           </div>
 
           <div className="space-y-1.5">

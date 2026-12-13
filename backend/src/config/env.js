@@ -18,6 +18,7 @@ const envSchema = z
     SUPABASE_URL: z.string().optional(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
     SUPABASE_BUCKET: z.string().default('wakafin-assets'),
+    SUPABASE_PRIVATE_BUCKET: z.string().default('wakafin-private'),
     MIDTRANS_SERVER_KEY: z.string().optional(),
     MIDTRANS_SIGNATURE_KEY: z.string().optional(),
     MIDTRANS_CLIENT_KEY: z.string().optional(),

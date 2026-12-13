@@ -71,7 +71,7 @@ export function createApiRouter({
   );
   router.use('/donations', createDonationRoutes(donationController));
   router.use('/payments', createPaymentRoutes(donationController));
-  router.use('/certificates', createCertificateRoutes(transparencyController));
+  router.use('/certificates', createCertificateRoutes(transparencyController, rateLimitOptions));
   router.use('/analytics', createAnalyticsRoutes(transparencyController));
   router.use(
     '/nazhir-applications',

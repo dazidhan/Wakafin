@@ -194,7 +194,8 @@ describe('Fase NG-2 — Dual-Gate Nazhir Governance, Campaign Approval Gate & Mu
     expect(submitRes.status).toBe(201);
     const firstAppId = submitRes.body.data.application.id;
     expect(submitRes.body.data.application.status).toBe('PENDING');
-    expect(submitRes.body.data.application.legal_document_url).toContain('/legal-docs/');
+    expect(submitRes.body.data.application.has_legal_document).toBe(true);
+    expect(submitRes.body.data.application.legal_document_url).toBeUndefined();
     expect(submitRes.body.data.application.bank_name).toBe('Bank Syariah Indonesia (BSI)');
     expect(submitRes.body.data.application.bank_account_number).toBe('7192837465');
 
