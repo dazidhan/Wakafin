@@ -136,12 +136,12 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
       : 0;
 
   return (
-    <section className="space-y-6" aria-label="Analisis & Visualisasi Data Wakaf">
+    <section className="space-y-6" aria-label="Ringkasan dan Grafik Dana Wakaf">
       {/* 4 Kartu KPI Ringkas */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Total Dana Terhimpun</span>
+            <span className="text-xs font-medium text-ink-muted">Total Dana Masuk</span>
             <Wallet size={18} className="text-brand shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-xl font-bold text-ink tabular-nums">
@@ -154,20 +154,20 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
 
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Tersalurkan ke Aset</span>
+            <span className="text-xs font-medium text-ink-muted">Dana Tersalurkan</span>
             <ArrowsLeftRight size={18} className="text-teal-700 shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.total_disbursed_amount)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
-            {disburseRatio}% direalisasikan berdasar nota kas
+            {disburseRatio}% telah dibelanjakan sesuai nota Buku Kas
           </p>
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Saldo Kas Siap Salur</span>
+            <span className="text-xs font-medium text-ink-muted">Saldo Kas Tersedia</span>
             <Coins size={18} className="text-brand shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-2 font-mono text-xl font-bold text-brand tabular-nums">
@@ -185,19 +185,19 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
             {formatRupiah(kpi.average_donation_amount)}
           </p>
           <p className="mt-1 text-xs text-ink-secondary">
-            {kpi.unique_wakif_count} wakif unik · {kpi.total_campaigns} program
+            {kpi.unique_wakif_count} pewakif · {kpi.total_campaigns} program
           </p>
         </div>
       </div>
 
-      {/* 2 Chart Inti: Tren Dana Masuk + Top-5 Sebaran Daerah */}
+      {/* 2 Chart Inti: Tren Dana Masuk + 5 Daerah Pewakif Terbanyak */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="text-base font-bold text-ink">Tren Dana Wakaf Masuk</h2>
               <p className="text-xs text-ink-muted">
-                Agregasi transaksi wakaf terverifikasi lunas
+                Total wakaf yang sudah masuk dan terverifikasi
               </p>
             </div>
 
@@ -274,16 +274,16 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
         <div className="rounded-lg border border-border bg-surface p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-ink">Top-5 Sebaran Daerah Wakif</h2>
+              <h2 className="text-base font-bold text-ink">5 Daerah Pewakif Terbanyak</h2>
               <p className="text-xs text-ink-muted">
-                Agregasi wilayah domisili tanpa menampilkan data pribadi
+                Ringkasan asal daerah pewakif tanpa menampilkan identitas pribadi
               </p>
             </div>
 
             <div
               className="inline-flex rounded-md border border-border bg-surface-subtle p-0.5 self-start"
               role="tablist"
-              aria-label="Dimensi sebaran daerah wakif"
+              aria-label="Pilih tampilan provinsi atau kota"
             >
               <button
                 type="button"
@@ -316,7 +316,7 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
 
           {activeRegions.length === 0 ? (
             <div className="mt-6 flex h-60 items-center justify-center rounded-md border border-dashed border-border bg-surface-subtle text-xs text-ink-muted">
-              Belum ada data sebaran daerah Wakif
+              Belum ada data asal daerah pewakif
             </div>
           ) : (
             <div className="mt-5 h-64 w-full">
@@ -358,10 +358,10 @@ export function AnalyticsCharts({ analytics, loading = false, compact = false })
         <div className="rounded-lg border border-border bg-surface p-5">
           <div>
             <h2 className="text-base font-bold text-ink">
-              Realisasi Penghimpunan &amp; Penyaluran per Program
+              Dana Terkumpul &amp; Tersalurkan per Program
             </h2>
             <p className="text-xs text-ink-muted">
-              Perbandingan dana wakaf terhimpun terhadap belanja aset yang tercatat di Buku Kas
+              Perbandingan dana wakaf masuk dengan realisasi belanja aset di Buku Kas
             </p>
           </div>
 

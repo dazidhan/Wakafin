@@ -15,9 +15,9 @@ export function VerifySearchPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6 lg:px-8">
-      <section className="rounded-lg border border-border bg-surface p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-soft text-brand border border-brand-border">
+      <section className="rounded-2xl bg-surface p-6 sm:p-8 ring-1 ring-border/60 shadow-[var(--shadow-soft)]">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
             <QrCode size={22} weight="bold" aria-hidden="true" />
           </span>
           <div>
@@ -42,13 +42,13 @@ export function VerifySearchPage() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Contoh: WKF-2026-000123"
-              className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 font-mono text-sm uppercase text-ink placeholder:normal-case placeholder:font-sans placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+              className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 font-mono text-sm uppercase text-ink placeholder:normal-case placeholder:font-sans placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           <button
             type="submit"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all cursor-pointer shadow-xs"
           >
             <MagnifyingGlass size={18} weight="bold" aria-hidden="true" />
             Cek Sertifikat

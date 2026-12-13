@@ -6,7 +6,7 @@ export function RejectReasonModal({
   open,
   title,
   description,
-  placeholder = 'Tuliskan alasan penolakan dan arahan revisi minimal 10 karakter',
+  placeholder = 'Jelaskan bagian yang perlu diperbaiki agar pengaju dapat segera merevisinya',
   confirmLabel = 'Tolak & Kirim Catatan',
   loading = false,
   error = '',
@@ -27,7 +27,7 @@ export function RejectReasonModal({
     e.preventDefault();
     const trimmed = reason.trim();
     if (trimmed.length < 10) {
-      setLocalError('Catatan penolakan minimal 10 karakter agar pengaju memahami hal yang perlu diperbaiki');
+      setLocalError('Tuliskan catatan revisi minimal 10 karakter');
       return;
     }
     setLocalError('');
@@ -61,7 +61,7 @@ export function RejectReasonModal({
           type="button"
           disabled={loading}
           onClick={onCancel}
-          aria-label="Tutup modal"
+          aria-label="Tutup dialog penolakan"
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
         >
           <X size={18} aria-hidden="true" />

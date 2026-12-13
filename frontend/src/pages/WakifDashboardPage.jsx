@@ -69,7 +69,7 @@ export function WakifDashboardPage() {
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal memeriksa status pembayaran, silakan coba lagi'),
+        text: extractErrorMessage(err, 'Gagal memeriksa status pembayaran. Silakan coba lagi'),
       });
     } finally {
       setCheckingOrderId(null);
@@ -81,7 +81,7 @@ export function WakifDashboardPage() {
     if (!item.snap_token || item.snap_token.startsWith('demo-snap-')) {
       setFeedback({
         type: 'error',
-        text: `Transaksi contoh ${item.order_id} tidak memiliki sesi Midtrans aktif, silakan buat ikrar wakaf baru pada katalog program untuk mencoba pembayaran Midtrans Sandbox`,
+        text: `Sesi pembayaran untuk ${item.order_id} sudah tidak tersedia. Silakan buat ikrar wakaf baru melalui daftar program`,
       });
       return;
     }
@@ -95,13 +95,13 @@ export function WakifDashboardPage() {
         onPending: () => {
           setFeedback({
             type: 'success',
-            text: `Instruksi pembayaran untuk ${item.order_id} telah dibuka, klik Cek Status Pembayaran setelah transfer selesai`,
+            text: `Instruksi pembayaran untuk ${item.order_id} telah dibuka. Setelah selesai membayar, klik Cek Status Pembayaran`,
           });
         },
         onError: () => {
           setFeedback({
             type: 'error',
-            text: `Sesi pembayaran ${item.order_id} tidak dapat dibuka atau sudah kedaluwarsa, klik Cek Status Pembayaran untuk memperbarui statusnya`,
+            text: `Sesi pembayaran ${item.order_id} tidak dapat dibuka atau sudah kedaluwarsa. Klik Cek Status Pembayaran untuk memperbarui statusnya`,
           });
         },
         onClose: () => {
@@ -113,7 +113,7 @@ export function WakifDashboardPage() {
         type: 'error',
         text: extractErrorMessage(
           err,
-          'Gagal membuka jendela Midtrans Snap, silakan coba tombol Cek Status Pembayaran'
+          'Jendela pembayaran belum dapat dibuka. Silakan coba lagi atau klik Cek Status Pembayaran'
         ),
       });
     } finally {
@@ -135,7 +135,9 @@ export function WakifDashboardPage() {
               </h1>
               <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-secondary">
                 <MapPin size={15} aria-hidden="true" />
-                {user?.city || 'Kota belum diisi'}, {user?.province || 'Provinsi belum diisi'}
+                {user?.city || user?.province
+                  ? [user?.city, user?.province].filter(Boolean).join(', ')
+                  : 'Domisili belum diatur'}
               </p>
             </div>
           </div>
@@ -171,8 +173,8 @@ export function WakifDashboardPage() {
                   Ingin Mengelola Program Wakaf untuk Masjid atau Yayasan Anda?
                 </h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
-                  Ajukan pendaftaran lembaga Anda sebagai Nazhir terverifikasi melalui verifikasi
-                  dokumen resmi bersama tim pusat Wakafin
+                  Daftarkan masjid atau yayasan Anda sebagai Nazhir resmi melalui pemeriksaan
+                  dokumen bersama Tim Wakafin
                 </p>
               </div>
             </div>
@@ -180,7 +182,7 @@ export function WakifDashboardPage() {
               to="/ajukan-nazhir"
               className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover transition-colors whitespace-nowrap"
             >
-              Ajukan Menjadi Nazhir
+              Daftar Jadi Nazhir
               <ArrowRight size={14} weight="bold" aria-hidden="true" />
             </Link>
           </div>
@@ -223,7 +225,7 @@ export function WakifDashboardPage() {
             <Receipt size={32} className="mx-auto text-ink-muted" aria-hidden="true" />
             <p className="mt-3 text-sm font-semibold text-ink">Belum ada transaksi wakaf</p>
             <p className="mt-1 text-xs text-ink-muted">
-              Pilih program wakaf aset fisik di katalog untuk memulai ikrar wakaf pertama Anda
+              Jelajahi program wakaf di halaman utama untuk menunaikan wakaf pertama Anda
             </p>
           </div>
         ) : (
@@ -292,7 +294,7 @@ export function WakifDashboardPage() {
                         className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
                       >
                         <ArrowsClockwise size={15} aria-hidden="true" />
-                        {checkingOrderId === item.order_id ? 'Mengecek...' : 'Cek Status Pembayaran'}
+                        {checkingOrderId === item.order_id ? 'Memeriksa...' : 'Cek Status Pembayaran'}
                       </button>
                     </>
                   )}
@@ -303,7 +305,7 @@ export function WakifDashboardPage() {
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-brand-soft px-3.5 text-xs font-semibold text-brand border border-brand-border hover:bg-brand hover:text-white transition-colors"
                     >
                       <Certificate size={15} weight="bold" aria-hidden="true" />
-                      <span>Cetak Sertifikat</span>
+                      <span>Lihat Sertifikat</span>
                       <span className="font-mono">({item.certificate.certificate_code})</span>
                     </Link>
                   )}

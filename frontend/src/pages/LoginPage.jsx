@@ -39,9 +39,11 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-        <div className="rounded-lg border border-border bg-surface p-6 sm:p-8 lg:col-span-7">
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Masuk ke Akun Wakafin</h1>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="rounded-2xl bg-surface p-6 sm:p-8 ring-1 ring-border/60 shadow-[var(--shadow-soft)] lg:col-span-7">
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+            Masuk ke Akun Wakafin
+          </h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
             Pantau riwayat wakaf, cek status pembayaran, dan unduh Sertifikat Ikrar Wakaf Digital Anda
           </p>
@@ -49,7 +51,7 @@ export function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-danger-bg px-4 py-3 text-sm text-danger"
+              className="mt-5 flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger"
             >
               <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -69,7 +71,7 @@ export function LoginPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="nama@email.com"
-                className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
@@ -85,14 +87,14 @@ export function LoginPage() {
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
                 placeholder="Masukkan kata sandi"
-                className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="min-h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:opacity-60 transition-all cursor-pointer"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:opacity-60 transition-all cursor-pointer shadow-xs"
             >
               <SignIn size={18} weight="bold" aria-hidden="true" />
               {submitting ? 'Memproses...' : 'Masuk'}
@@ -107,17 +109,17 @@ export function LoginPage() {
           </p>
         </div>
 
-        <aside className="rounded-lg border border-border bg-surface-subtle p-6 lg:col-span-5">
+        <aside className="rounded-2xl bg-surface-subtle p-6 sm:p-7 lg:col-span-5">
           <h2 className="text-base font-bold text-ink">Privasi Anda Terjaga</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
             Kami hanya meminta data seperlunya—tanpa NIK, foto KTP, atau alamat rumah lengkap
           </p>
-          <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
-            <li className="border-t border-border pt-2.5">
+          <ul className="mt-5 divide-y divide-border/70 border-t border-border/70 text-sm text-ink-secondary">
+            <li className="py-3">
               Nama dan domisili hanya dipakai untuk Sertifikat Ikrar Wakaf Digital serta ringkasan
               asal daerah pewakif
             </li>
-            <li className="border-t border-border pt-2.5">
+            <li className="py-3">
               Anda tetap dapat menyembunyikan nama sebagai <strong>Hamba Allah</strong> di daftar
               publik saat berwakaf
             </li>

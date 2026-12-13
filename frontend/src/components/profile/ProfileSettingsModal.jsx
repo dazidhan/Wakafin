@@ -16,7 +16,7 @@ import { ModalShell } from '../common/ModalShell.jsx';
 
 const TABS = [
   { key: 'DOMICILE', label: 'Domisili Akun', icon: MapPin },
-  { key: 'PASSWORD', label: 'Ubah Password', icon: Key },
+  { key: 'PASSWORD', label: 'Ubah Kata Sandi', icon: Key },
 ];
 
 export function ProfileSettingsModal({ open, onClose }) {
@@ -82,21 +82,21 @@ export function ProfileSettingsModal({ open, onClose }) {
     setFeedback(null);
 
     if (!currentPassword) {
-      setFeedback({ type: 'error', text: 'Masukkan password Anda saat ini' });
+      setFeedback({ type: 'error', text: 'Masukkan kata sandi Anda saat ini' });
       return;
     }
     if (newPassword.length < 8) {
-      setFeedback({ type: 'error', text: 'Password baru minimal 8 karakter' });
+      setFeedback({ type: 'error', text: 'Kata sandi baru minimal 8 karakter' });
       return;
     }
     if (newPassword !== confirmPassword) {
-      setFeedback({ type: 'error', text: 'Konfirmasi password baru tidak sama' });
+      setFeedback({ type: 'error', text: 'Konfirmasi kata sandi baru tidak sama' });
       return;
     }
     if (newPassword === currentPassword) {
       setFeedback({
         type: 'error',
-        text: 'Password baru tidak boleh sama dengan password saat ini',
+        text: 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini',
       });
       return;
     }
@@ -112,12 +112,12 @@ export function ProfileSettingsModal({ open, onClose }) {
       setConfirmPassword('');
       setFeedback({
         type: 'success',
-        text: 'Password berhasil diperbarui, gunakan password baru pada login berikutnya',
+        text: 'Kata sandi berhasil diperbarui. Gunakan kata sandi baru saat masuk berikutnya',
       });
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: extractErrorMessage(err, 'Gagal memperbarui password akun'),
+        text: extractErrorMessage(err, 'Gagal memperbarui kata sandi akun'),
       });
     } finally {
       setPasswordSubmitting(false);
@@ -245,8 +245,8 @@ export function ProfileSettingsModal({ open, onClose }) {
               </div>
 
               <p className="text-xs text-ink-muted">
-                Domisili membantu menampilkan sebaran wilayah wakif secara agregat pada analitik
-                program tanpa membuka identitas pribadi Anda
+                Domisili hanya dipakai untuk menampilkan ringkasan asal daerah pewakif secara umum
+                tanpa membuka identitas pribadi Anda
               </p>
 
               <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -271,7 +271,7 @@ export function ProfileSettingsModal({ open, onClose }) {
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="profile-current-pw" className="block text-sm font-semibold text-ink">
-                  Password Saat Ini
+                  Kata Sandi Saat Ini
                 </label>
                 <input
                   id="profile-current-pw"
@@ -280,14 +280,14 @@ export function ProfileSettingsModal({ open, onClose }) {
                   autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Masukkan password Anda saat ini"
+                  placeholder="Masukkan kata sandi Anda saat ini"
                   className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="profile-new-pw" className="block text-sm font-semibold text-ink">
-                  Password Baru
+                  Kata Sandi Baru
                 </label>
                 <input
                   id="profile-new-pw"
@@ -304,7 +304,7 @@ export function ProfileSettingsModal({ open, onClose }) {
 
               <div className="space-y-1.5">
                 <label htmlFor="profile-confirm-pw" className="block text-sm font-semibold text-ink">
-                  Konfirmasi Password Baru
+                  Konfirmasi Kata Sandi Baru
                 </label>
                 <input
                   id="profile-confirm-pw"
@@ -314,7 +314,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Ulangi password baru"
+                  placeholder="Ulangi kata sandi baru"
                   className="min-h-11 w-full rounded-md border border-border bg-surface px-3.5 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
@@ -333,7 +333,7 @@ export function ProfileSettingsModal({ open, onClose }) {
                   disabled={passwordSubmitting}
                   className="inline-flex min-h-11 items-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-60 cursor-pointer"
                 >
-                  {passwordSubmitting ? 'Memperbarui...' : 'Perbarui Password'}
+                  {passwordSubmitting ? 'Memperbarui...' : 'Perbarui Kata Sandi'}
                 </button>
               </div>
             </form>

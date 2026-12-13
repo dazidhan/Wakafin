@@ -211,14 +211,14 @@ export function LocationPickerMap({ latitude, longitude, onPickLocation, onClear
       const list = await res.json();
       if (!Array.isArray(list) || list.length === 0) {
         setStatusMessage(
-          'Lokasi tidak ditemukan di pencarian, coba nama kecamatan/kota lalu klik atau geser pin langsung di peta'
+          'Lokasi tidak ditemukan. Coba cari nama kecamatan atau kota, lalu klik langsung titiknya di peta'
         );
       } else {
         setResults(list);
       }
     } catch {
       setStatusMessage(
-        'Layanan pencarian sedang sibuk, Anda tetap bisa klik langsung titik lokasi di peta mini di bawah'
+        'Pencarian lokasi sedang sibuk. Anda tetap dapat menandai lokasi langsung pada peta di bawah'
       );
     } finally {
       setSearching(false);
@@ -240,7 +240,7 @@ export function LocationPickerMap({ latitude, longitude, onPickLocation, onClear
     setStatusMessage('');
     setResults([]);
     if (!navigator?.geolocation) {
-      setStatusMessage('Perangkat atau browser Anda belum mendukung deteksi lokasi otomatis');
+      setStatusMessage('Perangkat Anda belum mendukung deteksi lokasi otomatis');
       return;
     }
 
@@ -256,7 +256,7 @@ export function LocationPickerMap({ latitude, longitude, onPickLocation, onClear
       () => {
         setLocating(false);
         setStatusMessage(
-          'Izin akses lokasi tidak aktif, silakan cari nama wilayah atau klik langsung titiknya di peta'
+          'Akses lokasi belum diizinkan. Cari nama wilayah di atas atau klik langsung titiknya di peta'
         );
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -361,7 +361,7 @@ export function LocationPickerMap({ latitude, longitude, onPickLocation, onClear
         <div
           ref={mapContainerRef}
           className="wakafin-osm-map h-[230px] w-full"
-          aria-label="Peta mini interaktif untuk memilih titik lokasi program wakaf"
+          aria-label="Peta interaktif untuk memilih titik lokasi program wakaf"
         />
       </div>
 
@@ -373,7 +373,7 @@ export function LocationPickerMap({ latitude, longitude, onPickLocation, onClear
               <CheckCircle size={15} weight="fill" aria-hidden="true" />
               <span>
                 {resolvingAddress
-                  ? 'Titik ditandai · Mengambil saran alamat...'
+                  ? 'Titik ditandai · Memuat alamat lokasi...'
                   : 'Titik lokasi sudah ditandai · Geser pin untuk menyesuaikan'}
               </span>
             </span>

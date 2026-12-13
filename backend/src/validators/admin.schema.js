@@ -7,18 +7,18 @@ export const adminUserQuerySchema = z.object({
 
 export const createNazhirSchema = z.object({
   name: z
-    .string({ required_error: 'Nama pengelola Nazhir wajib diisi.' })
+    .string({ required_error: 'Nama lembaga atau Nazhir wajib diisi' })
     .trim()
-    .min(2, 'Nama minimal 2 karakter.')
+    .min(2, 'Nama minimal 2 karakter')
     .max(120),
   email: z
-    .string({ required_error: 'Email wajib diisi.' })
+    .string({ required_error: 'Email wajib diisi' })
     .trim()
-    .email('Format email tidak valid.')
+    .email('Format email tidak valid')
     .max(255),
   password: z
-    .string({ required_error: 'Password wajib diisi.' })
-    .min(8, 'Password minimal 8 karakter.')
+    .string({ required_error: 'Kata sandi wajib diisi' })
+    .min(8, 'Kata sandi minimal 8 karakter')
     .max(100),
   province: z.string().trim().min(2).max(100).optional().default('DKI Jakarta'),
   city: z.string().trim().min(2).max(100).optional().default('Jakarta Selatan'),
@@ -26,12 +26,12 @@ export const createNazhirSchema = z.object({
 
 export const updateUserRoleSchema = z.object({
   role: z.enum(['WAKIF', 'NAZHIR'], {
-    errorMap: () => ({ message: 'Role target hanya diperbolehkan WAKIF atau NAZHIR.' }),
+    errorMap: () => ({ message: 'Peran yang dipilih hanya diperbolehkan Wakif atau Nazhir' }),
   }),
 });
 
 export const updateUserStatusSchema = z.object({
-  is_active: z.boolean({ required_error: 'Status aktif (is_active) wajib berupa boolean.' }),
+  is_active: z.boolean({ required_error: 'Status aktif akun wajib berupa nilai benar atau salah' }),
 });
 
 export const adminDonationQuerySchema = z.object({

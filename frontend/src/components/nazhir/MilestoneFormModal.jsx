@@ -55,13 +55,13 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
     >
       <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
         <h2 id="milestone-modal-title" className="text-base font-bold text-ink">
-          Publikasikan Progres Aset (Milestone)
+          Bagikan Perkembangan Aset
         </h2>
         <button
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label="Tutup form milestone"
+          aria-label="Tutup formulir perkembangan aset"
           className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
@@ -86,7 +86,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
 
           <div className="space-y-1.5">
             <label htmlFor="ms-phase" className="block text-sm font-semibold text-ink">
-              Fase Siklus Hidup Aset
+              Tahap Perkembangan Aset
             </label>
             <select
               id="ms-phase"
@@ -94,9 +94,9 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               onChange={(e) => setPhase(e.target.value)}
               className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             >
-              <option value="PENGADAAN">Pengadaan / Konstruksi Fisik</option>
-              <option value="AKTIF">Aset Aktif Beroperasi</option>
-              <option value="PEMELIHARAAN">Laporan Pemeliharaan / Manfaat Berkala</option>
+              <option value="PENGADAAN">Tahap Pengadaan / Pembangunan</option>
+              <option value="AKTIF">Aset Beroperasi</option>
+              <option value="PEMELIHARAAN">Perawatan &amp; Pemanfaatan Berkala</option>
             </select>
           </div>
 
@@ -125,14 +125,14 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Jelaskan progres fisik, lokasi, dan manfaat yang mulai dirasakan penerima manfaat"
+              placeholder="Ceritakan kondisi fisik aset di lapangan dan manfaat yang mulai dirasakan warga"
               className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="ms-photo" className="block text-sm font-semibold text-ink">
-              Foto Dokumentasi Lapangan (JPG/PNG/WEBP ≤ 3 MB)
+              Foto Dokumentasi Lapangan (Opsional — JPG, PNG, WEBP, maks. 3 MB)
             </label>
             <input
               id="ms-photo"
@@ -158,7 +158,7 @@ export function MilestoneFormModal({ isOpen, onClose, campaign, onSubmit, submit
             disabled={submitting}
             className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
           >
-            {submitting ? 'Mempublikasikan...' : 'Publikasikan Milestone'}
+            {submitting ? 'Menerbitkan...' : 'Terbitkan Laporan'}
           </button>
         </div>
       </form>

@@ -101,7 +101,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
       return;
     }
     if (selected.size > MAX_BYTES) {
-      setLocalError('Ukuran file maksimal 3 MB');
+      setLocalError('Ukuran gambar maksimal 3 MB');
       return;
     }
     setFile(selected);
@@ -114,7 +114,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     const hasLat = form.latitude.trim() !== '';
     const hasLng = form.longitude.trim() !== '';
     if (hasLat !== hasLng) {
-      setLocalError('Titik peta belum lengkap, silakan tandai ulang lokasi pada peta');
+      setLocalError('Titik lokasi pada peta belum lengkap. Silakan tandai ulang lokasinya');
       return;
     }
 
@@ -182,13 +182,13 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
     >
       <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
         <h2 id="campaign-modal-title" className="text-base font-bold text-ink">
-          {initialData ? 'Edit Program Wakaf' : 'Buat Program Wakaf Baru'}
+          {initialData ? 'Ubah Program Wakaf' : 'Buat Program Wakaf Baru'}
         </h2>
         <button
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label="Tutup form kampanye"
+          aria-label="Tutup formulir program wakaf"
           className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
@@ -272,7 +272,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-ink">
-                  Opsi Paket Aset Wakaf (1 s.d. 4 Paket)
+                  Pilihan Paket Wakaf (1 s.d. 4 Paket)
                 </p>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   Wakif dapat memilih paket di bawah atau berwakaf nominal bebas mulai Rp 10.000
@@ -382,7 +382,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
 
           <div className="space-y-1.5">
             <label htmlFor="camp-contact" className="block text-sm font-semibold text-ink">
-              Kontak Resmi &amp; Kanal Keberatan Nazhir
+              Kontak Resmi &amp; Pengaduan Nazhir
             </label>
             <input
               id="camp-contact"
@@ -418,7 +418,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
 
             <div className="space-y-1.5 pt-1">
               <label htmlFor="camp-location" className="block text-xs font-semibold text-ink-secondary">
-                Alamat / Nama Lokasi (Terisi otomatis dari peta dan dapat diedit)
+                Alamat / Nama Lokasi (otomatis terisi dari peta dan dapat disesuaikan)
               </label>
               <input
                 id="camp-location"
@@ -434,7 +434,7 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
 
           <div className="space-y-1.5">
             <label htmlFor="camp-banner" className="block text-sm font-semibold text-ink">
-              Upload Foto Banner (JPG/PNG/WEBP, maks. 3 MB)
+              Unggah Foto Sampul Program (JPG, PNG, WEBP, maks. 3 MB)
             </label>
             <input
               id="camp-banner"

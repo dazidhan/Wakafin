@@ -30,7 +30,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
 
     if (isUnderTarget && closureNote.trim().length < 15) {
       setLocalError(
-        'Menutup kampanye sebelum 100% wajib mengisi Catatan Penyesuaian Aset minimal 15 karakter'
+        'Jika dana belum mencapai 100%, Anda wajib mengisi Catatan Penyesuaian Aset minimal 15 karakter'
       );
       return;
     }
@@ -103,7 +103,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
                   : 'border-border bg-surface text-ink-secondary'
               }`}
             >
-              Tutup Kampanye
+              Tutup Program
             </button>
           </div>
 
@@ -132,7 +132,7 @@ export function DeadlineActionModal({ isOpen, onClose, campaign, onSubmit, submi
                 required={isUnderTarget}
                 value={closureNote}
                 onChange={(e) => setClosureNote(e.target.value)}
-                placeholder="Jelaskan penyesuaian spesifikasi aset sesuai dana terkumpul atau pengalihan ke aset sejenis sesuai kaidah wakaf — catatan ini tampil terbuka di Timeline Audit"
+                placeholder="Jelaskan penyesuaian pengadaan aset sesuai dana terkumpul atau pengalihan ke program sejenis. Catatan ini akan tampil terbuka di halaman program"
                 className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
             </div>

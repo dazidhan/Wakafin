@@ -8,7 +8,6 @@ import {
   Crosshair,
   Info,
   MapPin,
-  MapTrifold,
   SealCheck,
 } from '@phosphor-icons/react';
 import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
@@ -55,7 +54,7 @@ function buildPopupHtml(campaign) {
         <span style="font-size:11px;font-weight:700;color:${pinColor};">${escapeHtml(statusLabel)}</span>
       </div>
       <div style="font-size:13px;font-weight:800;line-height:1.3;margin-bottom:4px;">${safeTitle}</div>
-      <div style="font-size:11px;color:#047857;font-weight:600;margin-bottom:2px;">Nazhir: ${safeNazhir}</div>
+      <div style="font-size:11px;color:#166534;font-weight:600;margin-bottom:2px;">Nazhir: ${safeNazhir}</div>
       <div style="font-size:11px;color:#57534E;margin-bottom:8px;">${safeLocation}</div>
       <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;">
         <span style="color:#9A6B16;">${escapeHtml(formatRupiah(campaign.collected_amount))}</span>
@@ -245,14 +244,10 @@ export function ProjectMapPage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       {/* Header & Filter */}
-      <section className="rounded-2xl border border-border bg-surface-subtle p-6">
+      <section className="rounded-2xl bg-surface-subtle p-6 ring-1 ring-border/60">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-border bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
-              <MapTrifold size={14} weight="bold" aria-hidden="true" />
-              Sebaran Aset Nusantara
-            </span>
-            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Peta Sebaran Program Wakaf
             </h1>
             <p className="mt-1.5 text-sm text-ink-secondary">
@@ -264,7 +259,7 @@ export function ProjectMapPage() {
           <button
             type="button"
             onClick={handleResetIndonesia}
-            className="inline-flex min-h-11 items-center gap-2 self-start rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted/60 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-surface px-4 text-xs font-semibold text-ink ring-1 ring-border/80 hover:bg-surface-muted/60 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Crosshair size={16} className="text-brand" aria-hidden="true" />
             Lihat Seluruh Indonesia
@@ -272,7 +267,7 @@ export function ProjectMapPage() {
         </div>
 
         {/* Filter Status & Legenda Warna Pin */}
-        <div className="mt-5 flex flex-col gap-4 border-t border-border pt-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-5 flex flex-col gap-4 border-t border-border/70 pt-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter status peta program">
             {MAP_FILTERS.map((filter) => {
               const active = activeStatus === filter.key;
@@ -283,10 +278,10 @@ export function ProjectMapPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveStatus(filter.key)}
-                  className={`min-h-10 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-10 rounded-full px-4 text-xs font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-brand text-white'
-                      : 'border border-border bg-surface text-ink-secondary hover:text-ink'
+                      ? 'bg-brand text-white shadow-xs'
+                      : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
                   }`}
                 >
                   {filter.label}
@@ -321,7 +316,7 @@ export function ProjectMapPage() {
 
       {/* Map + Interactive Location List */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="isolate overflow-hidden rounded-2xl border border-border bg-surface-subtle lg:col-span-8">
+        <div className="isolate overflow-hidden rounded-2xl bg-surface-subtle ring-1 ring-border/60 shadow-[var(--shadow-soft)] lg:col-span-8">
           <div
             ref={mapContainerRef}
             className="wakafin-osm-map h-[420px] w-full sm:h-[520px]"
@@ -329,10 +324,10 @@ export function ProjectMapPage() {
           />
         </div>
 
-        <aside className="rounded-2xl border border-border bg-surface p-5 lg:col-span-4">
-          <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
+        <aside className="rounded-2xl bg-surface p-5 ring-1 ring-border/60 shadow-[var(--shadow-soft)] lg:col-span-4">
+          <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-3.5">
             <h2 className="text-base font-bold text-ink">Daftar Lokasi Program</h2>
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand tabular-nums border border-brand-border">
+            <span className="text-xs font-semibold text-brand tabular-nums">
               {mappableCampaigns.length} titik
             </span>
           </div>
@@ -344,11 +339,11 @@ export function ProjectMapPage() {
               <div className="h-24 animate-pulse rounded-xl bg-surface-muted" />
             </div>
           ) : mappableCampaigns.length === 0 ? (
-            <div className="mt-5 rounded-xl border border-dashed border-border bg-surface-subtle p-6 text-center text-xs text-ink-muted">
+            <div className="mt-5 rounded-xl bg-surface-subtle p-6 text-center text-xs text-ink-muted">
               Belum ada lokasi program dengan status ini
             </div>
           ) : (
-            <ul className="mt-4 max-h-[440px] space-y-3 overflow-y-auto pr-1">
+            <ul className="mt-2 max-h-[456px] divide-y divide-border/60 overflow-y-auto pr-1">
               {mappableCampaigns.map((item) => {
                 const statusInfo = STATUS_META[item.status] || STATUS_META.PENGGALANGAN;
                 const persen = hitungPersen(item.collected_amount, item.target_amount);
@@ -361,10 +356,8 @@ export function ProjectMapPage() {
                       if (el) cardRefs.current.set(item.id, el);
                       else cardRefs.current.delete(item.id);
                     }}
-                    className={`rounded-xl border p-3.5 transition-colors ${
-                      isSelected
-                        ? 'border-brand bg-brand-soft/60'
-                        : 'border-border bg-surface-subtle hover:border-brand-border'
+                    className={`py-4 px-2.5 transition-colors first:pt-3 ${
+                      isSelected ? 'rounded-xl bg-brand-soft/60' : 'hover:bg-surface-subtle/70'
                     }`}
                   >
                     <button
@@ -378,7 +371,7 @@ export function ProjectMapPage() {
                         >
                           {statusInfo.label}
                         </span>
-                        <span className="text-xs font-bold text-brand tabular-nums">
+                        <span className="font-display text-xs font-bold text-brand tabular-nums">
                           {persen}%
                         </span>
                       </div>
@@ -419,10 +412,10 @@ export function ProjectMapPage() {
                       </p>
                     </button>
 
-                    <div className="mt-3 flex items-center gap-2 border-t border-border/80 pt-2.5">
+                    <div className="mt-3 flex items-center gap-2 pt-1">
                       <Link
                         to={`/campaigns/${item.slug}`}
-                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
+                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
                       >
                         Lihat Program
                         <ArrowRight size={14} weight="bold" aria-hidden="true" />
@@ -433,7 +426,7 @@ export function ProjectMapPage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Buka titik lokasi di Google Maps"
-                          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-ink hover:border-brand-border hover:text-brand transition-colors"
+                          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold text-ink hover:border-brand-border hover:text-brand transition-colors"
                         >
                           <span>Google Maps</span>
                           <ArrowSquareOut size={14} aria-hidden="true" />

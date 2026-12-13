@@ -63,7 +63,7 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label="Tutup form pengeluaran"
+          aria-label="Tutup formulir pengeluaran"
           className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
@@ -111,14 +111,14 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Contoh: Pembelian 20 sak semen dan pipa PVC 4 inch dari TB Sejahtera"
+              placeholder="Contoh: Pembelian 20 sak semen dan pipa PVC 4 inci dari TB Sejahtera"
               className="w-full rounded-md border border-border px-3.5 py-2.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="exp-receipt" className="block text-sm font-semibold text-ink">
-              Foto Nota / Kuitansi (Wajib, JPG/PNG/WEBP ≤ 3 MB)
+              Foto Nota / Kuitansi (Wajib — JPG, PNG, WEBP, maks. 3 MB)
             </label>
             <input
               id="exp-receipt"

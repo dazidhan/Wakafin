@@ -76,7 +76,7 @@ export function DisbursementRequestModal({
     }
     if (numAmount > availableEscrow) {
       setLocalError(
-        `Nominal pencairan (${formatRupiah(numAmount)}) melebihi saldo Escrow tersedia (${formatRupiah(availableEscrow)})`
+        `Nominal pencairan (${formatRupiah(numAmount)}) melebihi dana siap cair yang tersedia (${formatRupiah(availableEscrow)})`
       );
       return;
     }
@@ -120,7 +120,7 @@ export function DisbursementRequestModal({
         <div className="flex items-center gap-2">
           <Bank size={20} weight="bold" className="text-brand" aria-hidden="true" />
           <h2 id="disbursement-modal-title" className="text-base font-bold text-ink">
-            Ajukan Pencairan Dana Escrow
+            Ajukan Pencairan Dana
           </h2>
         </div>
         <button
@@ -143,13 +143,13 @@ export function DisbursementRequestModal({
             ) : (
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                  <p className="text-ink-muted">Saldo Escrow Tersedia</p>
+                  <p className="text-ink-muted">Dana Siap Cair</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-brand tabular-nums">
                     {formatRupiah(availableEscrow)}
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                  <p className="text-ink-muted">Sudah Dicairkan / Pending</p>
+                  <p className="text-ink-muted">Dicairkan / Menunggu</p>
                   <p className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
                     {formatRupiah(
                       Number(escrowSummary?.total_disbursed || 0) +
@@ -173,8 +173,8 @@ export function DisbursementRequestModal({
 
           {!loadingEscrow && availableEscrow < 10000 ? (
             <div className="rounded-lg border border-amber-200 bg-status-amber-bg/60 p-4 text-xs text-status-amber-text">
-              Saldo Escrow tersedia pada program ini saat ini kurang dari Rp 10.000 atau seluruh
-              dana terkumpul sedang dalam antrean pencairan
+              Dana siap cair pada program ini kurang dari Rp 10.000, atau seluruh dana terkumpul
+              sedang dalam antrean pencairan
             </div>
           ) : (
             <>
@@ -208,7 +208,7 @@ export function DisbursementRequestModal({
 
               <div className="space-y-1.5">
                 <label htmlFor="disb-purpose" className="block text-sm font-semibold text-ink">
-                  Rencana Penggunaan Dana / RAB Pengadaan
+                  Rencana Penggunaan Dana (RAB)
                 </label>
                 <textarea
                   id="disb-purpose"
@@ -237,8 +237,8 @@ export function DisbursementRequestModal({
 
                 {!showCustomBank ? (
                   <p className="text-xs leading-relaxed text-ink-secondary">
-                    Dana akan otomatis ditransfer ke <strong>rekening resmi lembaga Nazhir</strong>{' '}
-                    yang telah diverifikasi saat pendaftaran lembaga
+                    Dana akan ditransfer ke <strong>rekening resmi lembaga</strong> yang telah
+                    terdaftar setelah pengajuan disetujui Tim Wakafin
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

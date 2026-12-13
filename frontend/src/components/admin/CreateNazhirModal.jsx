@@ -1,20 +1,7 @@
 import { useState } from 'react';
 import { X, WarningCircle, UserPlus } from '@phosphor-icons/react';
 import { ModalShell } from '../common/ModalShell.jsx';
-
-const PROVINCES = [
-  'DKI Jakarta',
-  'Jawa Barat',
-  'Banten',
-  'Jawa Tengah',
-  'DI Yogyakarta',
-  'Jawa Timur',
-  'Sumatera Utara',
-  'Sumatera Barat',
-  'Kalimantan Selatan',
-  'Sulawesi Selatan',
-  'Lainnya',
-];
+import { INDONESIA_PROVINCES } from '../../utils/provinces.js';
 
 export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error }) {
   const [form, setForm] = useState({
@@ -32,7 +19,7 @@ export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error
     e.preventDefault();
     setLocalError('');
     if (form.password.length < 8) {
-      setLocalError('Password minimal 8 karakter');
+      setLocalError('Kata sandi minimal 8 karakter');
       return;
     }
     const ok = await onSubmit(form);
@@ -61,14 +48,14 @@ export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error
         <div className="flex items-center gap-2">
           <UserPlus size={20} weight="bold" className="text-brand" aria-hidden="true" />
           <h2 id="create-nazhir-title" className="text-base font-bold text-ink">
-            Tambah Akun Pengelola Nazhir
+            Tambah Akun Nazhir
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
           disabled={submitting}
-          aria-label="Tutup form tambah Nazhir"
+          aria-label="Tutup formulir tambah Nazhir"
           className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
         >
           <X size={20} />
@@ -89,7 +76,7 @@ export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error
 
           <div className="space-y-1.5">
             <label htmlFor="nazhir-name" className="block text-sm font-semibold text-ink">
-              Nama Lembaga / Pengelola Nazhir
+              Nama Lembaga / Nazhir
             </label>
             <input
               id="nazhir-name"
@@ -112,14 +99,14 @@ export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="dkm.alhidayah@wakafin.id"
+              placeholder="Contoh: dkm.alhidayah@email.com"
               className="min-h-11 w-full rounded-md border border-border px-3.5 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
             />
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="nazhir-pass" className="block text-sm font-semibold text-ink">
-              Password Awal
+              Kata Sandi Awal
             </label>
             <input
               id="nazhir-pass"
@@ -144,7 +131,7 @@ export function CreateNazhirModal({ isOpen, onClose, onSubmit, submitting, error
                 onChange={(e) => setForm({ ...form, province: e.target.value })}
                 className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               >
-                {PROVINCES.map((prov) => (
+                {INDONESIA_PROVINCES.map((prov) => (
                   <option key={prov} value={prov}>
                     {prov}
                   </option>
