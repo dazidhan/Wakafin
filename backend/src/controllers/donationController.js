@@ -21,8 +21,22 @@ export function createDonationController(donationService) {
 
     async checkStatus(req, res) {
       const result = await donationService.checkDonationStatus(req.params.order_id, req.user);
+      const message = result.awaiting_payment_selection
+        ? 'Pembayaran belum dipilih di jendela Midtrans. Klik Lanjutkan Bayar untuk menyelesaikan pembayaran'
+        : 'Status pembayaran berhasil diperbarui';
       return sendSuccess(res, {
-        message: 'Status pembayaran berhasil diperbarui.',
+        message,
+        data: result,
+      });
+    },
+
+    async cancel(req, res) {
+      const result = await donationService.cancelDonation(req.params.order_id, req.user);
+      const message = result.settled_instead_of_cancel
+        ? 'Pembayaran Anda ternyata sudah terverifikasi lunas sehingga transaksi diselesaikan dan sertifikat diterbitkan'
+        : 'Transaksi wakaf berhasil dibatalkan';
+      return sendSuccess(res, {
+        message,
         data: result,
       });
     },

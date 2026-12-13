@@ -11,10 +11,38 @@ import {
 import { MIN_WAKAF_AMOUNT, formatRupiahID } from '../utils/wakafFormat.js';
 import { formatNazhirIdentity, normalizeUnitPackages } from './campaignService.js';
 
+const SNAP_SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam (masa berlaku standar Snap Token Midtrans)
+
 function generateOrderId() {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const rand = crypto.randomBytes(4).toString('hex').toUpperCase();
   return `WKF-${datePart}-${rand}`;
+}
+
+function isDemoSnapToken(snapToken) {
+  return typeof snapToken === 'string' && snapToken.startsWith('demo-snap-');
+}
+
+function isSnapSessionExpired(donation, nowMs = Date.now()) {
+  const token = donation?.snapToken ?? donation?.snap_token ?? null;
+  if (!token || isDemoSnapToken(token)) return true;
+  const createdRaw = donation?.createdAt ?? donation?.created_at;
+  if (!createdRaw) return false;
+  const createdMs = new Date(createdRaw).getTime();
+  if (!Number.isFinite(createdMs)) return false;
+  return nowMs - createdMs > SNAP_SESSION_TTL_MS;
+}
+
+function formatCertificateBrief(cert) {
+  if (!cert) return null;
+  return {
+    certificate_code: cert.certificateCode ?? cert.certificate_code,
+    wakif_name: cert.wakifName ?? cert.wakif_name,
+    amount: Number(cert.amount),
+    package_qty:
+      cert.packageQty !== undefined ? cert.packageQty : (cert.package_qty ?? null),
+    package_label: cert.packageLabel ?? cert.package_label ?? null,
+  };
 }
 
 export function formatDonationDTO(d) {
@@ -306,24 +334,60 @@ export function createDonationService({
           order_id: orderId,
           payment_status: 'SETTLEMENT',
           already_settled: true,
-          certificate: donation.certificate
-            ? {
-                certificate_code:
-                  donation.certificate.certificateCode ?? donation.certificate.certificate_code,
-                wakif_name: donation.certificate.wakifName ?? donation.certificate.wakif_name,
-                amount: Number(donation.certificate.amount),
-                package_qty:
-                  donation.certificate.packageQty !== undefined
-                    ? donation.certificate.packageQty
-                    : (donation.certificate.package_qty ?? null),
-                package_label:
-                  donation.certificate.packageLabel ?? donation.certificate.package_label ?? null,
-              }
-            : null,
+          certificate: formatCertificateBrief(donation.certificate),
+        };
+      }
+
+      if (donation.paymentStatus === 'EXPIRED' || donation.paymentStatus === 'FAILED') {
+        return {
+          order_id: orderId,
+          payment_status: donation.paymentStatus,
+          already_settled: false,
+          campaign_status: null,
+          certificate: null,
+        };
+      }
+
+      // Order simulasi seed (demo-snap-*) tidak pernah dikirim ke Midtrans — tandai EXPIRED secara atomik
+      if (isDemoSnapToken(donation.snapToken)) {
+        const expiredResult = await donationRepository.runSettlementTransaction({
+          orderId,
+          targetStatus: 'EXPIRED',
+        });
+        return {
+          order_id: orderId,
+          payment_status: expiredResult.paymentStatus,
+          already_settled: false,
+          campaign_status: null,
+          certificate: null,
         };
       }
 
       const statusPayload = await midtransClient.fetchTransactionStatus(orderId);
+      if (statusPayload?.not_found || String(statusPayload?.status_code) === '404') {
+        if (isSnapSessionExpired(donation)) {
+          const expiredResult = await donationRepository.runSettlementTransaction({
+            orderId,
+            targetStatus: 'EXPIRED',
+          });
+          return {
+            order_id: orderId,
+            payment_status: expiredResult.paymentStatus,
+            already_settled: false,
+            campaign_status: null,
+            certificate: null,
+          };
+        }
+        return {
+          order_id: orderId,
+          payment_status: 'PENDING',
+          already_settled: false,
+          campaign_status: null,
+          certificate: null,
+          awaiting_payment_selection: true,
+        };
+      }
+
       const targetStatus = mapMidtransStatus(
         statusPayload.transaction_status,
         statusPayload.fraud_status
@@ -339,20 +403,88 @@ export function createDonationService({
         payment_status: result.paymentStatus,
         already_settled: result.alreadySettled,
         campaign_status: result.campaignStatus ?? null,
-        certificate: result.certificate
-          ? {
-              certificate_code:
-                result.certificate.certificateCode ?? result.certificate.certificate_code,
-              wakif_name: result.certificate.wakifName ?? result.certificate.wakif_name,
-              amount: Number(result.certificate.amount),
-              package_qty:
-                result.certificate.packageQty !== undefined
-                  ? result.certificate.packageQty
-                  : (result.certificate.package_qty ?? null),
-              package_label:
-                result.certificate.packageLabel ?? result.certificate.package_label ?? null,
-            }
-          : null,
+        certificate: formatCertificateBrief(result.certificate),
+      };
+    },
+
+    async cancelDonation(orderId, actor) {
+      const donation = await donationRepository.findByOrderId(orderId);
+      if (!donation) {
+        throw new AppError(404, 'DONATION_NOT_FOUND', 'Transaksi wakaf tidak ditemukan');
+      }
+
+      // Object-level authorization: hanya pemilik transaksi atau Admin Pusat (SUPER_ADMIN)
+      if (actor?.role !== 'SUPER_ADMIN' && donation.userId !== actor?.id) {
+        throw new AppError(
+          403,
+          'FORBIDDEN_RESOURCE',
+          'Anda tidak memiliki izin untuk membatalkan transaksi ini'
+        );
+      }
+
+      // Garis merah akuntansi & syariah: transaksi lunas tidak dapat dibatalkan
+      if (donation.paymentStatus === 'SETTLEMENT') {
+        throw new AppError(
+          409,
+          'CANNOT_CANCEL_SETTLED',
+          'Transaksi wakaf yang sudah terverifikasi lunas tidak dapat dibatalkan'
+        );
+      }
+
+      if (donation.paymentStatus === 'FAILED' || donation.paymentStatus === 'EXPIRED') {
+        return {
+          order_id: orderId,
+          payment_status: donation.paymentStatus,
+          already_settled: false,
+          cancelled: donation.paymentStatus === 'FAILED',
+          campaign_status: null,
+          certificate: null,
+        };
+      }
+
+      // Proteksi anti-race-condition untuk transaksi non-demo:
+      // Cek status aktual di Midtrans terlebih dahulu agar dana yang terlanjur dibayar tidak hilang.
+      if (!isDemoSnapToken(donation.snapToken)) {
+        const statusPayload = await midtransClient.fetchTransactionStatus(orderId);
+        if (!statusPayload?.not_found && String(statusPayload?.status_code) !== '404') {
+          const remoteStatus = mapMidtransStatus(
+            statusPayload.transaction_status,
+            statusPayload.fraud_status
+          );
+          if (remoteStatus === 'SETTLEMENT') {
+            const settledResult = await donationRepository.runSettlementTransaction({
+              orderId,
+              targetStatus: 'SETTLEMENT',
+            });
+            return {
+              order_id: orderId,
+              payment_status: settledResult.paymentStatus,
+              already_settled: settledResult.alreadySettled,
+              settled_instead_of_cancel: true,
+              cancelled: false,
+              campaign_status: settledResult.campaignStatus ?? null,
+              certificate: formatCertificateBrief(settledResult.certificate),
+            };
+          }
+
+          if (remoteStatus === 'PENDING' && typeof midtransClient.cancelTransaction === 'function') {
+            await midtransClient.cancelTransaction(orderId);
+          }
+        }
+      }
+
+      const result = await donationRepository.runSettlementTransaction({
+        orderId,
+        targetStatus: 'FAILED',
+      });
+
+      return {
+        order_id: orderId,
+        payment_status: result.paymentStatus,
+        already_settled: false,
+        cancelled: true,
+        campaign_status: null,
+        certificate: null,
       };
     },
   };

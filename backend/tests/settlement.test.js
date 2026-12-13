@@ -16,11 +16,15 @@ describe('Sprint 2 Fase 2C — ACID Settlement, Idempotency (T4), Auto-Lock (T5)
   let wakifBToken;
   let campaign;
   let midtransMockStatus;
+  let midtransStatusResponseOverride;
+  let midtransCancelCalls;
 
   beforeEach(async () => {
     repos = createInMemoryRepositories();
     await repos.seedDefaultActors();
     midtransMockStatus = 'settlement';
+    midtransStatusResponseOverride = null;
+    midtransCancelCalls = [];
 
     campaign = await repos.campaignRepository.create({
       title: 'Wakaf Sumur Bor',
@@ -44,7 +48,12 @@ describe('Sprint 2 Fase 2C — ACID Settlement, Idempotency (T4), Auto-Lock (T5)
       userRepository: repos.userRepository,
       midtransClient: {
         createSnapToken: async ({ orderId }) => ({ token: `snap-${orderId}` }),
-        fetchTransactionStatus: async () => ({ transaction_status: midtransMockStatus }),
+        fetchTransactionStatus: async () =>
+          midtransStatusResponseOverride ?? { transaction_status: midtransMockStatus },
+        cancelTransaction: async (orderId) => {
+          midtransCancelCalls.push(orderId);
+          return { cancelled: true };
+        },
       },
       midtransServerKey: TEST_SERVER_KEY,
     });
@@ -246,5 +255,119 @@ describe('Sprint 2 Fase 2C — ACID Settlement, Idempotency (T4), Auto-Lock (T5)
 
     expect(repos.stores.certificates.size).toBe(0);
     expect(repos.stores.ledgerEntries.size).toBe(0);
+  });
+
+  it('WD-1 Cancel Pending: Owner Wakif can cancel PENDING donation, calls Midtrans cancel, and marks FAILED', async () => {
+    midtransMockStatus = 'pending';
+    const checkout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, package_qty: 1, ikrar_accepted: true });
+
+    const orderId = checkout.body.data.order_id;
+    const cancelRes = await request(app)
+      .post(`/api/donations/${orderId}/cancel`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body.data.payment_status).toBe('FAILED');
+    expect(cancelRes.body.data.cancelled).toBe(true);
+    expect(midtransCancelCalls).toContain(orderId);
+    expect(repos.stores.certificates.size).toBe(0);
+    expect(repos.stores.ledgerEntries.size).toBe(0);
+  });
+
+  it('WD-1 Cancel Anti-IDOR: Wakif B receives 403 when attempting to cancel Wakif A order_id', async () => {
+    midtransMockStatus = 'pending';
+    const checkout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, package_qty: 1, ikrar_accepted: true });
+
+    const forbidden = await request(app)
+      .post(`/api/donations/${checkout.body.data.order_id}/cancel`)
+      .set('Authorization', `Bearer ${wakifBToken}`);
+
+    expect(forbidden.status).toBe(403);
+    expect(forbidden.body.error.code).toBe('FORBIDDEN_RESOURCE');
+  });
+
+  it('WD-1 Cancel Safety: Rejects already SETTLEMENT with 409 and settles instead of canceling when Midtrans reports settlement', async () => {
+    // 1. Race condition: local still PENDING, but Midtrans already settled
+    midtransMockStatus = 'settlement';
+    const checkout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, package_qty: 1, ikrar_accepted: true });
+
+    const orderId = checkout.body.data.order_id;
+    const raceCancel = await request(app)
+      .post(`/api/donations/${orderId}/cancel`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(raceCancel.status).toBe(200);
+    expect(raceCancel.body.data.payment_status).toBe('SETTLEMENT');
+    expect(raceCancel.body.data.settled_instead_of_cancel).toBe(true);
+    expect(raceCancel.body.data.certificate?.certificate_code).toBeTruthy();
+    expect(midtransCancelCalls).toHaveLength(0);
+
+    // 2. Subsequent cancel on now-SETTLEMENT donation -> 409 CANNOT_CANCEL_SETTLED
+    const blocked = await request(app)
+      .post(`/api/donations/${orderId}/cancel`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(blocked.status).toBe(409);
+    expect(blocked.body.error.code).toBe('CANNOT_CANCEL_SETTLED');
+  });
+
+  it('WD-1 Smart Check-Status: Marks >24h or demo-snap not_found orders as EXPIRED while keeping fresh <24h not_found as PENDING', async () => {
+    midtransStatusResponseOverride = { not_found: true, status_code: '404' };
+
+    // 1. Fresh (<24h) order where Wakif hasn't picked payment method in Snap yet -> stays PENDING
+    const freshCheckout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, package_qty: 1, ikrar_accepted: true });
+
+    const freshOrderId = freshCheckout.body.data.order_id;
+    const freshCheck = await request(app)
+      .post(`/api/donations/${freshOrderId}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(freshCheck.status).toBe(200);
+    expect(freshCheck.body.data.payment_status).toBe('PENDING');
+    expect(freshCheck.body.data.awaiting_payment_selection).toBe(true);
+
+    // 2. Simulate >24h old order -> auto-marks EXPIRED
+    const storedFresh = Array.from(repos.stores.donations.values()).find(
+      (d) => d.orderId === freshOrderId
+    );
+    storedFresh.createdAt = new Date(Date.now() - 25 * 60 * 60 * 1000);
+
+    const expiredCheck = await request(app)
+      .post(`/api/donations/${freshOrderId}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(expiredCheck.status).toBe(200);
+    expect(expiredCheck.body.data.payment_status).toBe('EXPIRED');
+
+    // 3. Seed demo-snap-* order -> immediately auto-marks EXPIRED without failing
+    const demoCheckout = await request(app)
+      .post('/api/donations/checkout')
+      .set('Authorization', `Bearer ${wakifAToken}`)
+      .send({ campaign_id: campaign.id, package_qty: 1, ikrar_accepted: true });
+
+    const demoOrderId = demoCheckout.body.data.order_id;
+    const storedDemo = Array.from(repos.stores.donations.values()).find(
+      (d) => d.orderId === demoOrderId
+    );
+    storedDemo.snapToken = 'demo-snap-pend02';
+
+    const demoCheck = await request(app)
+      .post(`/api/donations/${demoOrderId}/check-status`)
+      .set('Authorization', `Bearer ${wakifAToken}`);
+
+    expect(demoCheck.status).toBe(200);
+    expect(demoCheck.body.data.payment_status).toBe('EXPIRED');
   });
 });

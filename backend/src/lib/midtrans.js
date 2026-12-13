@@ -131,6 +131,10 @@ export const defaultMidtransClient = {
       },
     });
 
+    if (response.status === 404) {
+      return { not_found: true, status_code: '404' };
+    }
+
     if (!response.ok) {
       throw new AppError(
         502,
@@ -139,6 +143,29 @@ export const defaultMidtransClient = {
       );
     }
 
-    return response.json();
+    const data = await response.json();
+    if (String(data?.status_code) === '404') {
+      return { ...data, not_found: true };
+    }
+
+    return data;
+  },
+
+  async cancelTransaction(orderId) {
+    try {
+      const response = await fetch(`${getCoreBaseUrl()}/${encodeURIComponent(orderId)}/cancel`, {
+        method: 'POST',
+        headers: {
+          Authorization: buildAuthHeader(),
+          Accept: 'application/json',
+        },
+      });
+      if (response.ok) {
+        return { cancelled: true };
+      }
+      return { cancelled: false, status: response.status };
+    } catch {
+      return { cancelled: false };
+    }
   },
 };

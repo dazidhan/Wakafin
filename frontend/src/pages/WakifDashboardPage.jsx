@@ -12,13 +12,22 @@ import {
   CreditCard,
   ShieldCheck,
   ArrowRight,
+  ArrowUpRight,
+  SealCheck,
+  XCircle,
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { fetchMyDonations, checkDonationStatus } from '../services/donationApi.js';
+import {
+  fetchMyDonations,
+  checkDonationStatus,
+  cancelDonation,
+} from '../services/donationApi.js';
 import { extractErrorMessage } from '../services/api.js';
 import { formatDateID, formatRupiah, PAYMENT_STATUS_META } from '../utils/formatters.js';
 import { formatWakafPortion } from '../utils/calculator.js';
+import { evaluatePendingPayment } from '../utils/paymentSession.js';
 import { openMidtransSnap } from '../utils/midtransSnap.js';
+import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
 
 const ProfileSettingsModal = lazy(() =>
   import('../components/profile/ProfileSettingsModal.jsx').then((m) => ({
@@ -32,6 +41,8 @@ export function WakifDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [checkingOrderId, setCheckingOrderId] = useState(null);
   const [resumingOrderId, setResumingOrderId] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [canceling, setCanceling] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
@@ -59,11 +70,13 @@ export function WakifDashboardPage() {
       const statusLabel = PAYMENT_STATUS_META[res.payment_status]?.label || res.payment_status;
       setFeedback({
         type: 'success',
-        text: `Status transaksi ${orderId}: ${statusLabel}${
-          res.certificate?.certificate_code
-            ? ` — Sertifikat ${res.certificate.certificate_code} telah terbit`
-            : ''
-        }`,
+        text: res.awaiting_payment_selection
+          ? res.message
+          : `Status transaksi ${orderId}: ${statusLabel}${
+              res.certificate?.certificate_code
+                ? ` — Sertifikat ${res.certificate.certificate_code} telah terbit`
+                : ''
+            }`,
       });
       await loadDonations();
     } catch (err) {
@@ -73,6 +86,33 @@ export function WakifDashboardPage() {
       });
     } finally {
       setCheckingOrderId(null);
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget) return;
+    setCanceling(true);
+    setFeedback(null);
+    try {
+      const res = await cancelDonation(cancelTarget.order_id);
+      setFeedback({
+        type: 'success',
+        text:
+          res.message ||
+          (res.settled_instead_of_cancel
+            ? `Pembayaran ${cancelTarget.order_id} ternyata sudah terverifikasi lunas dan sertifikat telah terbit`
+            : `Transaksi ${cancelTarget.order_id} berhasil dibatalkan`),
+      });
+      setCancelTarget(null);
+      await loadDonations();
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: extractErrorMessage(err, 'Gagal membatalkan transaksi. Silakan coba lagi'),
+      });
+      setCancelTarget(null);
+    } finally {
+      setCanceling(false);
     }
   };
 
@@ -233,88 +273,165 @@ export function WakifDashboardPage() {
           </div>
         ) : (
           <div className="mt-5 divide-y divide-border/60">
-            {summary.donations.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-ink-muted">
-                      {item.order_id}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        (PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING)
-                          .badgeClass
-                      }`}
-                    >
-                      {(PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING).label}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-semibold text-ink">
-                    {item.campaign_title || 'Program Wakaf'}
-                  </p>
-                  <p className="text-xs text-ink-secondary">
-                    {formatWakafPortion({
-                      amount: item.amount,
-                      packageQty: item.package_qty,
-                      unitPrice: item.unit_price,
-                      unitName: item.unit_name,
-                      compact: true,
-                    })}{' '}
-                    ·{' '}
-                    <span className="font-display font-bold text-ink tabular-nums">
-                      {formatRupiah(item.amount)}
-                    </span>{' '}
-                    · {formatDateID(item.created_at)}
-                  </p>
-                  {item.prayer_note && (
-                    <p className="mt-1.5 border-l-2 border-brand-border pl-2.5 text-xs italic text-ink-secondary">
-                      &ldquo;{item.prayer_note}&rdquo;
-                    </p>
-                  )}
-                </div>
+            {summary.donations.map((item) => {
+              const session = evaluatePendingPayment(item);
+              const isBusy =
+                resumingOrderId === item.order_id ||
+                checkingOrderId === item.order_id ||
+                (canceling && cancelTarget?.order_id === item.order_id);
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {item.payment_status === 'PENDING' && (
-                    <>
-                      {item.snap_token && (
-                        <button
-                          type="button"
-                          onClick={() => handleResumePayment(item)}
-                          disabled={resumingOrderId === item.order_id || checkingOrderId === item.order_id}
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
-                        >
-                          <CreditCard size={15} weight="bold" aria-hidden="true" />
-                          {resumingOrderId === item.order_id ? 'Membuka...' : 'Lanjutkan Bayar'}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleCheckStatus(item.order_id)}
-                        disabled={checkingOrderId === item.order_id}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-brand bg-surface px-4 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col gap-3.5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-ink-muted">
+                        {item.order_id}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          (PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING)
+                            .badgeClass
+                        }`}
                       >
-                        <ArrowsClockwise size={15} aria-hidden="true" />
-                        {checkingOrderId === item.order_id ? 'Memeriksa...' : 'Cek Status Pembayaran'}
-                      </button>
-                    </>
-                  )}
+                        {(PAYMENT_STATUS_META[item.payment_status] || PAYMENT_STATUS_META.PENDING).label}
+                      </span>
+                    </div>
 
-                  {item.payment_status === 'SETTLEMENT' && item.certificate && (
-                    <Link
-                      to={`/certificates/${item.certificate.certificate_code}`}
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-soft px-4 text-xs font-semibold text-brand ring-1 ring-brand-border/70 hover:bg-brand hover:text-white transition-colors"
-                    >
-                      <Certificate size={15} weight="bold" aria-hidden="true" />
-                      <span>Lihat Sertifikat</span>
-                      <span className="font-mono">({item.certificate.certificate_code})</span>
-                    </Link>
-                  )}
+                    {item.campaign_slug ? (
+                      <Link
+                        to={`/campaigns/${item.campaign_slug}`}
+                        className="group mt-1 inline-flex items-center gap-1 font-semibold text-ink hover:text-brand transition-colors"
+                      >
+                        <span>{item.campaign_title || 'Program Wakaf'}</span>
+                        <ArrowUpRight
+                          size={14}
+                          weight="bold"
+                          className="shrink-0 text-ink-muted group-hover:text-brand transition-colors"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ) : (
+                      <p className="mt-1 font-semibold text-ink">
+                        {item.campaign_title || 'Program Wakaf'}
+                      </p>
+                    )}
+
+                    <p className="text-xs text-ink-secondary">
+                      {formatWakafPortion({
+                        amount: item.amount,
+                        packageQty: item.package_qty,
+                        unitPrice: item.unit_price,
+                        unitName: item.unit_name,
+                        compact: true,
+                      })}{' '}
+                      ·{' '}
+                      <span className="font-display font-bold text-ink tabular-nums">
+                        {formatRupiah(item.amount)}
+                      </span>{' '}
+                      · {formatDateID(item.created_at)}
+                    </p>
+
+                    {item.nazhir_name && (
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-muted">
+                        <SealCheck
+                          size={12}
+                          weight="fill"
+                          className="text-status-success-text shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Dikelola oleh {item.nazhir_name}</span>
+                      </p>
+                    )}
+
+                    {item.prayer_note && (
+                      <p className="mt-1.5 border-l-2 border-brand-border pl-2.5 text-xs italic text-ink-secondary">
+                        &ldquo;{item.prayer_note}&rdquo;
+                      </p>
+                    )}
+
+                    {session.notice && (
+                      <p className="mt-1.5 text-xs text-ink-muted">{session.notice}</p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {item.payment_status === 'PENDING' && (
+                      <>
+                        {session.canResume && (
+                          <button
+                            type="button"
+                            onClick={() => handleResumePayment(item)}
+                            disabled={isBusy}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+                          >
+                            <CreditCard size={15} weight="bold" aria-hidden="true" />
+                            {resumingOrderId === item.order_id ? 'Membuka...' : 'Lanjutkan Bayar'}
+                          </button>
+                        )}
+
+                        {session.canRepledge && item.campaign_slug && (
+                          <Link
+                            to={`/campaigns/${item.campaign_slug}`}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
+                          >
+                            <CreditCard size={15} weight="bold" aria-hidden="true" />
+                            Wakaf Ulang
+                          </Link>
+                        )}
+
+                        {session.canCheckStatus && (
+                          <button
+                            type="button"
+                            onClick={() => handleCheckStatus(item.order_id)}
+                            disabled={isBusy}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-brand bg-surface px-3.5 text-xs font-semibold text-brand hover:bg-brand-soft disabled:opacity-50 cursor-pointer"
+                          >
+                            <ArrowsClockwise size={15} aria-hidden="true" />
+                            {checkingOrderId === item.order_id ? 'Memeriksa...' : 'Cek Status'}
+                          </button>
+                        )}
+
+                        {session.canCancel && (
+                          <button
+                            type="button"
+                            onClick={() => setCancelTarget(item)}
+                            disabled={isBusy}
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-danger-border bg-surface px-3.5 text-xs font-semibold text-danger hover:bg-danger-bg disabled:opacity-50 cursor-pointer"
+                          >
+                            <XCircle size={15} aria-hidden="true" />
+                            Batalkan
+                          </button>
+                        )}
+                      </>
+                    )}
+
+                    {item.payment_status === 'SETTLEMENT' && item.certificate && (
+                      <Link
+                        to={`/certificates/${item.certificate.certificate_code}`}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-soft px-4 text-xs font-semibold text-brand ring-1 ring-brand-border/70 hover:bg-brand hover:text-white transition-colors"
+                      >
+                        <Certificate size={15} weight="bold" aria-hidden="true" />
+                        <span>Lihat Sertifikat</span>
+                        <span className="font-mono">({item.certificate.certificate_code})</span>
+                      </Link>
+                    )}
+
+                    {item.campaign_slug && !session.canRepledge && (
+                      <Link
+                        to={`/campaigns/${item.campaign_slug}`}
+                        className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-border bg-surface px-3.5 text-xs font-semibold text-ink-secondary hover:border-brand-border hover:text-brand transition-colors"
+                      >
+                        <span>Lihat Program</span>
+                        <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
@@ -327,6 +444,22 @@ export function WakifDashboardPage() {
           />
         </Suspense>
       )}
+
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        variant="danger"
+        title="Batalkan Transaksi Wakaf?"
+        description={
+          cancelTarget
+            ? `Transaksi ${cancelTarget.order_id} untuk "${cancelTarget.campaign_title || 'Program Wakaf'}" akan dibatalkan. Jika Anda sebenarnya sudah menyelesaikan pembayaran, sistem akan memeriksa Midtrans terlebih dahulu agar dana Anda tidak hilang`
+            : ''
+        }
+        confirmLabel="Ya, Batalkan Transaksi"
+        cancelLabel="Kembali"
+        loading={canceling}
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setCancelTarget(null)}
+      />
     </main>
   );
 }

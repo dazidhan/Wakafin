@@ -26,5 +26,11 @@ export function createDonationRoutes(donationController) {
     asyncHandler((req, res) => donationController.checkStatus(req, res))
   );
 
+  router.post(
+    '/:order_id/cancel',
+    requireAuth,
+    asyncHandler((req, res) => donationController.cancel(req, res))
+  );
+
   return router;
 }

@@ -12,5 +12,16 @@ export async function fetchMyDonations() {
 
 export async function checkDonationStatus(orderId) {
   const res = await api.post(`/donations/${encodeURIComponent(orderId)}/check-status`);
-  return res.data?.data;
+  return {
+    ...(res.data?.data || {}),
+    message: res.data?.message || '',
+  };
+}
+
+export async function cancelDonation(orderId) {
+  const res = await api.post(`/donations/${encodeURIComponent(orderId)}/cancel`);
+  return {
+    ...(res.data?.data || {}),
+    message: res.data?.message || '',
+  };
 }
