@@ -3,7 +3,7 @@ import { Bank, CheckCircle, UploadSimple, WarningCircle, X } from '@phosphor-ico
 import { ModalShell } from '../common/ModalShell.jsx';
 import { formatRupiah } from '../../utils/formatters.js';
 
-const MAX_DOC_BYTES = 5 * 1024 * 1024;
+const MAX_DOC_BYTES = 4 * 1024 * 1024;
 const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 
 export function ApproveDisbursementModal({
@@ -40,7 +40,7 @@ export function ApproveDisbursementModal({
       return;
     }
     if (selected.size > MAX_DOC_BYTES) {
-      setLocalError('Ukuran berkas bukti transfer maksimal 5 MB');
+      setLocalError('Ukuran berkas bukti transfer maksimal 4 MB');
       return;
     }
     setProofFile(selected);
@@ -142,7 +142,7 @@ export function ApproveDisbursementModal({
                   <span className="truncate">
                     {proofFile
                       ? `${proofFile.name} (${Math.round(proofFile.size / 1024)} KB)`
-                      : 'Unggah bukti transfer dari rekening Wakafin (JPG, PNG, WEBP, atau PDF, maks. 5 MB)'}
+                      : 'Unggah bukti transfer dari rekening Wakafin (JPG, PNG, WEBP, atau PDF, maks. 4 MB)'}
                   </span>
                 </div>
                 <label

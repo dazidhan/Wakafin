@@ -60,7 +60,7 @@ export async function ensurePrivateBucket(bucketName = env.SUPABASE_PRIVATE_BUCK
       id: bucketName,
       name: bucketName,
       public: false,
-      file_size_limit: 5 * 1024 * 1024,
+      file_size_limit: 4 * 1024 * 1024,
       allowed_mime_types: Object.keys(DOCUMENT_MIME_TO_EXT),
     }),
   });

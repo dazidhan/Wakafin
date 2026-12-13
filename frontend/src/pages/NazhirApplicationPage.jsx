@@ -125,6 +125,14 @@ export function NazhirApplicationPage() {
       return;
     }
 
+    if (docFile.size > 4 * 1024 * 1024) {
+      setFeedback({
+        type: 'error',
+        text: 'Ukuran dokumen legalitas maksimal 4 MB',
+      });
+      return;
+    }
+
     if (!form.integrity_accepted) {
       setFeedback({
         type: 'error',
@@ -604,7 +612,7 @@ export function NazhirApplicationPage() {
                         <span>
                           {docFile
                             ? `${docFile.name} (${Math.round(docFile.size / 1024)} KB)`
-                            : 'Unggah foto atau scan dokumen (JPG, PNG, WEBP, atau PDF, maks. 5 MB). Jangan unggah KTP pribadi'}
+                            : 'Unggah foto atau scan dokumen (JPG, PNG, WEBP, atau PDF, maks. 4 MB). Jangan unggah KTP pribadi'}
                         </span>
                       </div>
                       <label

@@ -260,7 +260,7 @@ export function createDisbursementService({
           throw new AppError(
             400,
             'TRANSFER_PROOF_REQUIRED',
-            'Bukti transfer pencairan (JPG, PNG, WEBP, atau PDF maks. 5 MB) wajib diunggah sebelum mencairkan dana.'
+            'Bukti transfer pencairan (JPG, PNG, WEBP, atau PDF maks. 4 MB) wajib diunggah sebelum mencairkan dana'
           );
         }
 

@@ -4,7 +4,7 @@ import { AppError } from '../utils/response.js';
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB
 export const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-export const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024; // 4 MB (aman di bawah batas 4.5 MB Vercel Functions)
 export const ALLOWED_DOCUMENT_MIMES = new Set([
   'image/jpeg',
   'image/png',
@@ -44,7 +44,7 @@ const uploadDocument = multer({
         new AppError(
           400,
           'INVALID_FILE_TYPE',
-          'Berkas harus berformat JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB'
+          'Berkas harus berformat JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 4 MB'
         )
       );
     }

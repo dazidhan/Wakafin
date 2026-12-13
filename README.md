@@ -8,9 +8,9 @@ Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Naz
 
 - **Beranda Editorial, Pencarian & Profil Lembaga:** Hero Momen Arch di awal halaman (15 slot momen program yang dapat diklik), Hero Spotlight Slider & Slider Testimoni Wakif bergaya *continuous auto-scroll* (berjalan mulus otomatis & tetap bisa digeser manual), katalog program wakaf dengan pencarian instan & filter status lintas 5 wilayah Nusantara, Bento Grid 3D *Mengapa Menunaikan Wakaf Bersama Wakafin*, serta halaman **Tentang Kami** (`/tentang-kami`) dan halaman **404** bermerek.
 - **Tata Kelola 2 Gerbang (*Dual-Gate Governance*), Escrow Pencairan & Identitas Nazhir Terverifikasi:**
-  - **Gerbang 1 — Seleksi Lembaga Nazhir & Rekening Lembaga (`/ajukan-nazhir`):** Wakif dapat mengajukan lembaga (DKM/Yayasan/Lembaga Wakaf) dengan menyertakan rekening bank resmi atas nama lembaga, mengunggah dokumen legalitas lembaga (`JPG`/`PNG`/`WEBP`/`PDF` maks 5 MB, **tanpa KTP pribadi**), dan menyetujui Pakta Integritas Amanah; saat disetujui Super Admin, peran otomatis naik `WAKIF → NAZHIR` dalam transaksi ACID.
+  - **Gerbang 1 — Seleksi Lembaga Nazhir & Rekening Lembaga (`/ajukan-nazhir`):** Wakif dapat mengajukan lembaga (DKM/Yayasan/Lembaga Wakaf) dengan menyertakan rekening bank resmi atas nama lembaga, mengunggah dokumen legalitas lembaga (`JPG`/`PNG`/`WEBP`/`PDF` maks 4 MB, **tanpa KTP pribadi**, tersimpan di bucket privat `wakafin-private` dengan akses Signed URL 5 menit), dan menyetujui Pakta Integritas Amanah; saat disetujui Super Admin, peran otomatis naik `WAKIF → NAZHIR` dalam transaksi ACID.
   - **Gerbang 2 — Persetujuan Tayang Program, Pratinjau Draf & Isolasi Multi-Nazhir:** Program buatan `NAZHIR` masuk status `MENUNGGU_PERSETUJUAN` (tersembunyi dari publik hingga disetujui pusat, namun dapat dipratinjau langsung lewat klik judul / tombol **Pratinjau Draf** di `/nazhir` dan diajukan ulang jika `DITOLAK`), sedangkan program buatan `SUPER_ADMIN` langsung tayang `PENGGALANGAN`. Setiap Nazhir terisolasi pada program miliknya sendiri (`403 FORBIDDEN_CAMPAIGN_OWNER`).
-  - **Penyimpanan & Pencairan Dana Escrow (9 Tabel — `disbursement_requests`):** Dana wakaf ditampung aman di **Rekening Penampung Resmi (Escrow) Wakafin**; Nazhir mengajukan pencairan sesuai saldo Escrow tersedia (`available_escrow = terkumpul − SUM(PENDING + DISBURSED)`), Super Admin memverifikasi & mengunggah **bukti transfer resmi** (`JPG`/`PNG`/`WEBP`/`PDF` ≤ 5 MB) sebelum dana dicairkan, dan ringkasan Escrow + bukti transfer (dengan nomor rekening disamarkan `••••••4412`) terbuka di halaman detail program.
+  - **Penyimpanan & Pencairan Dana Escrow (9 Tabel — `disbursement_requests`):** Dana wakaf ditampung aman di **Rekening Penampung Resmi (Escrow) Wakafin**; Nazhir mengajukan pencairan sesuai saldo Escrow tersedia (`available_escrow = terkumpul − SUM(PENDING + DISBURSED)`), Super Admin memverifikasi & mengunggah **bukti transfer resmi** (`JPG`/`PNG`/`WEBP`/`PDF` ≤ 4 MB) sebelum dana dicairkan, dan ringkasan Escrow + bukti transfer (dengan nomor rekening disamarkan `••••••4412`) terbuka di halaman detail program.
   - **Identitas Nazhir Publik:** Nama lembaga Nazhir + lencana **Terverifikasi** tampil jelas pada Kartu Program, Halaman Detail Program, Peta Sebaran, Sertifikat Ikrar Digital, dan Halaman Verifikasi QR Publik.
 - **Peta Sebaran Program Nusantara (`/peta-program`) & Pemilih Lokasi Interaktif:** Peta Indonesia interaktif berbasis **Leaflet + OpenStreetMap** (gratis tanpa API key) dengan zoom presisi hingga level bangunan (`maxZoom: 19`), filter wilayah, popup kartu program, tautan **Buka di Google Maps**, serta **Interactive Map Picker** (pencarian Nominatim Indonesia, tempel tautan Google Maps, klik/seret pin, *reverse geocode* otomatis) di formulir program Nazhir menggantikan input koordinat manual.
 - **Kalkulator Wakaf Hibrida (Multi-Paket 1–4 Opsi + Wakaf Mikro) & Berbagi Program:** Mendukung **Mode Nominal Bebas** (patungan mikro mulai **Rp 10.000** dengan tampilan ekuivalen paket real-time) dan **Mode Paket Aset** dengan pilihan **1 s.d. 4 opsi paket** per program (`unit_packages`), pencegahan *overfunding* (`sisa_target`), pencatatan `package_label` hingga Sertifikat & Buku Kas, serta tombol **Bagikan Program** (Salin Tautan + WhatsApp).
@@ -35,15 +35,19 @@ Platform penyaluran dan pelaporan siklus hidup **Wakaf Melalui Uang** khusus Naz
 ```text
 Wakafin/
 ├── backend/
+│   ├── api/              # Entry point Vercel Serverless (index.js)
 │   ├── prisma/           # schema.prisma, migrations/, seedData.js, seed.js
 │   ├── src/              # config, lib (prisma, supabase, midtrans), middlewares,
 │   │                     # validators, repositories, services, controllers, routes, utils
-│   └── tests/            # Automated tests backend (Vitest + Supertest)
+│   ├── tests/            # Automated tests backend (Vitest + Supertest)
+│   └── vercel.json       # Konfigurasi routing & timeout Vercel Functions
 ├── frontend/
-│   ├── public/           # favicon.svg
+│   ├── public/           # favicon.svg & images/bento/
 │   ├── src/              # pages, components (layout, home, campaign, checkout,
-│   │                     # certificate, analytics, nazhir), hooks, context, services, mocks, utils
-│   └── tests/            # Unit tests frontend (Vitest)
+│   │                     # certificate, analytics, nazhir, admin, common, profile),
+│   │                     # hooks, context, services, utils
+│   ├── tests/            # Unit tests frontend (Vitest)
+│   └── vercel.json       # Konfigurasi SPA rewrite & security headers Vercel
 ├── .gitignore
 └── README.md
 ```
@@ -193,15 +197,31 @@ npm run dev
 ## Pengujian Otomatis & Build Verification
 
 ```bash
-# Backend tests (10 file, 51 test — menggunakan in-memory store, tidak butuh koneksi DB)
+# Backend tests (11 file, 59 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 
-# Frontend tests (5 file, 22 test) & Production Build
+# Frontend tests (6 file, 26 test) & Production Build
 cd frontend
 npm test
 npm run build
 ```
+
+---
+
+## Deploy Full Vercel (2 Project dari 1 Repo)
+
+1. **Project Backend (`Root Directory: backend`):**
+   - Import repo GitHub `Wakafin` di Vercel → pilih **Import single project** pada folder `backend`.
+   - Isi seluruh Environment Variables backend (`NODE_ENV=production`, `FRONTEND_URL`, `DATABASE_URL` port `6543` + `?pgbouncer=true&connection_limit=1`, `DIRECT_URL` port `5432`, `JWT_SECRET` acak ≥ 32 karakter, kredensial Supabase & Midtrans Sandbox).
+   - Verifikasi live: `GET https://<domain-backend>.vercel.app/api/health` → `200 OK`.
+2. **Project Frontend (`Root Directory: frontend`):**
+   - Import repo GitHub yang sama di Vercel → pilih **Import single project** pada folder `frontend`.
+   - Isi `VITE_API_BASE_URL=https://<domain-backend>.vercel.app/api`, `VITE_MIDTRANS_CLIENT_KEY`, dan `VITE_MIDTRANS_SNAP_URL=https://app.sandbox.midtrans.com/snap/snap.js`.
+3. **Sinkronisasi CORS & Midtrans Webhook:**
+   - Perbarui `FRONTEND_URL` di Project Backend Vercel sesuai domain Frontend aktual, lalu klik **Redeploy**.
+   - Di **Midtrans Dashboard Sandbox → Settings → Payment Notification URL**, isi `https://<domain-backend>.vercel.app/api/payments/midtrans/notification`.
+4. **Rollback:** Jika terjadi kendala setelah rilis, buka tab **Deployments** pada project terkait di Vercel lalu pilih **Instant Rollback** ke rilis stabil sebelumnya.
 
 ---
 
