@@ -43,7 +43,7 @@ export function createAuthService(
       const existing = await userRepository.findByEmail(normalizedEmail);
 
       if (existing) {
-        throw new AppError(409, 'EMAIL_ALREADY_REGISTERED', 'Email sudah terdaftar. Silakan login.');
+        throw new AppError(409, 'EMAIL_ALREADY_REGISTERED', 'Email sudah terdaftar. Silakan masuk dengan akun Anda');
       }
 
       const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
@@ -68,19 +68,19 @@ export function createAuthService(
       const user = await userRepository.findByEmail(normalizedEmail);
 
       if (!user || !user.passwordHash) {
-        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email atau password salah.');
+        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email atau kata sandi tidak sesuai');
       }
 
       const isMatch = await bcrypt.compare(password, user.passwordHash);
       if (!isMatch) {
-        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email atau password salah.');
+        throw new AppError(401, 'INVALID_CREDENTIALS', 'Email atau kata sandi tidak sesuai');
       }
 
       if (user.isActive === false) {
         throw new AppError(
           403,
           'ACCOUNT_SUSPENDED',
-          'Akun Anda sedang dinonaktifkan oleh pengelola platform. Hubungi layanan resmi Wakafin.'
+          'Akun Anda sedang dinonaktifkan oleh Tim Wakafin. Silakan hubungi layanan resmi kami'
         );
       }
 
@@ -125,13 +125,13 @@ export function createAuthService(
         throw new AppError(
           400,
           'PASSWORD_NOT_SET',
-          'Akun ini belum memiliki password lokal.'
+          'Kata sandi untuk akun ini belum diatur'
         );
       }
 
       const isMatch = await bcrypt.compare(current_password, user.passwordHash);
       if (!isMatch) {
-        throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Password saat ini tidak sesuai.');
+        throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Kata sandi saat ini tidak sesuai');
       }
 
       const nextHash = await bcrypt.hash(new_password, BCRYPT_ROUNDS);
@@ -145,7 +145,7 @@ export function createAuthService(
             action: 'CHANGE_PASSWORD',
             targetType: 'USER',
             targetId: user.id,
-            summary: `Pengguna ${user.name} (${user.email}) memperbarui password akunnya.`,
+            summary: `Pengguna ${user.name} (${user.email}) memperbarui kata sandi akunnya`,
           });
         } catch {
           // Audit logging must never break a completed password update

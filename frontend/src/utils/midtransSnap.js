@@ -13,7 +13,9 @@ export function loadMidtransSnap() {
     const existing = document.querySelector(`script[src="${snapUrl}"]`);
     if (existing) {
       existing.addEventListener('load', () => resolve(window.snap));
-      existing.addEventListener('error', () => reject(new Error('Gagal memuat Midtrans Snap JS.')));
+      existing.addEventListener('error', () =>
+        reject(new Error('Layanan pembayaran gagal dimuat. Periksa koneksi Anda lalu coba lagi'))
+      );
       return;
     }
 
@@ -24,7 +26,8 @@ export function loadMidtransSnap() {
     }
     script.async = true;
     script.onload = () => resolve(window.snap);
-    script.onerror = () => reject(new Error('Gagal memuat Midtrans Snap JS.'));
+    script.onerror = () =>
+      reject(new Error('Layanan pembayaran gagal dimuat. Periksa koneksi Anda lalu coba lagi'));
     document.body.appendChild(script);
   });
 
@@ -34,7 +37,9 @@ export function loadMidtransSnap() {
 export async function openMidtransSnap(snapToken, callbacks = {}) {
   const snap = await loadMidtransSnap();
   if (!snap || typeof snap.pay !== 'function') {
-    throw new Error('Midtrans Snap Popup tidak tersedia. Gunakan tombol Cek Status di Dashboard.');
+    throw new Error(
+      'Jendela pembayaran belum dapat dibuka. Gunakan tombol Cek Status Pembayaran di halaman Wakaf Saya'
+    );
   }
   snap.pay(snapToken, callbacks);
 }

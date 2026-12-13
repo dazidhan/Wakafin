@@ -19,7 +19,7 @@ function buildAuthHeader(serverKey = env.MIDTRANS_SERVER_KEY) {
     throw new AppError(
       503,
       'MIDTRANS_NOT_CONFIGURED',
-      'MIDTRANS_SERVER_KEY belum dikonfigurasi pada environment server.'
+      'Layanan pembayaran sedang dalam pemeliharaan. Silakan coba lagi nanti'
     );
   }
   return `Basic ${Buffer.from(`${serverKey}:`).toString('base64')}`;
@@ -111,7 +111,7 @@ export const defaultMidtransClient = {
       throw new AppError(
         502,
         'MIDTRANS_SNAP_ERROR',
-        'Gagal membuat transaksi pembayaran di Midtrans Sandbox.'
+        'Gagal menyiapkan sesi pembayaran. Silakan coba lagi'
       );
     }
 
@@ -135,7 +135,7 @@ export const defaultMidtransClient = {
       throw new AppError(
         502,
         'MIDTRANS_STATUS_ERROR',
-        'Gagal mengecek status pembayaran ke Midtrans Sandbox.'
+        'Gagal memeriksa status pembayaran. Silakan coba beberapa saat lagi'
       );
     }
 

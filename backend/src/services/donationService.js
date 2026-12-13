@@ -104,7 +104,7 @@ export function createDonationService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_OPEN',
-          `Program wakaf sudah berstatus ${campaign.status} dan tidak menerima transaksi baru.`
+          'Program wakaf ini sedang tidak membuka penggalangan dana baru'
         );
       }
 
@@ -143,7 +143,7 @@ export function createDonationService({
           throw new AppError(
             400,
             'OVERFUNDING_EXCEEDED',
-            `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+            `Nominal wakaf (${formatRupiahID(amount)}) melebihi sisa kebutuhan dana (${formatRupiahID(sisaTarget)})`
           );
         }
 
@@ -174,7 +174,7 @@ export function createDonationService({
           throw new AppError(
             400,
             'OVERFUNDING_EXCEEDED',
-            `Nominal wakaf (${Number(amount)}) melebihi sisa target yang tersedia (${Number(sisaTarget)}).`
+            `Nominal wakaf (${formatRupiahID(amount)}) melebihi sisa kebutuhan dana (${formatRupiahID(sisaTarget)})`
           );
         }
 

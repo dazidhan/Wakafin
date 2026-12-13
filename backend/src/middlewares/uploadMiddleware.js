@@ -24,7 +24,7 @@ const uploadImage = multer({
         new AppError(
           400,
           'INVALID_FILE_TYPE',
-          'Hanya file gambar JPG, PNG, atau WEBP (maksimal 3 MB) yang diperbolehkan.'
+          'Gambar harus berformat JPG, PNG, atau WEBP dengan ukuran maksimal 3 MB'
         )
       );
     }
@@ -44,7 +44,7 @@ const uploadDocument = multer({
         new AppError(
           400,
           'INVALID_FILE_TYPE',
-          'Dokumen legalitas harus berformat JPG, PNG, WEBP, atau PDF (maksimal 5 MB).'
+          'Berkas harus berformat JPG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB'
         )
       );
     }

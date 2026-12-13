@@ -14,7 +14,7 @@ export function createAdminController(adminService) {
       const user = await adminService.createNazhirAccount(req.user, req.body);
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Akun pengelola Nazhir berhasil dibuat.',
+        message: 'Akun Nazhir berhasil dibuat',
         data: { user },
       });
     },
@@ -22,7 +22,7 @@ export function createAdminController(adminService) {
     async updateUserRole(req, res) {
       const user = await adminService.updateUserRole(req.user, req.params.id, req.body);
       return sendSuccess(res, {
-        message: 'Role pengguna berhasil diperbarui.',
+        message: 'Peran pengguna berhasil diperbarui',
         data: { user },
       });
     },
@@ -48,7 +48,7 @@ export function createAdminController(adminService) {
     async listAuditLogs(req, res) {
       const data = await adminService.listAuditLogs(req.query);
       return sendSuccess(res, {
-        message: 'Log audit aktivitas berhasil diambil.',
+        message: 'Riwayat aktivitas sistem berhasil dimuat',
         data,
       });
     },

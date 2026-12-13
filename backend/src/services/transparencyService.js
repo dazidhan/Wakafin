@@ -233,7 +233,7 @@ export function createTransparencyService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_APPROVED',
-          'Pengeluaran dana belum dapat dicatat sebelum program wakaf disetujui oleh pusat.'
+          'Pengeluaran dana belum dapat dicatat sebelum program wakaf disetujui oleh Tim Wakafin'
         );
       }
 
@@ -242,7 +242,7 @@ export function createTransparencyService({
         throw new AppError(
           400,
           'INSUFFICIENT_LEDGER_BALANCE',
-          `Nominal pengeluaran (${payload.amount}) melebihi saldo kas tersedia (${totals.saldoTersisa}).`
+          `Nominal pengeluaran (${formatRupiahID(payload.amount)}) melebihi saldo kas tersedia (${formatRupiahID(totals.saldoTersisa)})`
         );
       }
 
@@ -307,7 +307,7 @@ export function createTransparencyService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_APPROVED',
-          'Milestone aset belum dapat dipublikasikan sebelum program wakaf disetujui oleh pusat.'
+          'Laporan perkembangan aset belum dapat diterbitkan sebelum program wakaf disetujui oleh Tim Wakafin'
         );
       }
 
@@ -343,7 +343,7 @@ export function createTransparencyService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_APPROVED',
-          'Status program belum dapat diubah sebelum disetujui oleh pusat.'
+          'Status program belum dapat diubah sebelum disetujui oleh Tim Wakafin'
         );
       }
 
@@ -352,7 +352,7 @@ export function createTransparencyService({
           throw new AppError(
             409,
             'INVALID_STATUS_TRANSITION',
-            'Hanya program berstatus PENGGALANGAN yang tenggat waktunya dapat diperpanjang.'
+            'Hanya program yang sedang berjalan yang batas waktunya dapat diperpanjang'
           );
         }
         const nextDate = new Date(payload.new_deadline);
@@ -376,7 +376,7 @@ export function createTransparencyService({
         throw new AppError(
           400,
           'CLOSURE_NOTE_REQUIRED',
-          'Menutup kampanye sebelum target 100% wajib mengisi Catatan Penyesuaian Aset / Pengalihan Wakaf minimal 15 karakter.'
+          'Menutup program sebelum target 100% wajib mengisi Catatan Penyesuaian Aset minimal 15 karakter'
         );
       }
 

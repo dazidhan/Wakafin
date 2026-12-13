@@ -6,7 +6,7 @@ export function createAuthController(authService) {
       const result = await authService.register(req.body);
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Registrasi akun Wakif berhasil.',
+        message: 'Pendaftaran akun Wakif berhasil',
         data: result,
       });
     },
@@ -15,7 +15,7 @@ export function createAuthController(authService) {
       const result = await authService.login(req.body);
       return sendSuccess(res, {
         statusCode: 200,
-        message: 'Login berhasil.',
+        message: 'Berhasil masuk ke akun Wakafin',
         data: result,
       });
     },
@@ -42,7 +42,7 @@ export function createAuthController(authService) {
       const result = await authService.changePassword(req.user.id, req.body);
       return sendSuccess(res, {
         statusCode: 200,
-        message: 'Password akun berhasil diperbarui.',
+        message: 'Kata sandi akun berhasil diperbarui',
         data: result,
       });
     },

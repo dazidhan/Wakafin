@@ -106,7 +106,7 @@ export function createAdminService({
         action: 'CREATE_NAZHIR_ACCOUNT',
         targetType: 'USER',
         targetId: created.id,
-        summary: `Membuat akun pengelola Nazhir baru untuk ${created.name} (${created.email}).`,
+        summary: `Membuat akun Nazhir baru untuk ${created.name} (${created.email})`,
       });
 
       return formatAdminUserDTO(created);
@@ -117,26 +117,27 @@ export function createAdminService({
         throw new AppError(
           400,
           'CANNOT_MODIFY_SELF',
-          'Super Admin tidak dapat mengubah role akun miliknya sendiri.'
+          'Admin Pusat tidak dapat mengubah peran akun miliknya sendiri'
         );
       }
 
       const target = await userRepository.findById(targetUserId);
       if (!target) {
-        throw new AppError(404, 'USER_NOT_FOUND', 'Akun pengguna tidak ditemukan.');
+        throw new AppError(404, 'USER_NOT_FOUND', 'Akun pengguna tidak ditemukan');
       }
 
       if (target.role === 'SUPER_ADMIN') {
         throw new AppError(
           403,
           'CANNOT_MODIFY_SUPER_ADMIN',
-          'Role sesama Super Admin tidak dapat diturunkan lewat endpoint ini.'
+          'Peran sesama Admin Pusat tidak dapat diubah dari panel ini'
         );
       }
 
       const previousRole = target.role;
       const updated = await adminRepository.updateUserRole(target.id, role);
 
+      const roleName = (r) => (r === 'NAZHIR' ? 'Nazhir' : r === 'SUPER_ADMIN' ? 'Admin Pusat' : 'Wakif');
       if (previousRole !== role) {
         await auditRepository.logAction({
           actorId: actor.id,
@@ -144,7 +145,7 @@ export function createAdminService({
           action: 'UPDATE_USER_ROLE',
           targetType: 'USER',
           targetId: updated.id,
-          summary: `Mengubah role ${updated.name} (${updated.email}) dari ${previousRole} menjadi ${role}.`,
+          summary: `Mengubah peran ${updated.name} (${updated.email}) dari ${roleName(previousRole)} menjadi ${roleName(role)}`,
         });
       }
 
@@ -156,13 +157,13 @@ export function createAdminService({
         throw new AppError(
           400,
           'CANNOT_MODIFY_SELF',
-          'Super Admin tidak dapat menonaktifkan akun miliknya sendiri.'
+          'Admin Pusat tidak dapat membekukan akun miliknya sendiri'
         );
       }
 
       const target = await userRepository.findById(targetUserId);
       if (!target) {
-        throw new AppError(404, 'USER_NOT_FOUND', 'Akun pengguna tidak ditemukan.');
+        throw new AppError(404, 'USER_NOT_FOUND', 'Akun pengguna tidak ditemukan');
       }
 
       if (!is_active && target.role === 'SUPER_ADMIN') {
@@ -171,7 +172,7 @@ export function createAdminService({
           throw new AppError(
             409,
             'LAST_SUPER_ADMIN',
-            'Tidak dapat menonaktifkan Super Admin aktif terakhir pada sistem.'
+            'Tidak dapat membekukan akun Admin Pusat aktif terakhir pada sistem'
           );
         }
       }
@@ -185,8 +186,8 @@ export function createAdminService({
         targetType: 'USER',
         targetId: updated.id,
         summary: is_active
-          ? `Mengaktifkan kembali akun ${updated.name} (${updated.email}).`
-          : `Menonaktifkan (suspend) akun ${updated.name} (${updated.email}).`,
+          ? `Mengaktifkan kembali akun ${updated.name} (${updated.email})`
+          : `Membekukan akun ${updated.name} (${updated.email})`,
       });
 
       return formatAdminUserDTO(updated);

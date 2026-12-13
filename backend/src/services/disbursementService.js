@@ -134,7 +134,7 @@ export function createDisbursementService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_APPROVED',
-          'Pencairan dana belum dapat diajukan sebelum program wakaf disetujui oleh pusat.'
+          'Pencairan dana belum dapat diajukan sebelum program wakaf disetujui oleh Tim Wakafin'
         );
       }
 
@@ -173,7 +173,7 @@ export function createDisbursementService({
         throw new AppError(
           400,
           'INSUFFICIENT_ESCROW_BALANCE',
-          `Nominal pencairan (${formatRupiahID(payload.amount)}) melebihi saldo Escrow tersedia (${formatRupiahID(availableEscrow)}).`
+          `Nominal pencairan (${formatRupiahID(payload.amount)}) melebihi dana siap cair yang tersedia (${formatRupiahID(availableEscrow)})`
         );
       }
 
@@ -195,7 +195,7 @@ export function createDisbursementService({
           action: 'REQUEST_DISBURSEMENT',
           targetType: 'DISBURSEMENT',
           targetId: created.id,
-          summary: `Mengajukan pencairan dana Escrow ${formatRupiahID(payload.amount)} untuk "${campaign.title}" ke ${bankName} a.n. ${bankAccountHolder}.`,
+          summary: `Mengajukan pencairan dana ${formatRupiahID(payload.amount)} untuk "${campaign.title}" ke ${bankName} a.n. ${bankAccountHolder}`,
         });
       }
 
@@ -212,7 +212,7 @@ export function createDisbursementService({
         throw new AppError(
           409,
           'DISBURSEMENT_ALREADY_REVIEWED',
-          `Pengajuan pencairan ini sudah diproses dengan status ${existing.status}.`
+          'Pengajuan pencairan ini sudah diproses sebelumnya'
         );
       }
 
@@ -255,7 +255,7 @@ export function createDisbursementService({
             action: 'APPROVE_DISBURSEMENT',
             targetType: 'DISBURSEMENT',
             targetId: disbursed.id,
-            summary: `Mencairkan dana Escrow ${formatRupiahID(disbursed.amount)} untuk "${disbursed.campaign?.title ?? disbursed.campaignId}" ke ${disbursed.bankName} (${disbursed.bankAccountNumber}) beserta bukti transfer.`,
+            summary: `Mencairkan dana ${formatRupiahID(disbursed.amount)} untuk "${disbursed.campaign?.title ?? disbursed.campaignId}" ke ${disbursed.bankName} (${disbursed.bankAccountNumber}) beserta bukti transfer`,
           });
         }
 

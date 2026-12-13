@@ -67,7 +67,7 @@ describe('UnitCalculator helpers (R2 / T2 overfunding guard + Flexible Micro-Wak
       unitPrice: 100000,
       unitName: '1 Meter Karpet Sajadah',
     });
-    expect(microFull).toContain('Patungan Aset');
+    expect(microFull).toContain('Patungan Wakaf');
     expect(microFull).toContain('0,10 paket');
     expect(microFull).not.toContain('null');
 

@@ -5,7 +5,7 @@ export function createDisbursementController(disbursementService) {
     async listByCampaign(req, res) {
       const data = await disbursementService.getPublicCampaignDisbursements(req.params.id);
       return sendSuccess(res, {
-        message: 'Ringkasan pencairan dana Escrow berhasil diambil.',
+        message: 'Ringkasan penyimpanan dan pencairan dana berhasil dimuat',
         data,
       });
     },
@@ -26,7 +26,7 @@ export function createDisbursementController(disbursementService) {
       );
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Pengajuan pencairan dana berhasil dikirim dan menunggu persetujuan Super Admin.',
+        message: 'Pengajuan pencairan dana berhasil dikirim dan menunggu persetujuan Tim Wakafin',
         data: { disbursement },
       });
     },
@@ -34,7 +34,7 @@ export function createDisbursementController(disbursementService) {
     async listAdmin(req, res) {
       const data = await disbursementService.listMyDisbursements(req.user, req.query);
       return sendSuccess(res, {
-        message: 'Antrean pencairan dana Escrow berhasil diambil.',
+        message: 'Antrean pencairan dana berhasil dimuat',
         data,
       });
     },
@@ -49,8 +49,8 @@ export function createDisbursementController(disbursementService) {
       return sendSuccess(res, {
         message:
           req.body.decision === 'DISBURSE'
-            ? 'Dana Escrow berhasil dicairkan ke rekening resmi lembaga Nazhir.'
-            : 'Pengajuan pencairan dana ditolak dengan catatan revisi.',
+            ? 'Dana wakaf berhasil dicairkan ke rekening resmi lembaga Nazhir'
+            : 'Pengajuan pencairan dana dikembalikan untuk revisi',
         data: { disbursement },
       });
     },

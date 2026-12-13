@@ -7,7 +7,7 @@ export function notFoundHandler(req, res) {
     success: false,
     error: {
       code: 'ROUTE_NOT_FOUND',
-      message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.`,
+      message: 'Alamat layanan yang diminta tidak ditemukan',
     },
   });
 }
@@ -58,8 +58,8 @@ export function errorHandler(err, _req, res, _next) {
   if (err?.name === 'MulterError') {
     const message =
       err.code === 'LIMIT_FILE_SIZE'
-        ? 'Ukuran file melebihi batas maksimal 3 MB.'
-        : 'Gagal memproses file unggahan.';
+        ? 'Ukuran berkas melebihi batas maksimal yang diizinkan'
+        : 'Gagal memproses berkas unggahan';
     return res.status(400).json({
       success: false,
       error: {
@@ -77,7 +77,7 @@ export function errorHandler(err, _req, res, _next) {
     success: false,
     error: {
       code: 'INTERNAL_SERVER_ERROR',
-      message: 'Terjadi kesalahan internal pada server.',
+      message: 'Terjadi kendala pada sistem. Silakan coba beberapa saat lagi',
     },
   });
 }

@@ -57,7 +57,7 @@ export function createNazhirApplicationService({
         throw new AppError(
           409,
           'ALREADY_NAZHIR_OR_ADMIN',
-          'Akun Anda sudah memiliki peran pengelola (Nazhir atau Super Admin).'
+          'Akun Anda sudah memiliki peran Nazhir atau Admin Pusat'
         );
       }
 
@@ -74,7 +74,7 @@ export function createNazhirApplicationService({
         throw new AppError(
           409,
           'PENDING_APPLICATION_EXISTS',
-          'Anda masih memiliki pengajuan Nazhir yang sedang menunggu verifikasi pusat.'
+          'Anda masih memiliki pengajuan Nazhir yang sedang diperiksa oleh Tim Wakafin'
         );
       }
 
@@ -166,7 +166,7 @@ export function createNazhirApplicationService({
         throw new AppError(
           409,
           'APPLICATION_ALREADY_REVIEWED',
-          `Pengajuan Nazhir ini sudah diproses dengan status ${existing.status}.`
+          'Pengajuan Nazhir ini sudah diproses sebelumnya'
         );
       }
 
@@ -188,7 +188,7 @@ export function createNazhirApplicationService({
             action: 'APPROVE_NAZHIR_APPLICATION',
             targetType: 'NAZHIR_APPLICATION',
             targetId: approved.id,
-            summary: `Menyetujui pengajuan Nazhir "${approved.organizationName}" dan mengangkat akun ${approved.user?.email ?? approved.userId} menjadi NAZHIR.`,
+            summary: `Menyetujui pengajuan Nazhir "${approved.organizationName}" dan mengangkat akun ${approved.user?.email ?? approved.userId} sebagai Nazhir`,
           });
         }
 

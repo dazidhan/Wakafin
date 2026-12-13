@@ -84,7 +84,7 @@ export function validateCustomAmount(amount, sisaTarget) {
   if (!Number.isFinite(num) || !Number.isInteger(num) || num <= 0) {
     return {
       valid: false,
-      error: 'Masukkan nominal wakaf yang valid dalam Rupiah',
+      error: 'Masukkan nominal wakaf dalam angka Rupiah yang benar',
       effectiveMin,
       max,
     };
@@ -182,9 +182,9 @@ export function formatWakafPortion({
   const eq = calculateUnitEquivalence(amount, unitPrice);
   if (eq.ratio >= 0.01) {
     return unitName
-      ? `Patungan Aset (setara ${eq.formattedRatio} paket ${unitName})`
-      : `Patungan Aset (setara ${eq.formattedRatio} paket)`;
+      ? `Patungan Wakaf (setara ${eq.formattedRatio} paket ${unitName})`
+      : `Patungan Wakaf (setara ${eq.formattedRatio} paket)`;
   }
 
-  return unitName ? `Patungan Aset (${unitName})` : 'Patungan Aset Kolektif';
+  return unitName ? `Patungan Wakaf (${unitName})` : 'Patungan Wakaf';
 }

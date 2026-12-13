@@ -86,15 +86,15 @@ export const STATUS_META = {
     badgeClass: 'bg-danger-bg text-danger border border-red-200',
   },
   PENGGALANGAN: {
-    label: 'Penggalangan',
+    label: 'Sedang Berjalan',
     badgeClass: 'bg-brand-soft text-brand border border-brand-border',
   },
   TERDANAI: {
-    label: 'Pengadaan Aset',
+    label: 'Tahap Pengadaan',
     badgeClass: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
   },
   AKTIF: {
-    label: 'Aset Aktif Beroperasi',
+    label: 'Aset Beroperasi',
     badgeClass:
       'bg-status-success-bg text-status-success-text border border-status-success-border',
   },
@@ -104,11 +104,18 @@ export const STATUS_META = {
   },
 };
 
+export const MILESTONE_PHASE_LABEL = {
+  PENGADAAN: 'Tahap Pengadaan',
+  AKTIF: 'Aset Beroperasi',
+  PEMELIHARAAN: 'Perawatan Aset',
+  PENUTUPAN: 'Penutupan Program',
+};
+
 export const NAZHIR_ORG_TYPE_LABEL = {
   DKM_MASJID: 'DKM / Masjid',
   YAYASAN: 'Yayasan',
   LEMBAGA_WAKAF: 'Lembaga Wakaf',
-  PLATFORM_PUSAT: 'Pengelola Pusat Wakafin',
+  PLATFORM_PUSAT: 'Tim Wakafin',
 };
 
 export const APPLICATION_STATUS_META = {
@@ -158,7 +165,7 @@ export const DISBURSEMENT_STATUS_META = {
       'bg-status-success-bg text-status-success-text border border-status-success-border',
   },
   REJECTED: {
-    label: 'Ditolak / Revisi',
+    label: 'Perlu Revisi',
     badgeClass: 'bg-danger-bg text-danger border border-red-200',
   },
 };
@@ -166,5 +173,5 @@ export const DISBURSEMENT_STATUS_META = {
 export const ROLE_LABEL = {
   WAKIF: 'Wakif',
   NAZHIR: 'Nazhir',
-  SUPER_ADMIN: 'Super Admin',
+  SUPER_ADMIN: 'Admin Pusat',
 };

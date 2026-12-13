@@ -35,7 +35,7 @@ export function createTransparencyController(transparencyService) {
     async getMilestones(req, res) {
       const data = await transparencyService.getCampaignMilestones(req.params.id);
       return sendSuccess(res, {
-        message: 'Timeline Siklus Hidup Aset berhasil diambil.',
+        message: 'Riwayat perkembangan aset berhasil dimuat',
         data,
       });
     },
@@ -49,7 +49,7 @@ export function createTransparencyController(transparencyService) {
       );
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Progres milestone aset berhasil dipublikasikan.',
+        message: 'Laporan perkembangan aset berhasil diterbitkan',
         data: { milestone },
       });
     },

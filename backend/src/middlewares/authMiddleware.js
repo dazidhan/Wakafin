@@ -5,12 +5,12 @@ import { AppError } from '../utils/response.js';
 export async function requireAuth(req, _res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next(new AppError(401, 'UNAUTHORIZED', 'Token autentikasi diperlukan.'));
+    return next(new AppError(401, 'UNAUTHORIZED', 'Silakan masuk terlebih dahulu untuk melanjutkan'));
   }
 
   const token = authHeader.slice(7).trim();
   if (!token) {
-    return next(new AppError(401, 'UNAUTHORIZED', 'Token autentikasi tidak valid.'));
+    return next(new AppError(401, 'UNAUTHORIZED', 'Sesi masuk tidak valid. Silakan masuk kembali'));
   }
 
   try {
@@ -20,14 +20,14 @@ export async function requireAuth(req, _res, next) {
     if (req.authService?.findAuthUser) {
       const liveUser = await req.authService.findAuthUser(payload.sub);
       if (!liveUser) {
-        return next(new AppError(401, 'INVALID_TOKEN', 'Akun pengguna tidak ditemukan.'));
+        return next(new AppError(401, 'INVALID_TOKEN', 'Akun pengguna tidak ditemukan'));
       }
       if (liveUser.isActive === false) {
         return next(
           new AppError(
             403,
             'ACCOUNT_SUSPENDED',
-            'Akun Anda sedang dinonaktifkan oleh pengelola platform. Hubungi layanan resmi Wakafin.'
+            'Akun Anda sedang dinonaktifkan oleh Tim Wakafin. Silakan hubungi layanan resmi kami'
           )
         );
       }
@@ -47,7 +47,7 @@ export async function requireAuth(req, _res, next) {
     };
     return next();
   } catch {
-    return next(new AppError(401, 'INVALID_TOKEN', 'Sesi login tidak valid atau telah kedaluwarsa.'));
+    return next(new AppError(401, 'INVALID_TOKEN', 'Sesi masuk Anda telah berakhir. Silakan masuk kembali'));
   }
 }
 

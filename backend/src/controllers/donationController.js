@@ -6,7 +6,7 @@ export function createDonationController(donationService) {
       const result = await donationService.createCheckout(req.user.id, req.body);
       return sendSuccess(res, {
         statusCode: 201,
-        message: 'Transaksi ikrar wakaf berhasil dibuat. Lanjutkan pembayaran pada Midtrans.',
+        message: 'Ikrar wakaf tercatat. Silakan selesaikan pembayaran Anda',
         data: result,
       });
     },

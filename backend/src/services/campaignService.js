@@ -352,7 +352,7 @@ export function createCampaignService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_REJECTED',
-          'Hanya program berstatus DITOLAK yang dapat diajukan ulang untuk persetujuan.'
+          'Hanya program yang memerlukan revisi yang dapat diajukan ulang untuk persetujuan'
         );
       }
 
@@ -385,7 +385,7 @@ export function createCampaignService({
         throw new AppError(
           409,
           'CAMPAIGN_NOT_PENDING_REVIEW',
-          `Program ini berstatus ${existing.status} dan tidak berada dalam antrean persetujuan.`
+          'Program ini sudah diproses dan tidak berada dalam antrean persetujuan'
         );
       }
 
@@ -456,7 +456,7 @@ export function createCampaignService({
         throw new AppError(
           409,
           'CAMPAIGN_HAS_SETTLED_DONATIONS',
-          'Kampanye tidak dapat dihapus karena sudah memiliki transaksi wakaf berstatus SETTLEMENT.'
+          'Program wakaf tidak dapat dihapus karena sudah memiliki transaksi wakaf yang terverifikasi'
         );
       }
 
