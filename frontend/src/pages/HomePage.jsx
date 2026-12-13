@@ -1,18 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowsClockwise,
   Coins,
   FolderOpen,
-  Info,
   MagnifyingGlass,
   MapPin,
   Sparkle,
   Users,
+  WarningCircle,
   X,
 } from '@phosphor-icons/react';
-import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaigns, fetchPublicPrayers } from '../services/campaignApi.js';
+import { extractErrorMessage } from '../services/api.js';
 import { HeroMomentArch } from '../components/home/HeroMomentArch.jsx';
 import { HeroSpotlightSlider } from '../components/home/HeroSpotlightSlider.jsx';
 import { WhyWakafinBento } from '../components/home/WhyWakafinBento.jsx';
@@ -25,42 +26,6 @@ const STATUS_FILTERS = [
   { key: 'PENGGALANGAN', label: 'Sedang Berjalan' },
   { key: 'TERDANAI', label: 'Tahap Pengadaan' },
   { key: 'AKTIF', label: 'Aset Beroperasi' },
-];
-
-const WAKIF_STORIES = [
-  {
-    initials: 'AF',
-    name: 'Ahmad Fauzi',
-    city: 'Bandung, Jawa Barat',
-    program: 'Wakaf Sumur Bor Air Bersih',
-    quote:
-      'Semoga setiap tetes air bersih untuk warga desa menjadi amal jariyah yang tidak terputus bagi orang tua kami. Senang sekali bisa ikut berwakaf mulai sepuluh ribu dan langsung memantau pembangunannya',
-    featured: true,
-  },
-  {
-    initials: 'SR',
-    name: 'Siti Rahmawati',
-    city: 'Tangerang Selatan, Banten',
-    program: 'Wakaf Karpet Musholla Al-Falah',
-    quote:
-      'Prosesnya menenangkan karena ada lafaz ikrar sebelum membayar. Nama juga bisa tampil sebagai Hamba Allah sementara sertifikat aslinya tetap tersimpan rapi',
-  },
-  {
-    initials: 'NH',
-    name: 'Nurul Hidayah',
-    city: 'Surabaya, Jawa Timur',
-    program: 'Wakaf Perpustakaan Madrasah',
-    quote:
-      'Melihat foto santri mulai membaca di perpustakaan yang ikut kami bangun membuat hati tenang. Bukti belanja dan laporannya pun sangat mudah dipahami',
-  },
-  {
-    initials: 'RP',
-    name: 'Ridwan Pratama',
-    city: 'Sleman, DI Yogyakarta',
-    program: 'Wakaf Sumur Bor Air Bersih',
-    quote:
-      'Bismillah, semoga fasilitas ini membawa keberkahan bagi jamaah dan manfaatnya terus terjaga hingga bertahun-tahun ke depan',
-  },
 ];
 
 function getInitials(name) {
@@ -77,38 +42,34 @@ export function HomePage() {
   const [campaigns, setCampaigns] = useState([]);
   const [publicPrayers, setPublicPrayers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [usingMock, setUsingMock] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [activeStatus, setActiveStatus] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      try {
-        const [list, prayers] = await Promise.all([
-          fetchCampaigns(),
-          fetchPublicPrayers(6).catch(() => []),
-        ]);
-        if (!cancelled) {
-          setCampaigns(list);
-          setPublicPrayers(prayers);
-          setUsingMock(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setCampaigns(MOCK_CAMPAIGNS);
-          setUsingMock(true);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const loadHomeData = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [list, prayers] = await Promise.all([
+        fetchCampaigns(),
+        fetchPublicPrayers(10).catch(() => []),
+      ]);
+      setCampaigns(list);
+      setPublicPrayers(prayers);
+    } catch (err) {
+      setCampaigns([]);
+      setPublicPrayers([]);
+      setLoadError(
+        extractErrorMessage(err, 'Gagal memuat daftar program wakaf. Periksa koneksi Anda lalu coba lagi')
+      );
+    } finally {
+      setLoading(false);
     }
-    load();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+    loadHomeData();
+  }, [loadHomeData]);
 
   const filteredCampaigns = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -142,42 +103,25 @@ export function HomePage() {
     return regions.size || campaigns.length;
   }, [campaigns]);
 
-  const displayStories = useMemo(() => {
-    const liveStories = publicPrayers.map((p) => ({
-      id: p.id,
-      initials: getInitials(p.wakif_name),
-      name: p.wakif_name,
-      city: [p.city, p.province].filter(Boolean).join(', ') || 'Indonesia',
-      program: p.campaign_title,
-      campaignSlug: p.campaign_slug,
-      quote: p.prayer_note,
-      paidAt: p.paid_at,
-    }));
-
-    if (liveStories.length >= 6) {
-      return liveStories.slice(0, 6);
-    }
-
-    const seenQuotes = new Set(liveStories.map((s) => s.quote));
-    const padded = [...liveStories];
-    for (const fallback of WAKIF_STORIES) {
-      if (padded.length >= 6) break;
-      if (!seenQuotes.has(fallback.quote)) {
-        padded.push({
-          id: `fallback-${fallback.name}`,
-          campaignSlug: null,
-          paidAt: null,
-          ...fallback,
-        });
-      }
-    }
-    return padded;
-  }, [publicPrayers]);
+  const displayStories = useMemo(
+    () =>
+      publicPrayers.map((p) => ({
+        id: p.id,
+        initials: getInitials(p.wakif_name),
+        name: p.wakif_name,
+        city: [p.city, p.province].filter(Boolean).join(', ') || 'Indonesia',
+        program: p.campaign_title,
+        campaignSlug: p.campaign_slug,
+        quote: p.prayer_note,
+        paidAt: p.paid_at,
+      })),
+    [publicPrayers]
+  );
 
   return (
     <main>
-      {/* 1. Hero Utama: Momen Kebaikan (Staggered Photo Arch) */}
-      <HeroMomentArch />
+      {/* 1. Hero Utama: Momen Kebaikan (Staggered Photo Arch — Data Live Database) */}
+      <HeroMomentArch campaigns={campaigns} loading={loading} />
 
       {/* 2. Baris Pencapaian Nyata (4 Metrik Live Database) */}
       <section className="bg-surface-subtle py-7 sm:py-9" aria-label="Pencapaian Nyata Wakafin">
@@ -294,13 +238,23 @@ export function HomePage() {
             </div>
           </div>
 
-          {usingMock && (
-            <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs text-ink-secondary">
-              <Info size={16} className="shrink-0 text-brand" aria-hidden="true" />
-              <span>
-                Koneksi sedang terganggu. Data program sementara ditampilkan hingga jaringan
-                kembali normal
-              </span>
+          {loadError && !loading && (
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-5 py-4 text-sm text-danger"
+            >
+              <div className="flex items-start gap-2.5">
+                <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{loadError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadHomeData}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-xs font-semibold text-ink ring-1 ring-border hover:bg-surface-subtle transition-colors cursor-pointer"
+              >
+                <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
+                Muat Ulang
+              </button>
             </div>
           )}
 

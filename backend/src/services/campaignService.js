@@ -218,11 +218,11 @@ export function createCampaignService({
         });
       }
       if (!bannerUrl) {
-        const storageBase = (
-          env.SUPABASE_URL || 'https://wrkmcwwjekbycyehqyux.supabase.co'
-        ).replace(/\/+$/, '');
+        const storageBase = (env.SUPABASE_URL || '').replace(/\/+$/, '');
         const bucket = env.SUPABASE_BUCKET || 'wakafin-assets';
-        bannerUrl = `${storageBase}/storage/v1/object/public/${bucket}/demo/banner-masjid-courtyard.jpg`;
+        bannerUrl = storageBase
+          ? `${storageBase}/storage/v1/object/public/${bucket}/demo/banner-masjid-courtyard.jpg`
+          : '';
       }
 
       let slug = slugify(payload.title);

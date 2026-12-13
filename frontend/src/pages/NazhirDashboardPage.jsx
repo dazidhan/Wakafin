@@ -41,7 +41,7 @@ import { ExpenseFormModal } from '../components/nazhir/ExpenseFormModal.jsx';
 import { MilestoneFormModal } from '../components/nazhir/MilestoneFormModal.jsx';
 import { DeadlineActionModal } from '../components/nazhir/DeadlineActionModal.jsx';
 import { DisbursementRequestModal } from '../components/nazhir/DisbursementRequestModal.jsx';
-import { AnalyticsCharts } from '../components/nazhir/AnalyticsCharts.jsx';
+import { AnalyticsCharts } from '../components/analytics/AnalyticsCharts.jsx';
 import { ConfirmModal } from '../components/common/ConfirmModal.jsx';
 import {
   DISBURSEMENT_STATUS_META,

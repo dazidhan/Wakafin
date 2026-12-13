@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ArrowRight,
+  ArrowsClockwise,
   ArrowSquareOut,
   Crosshair,
-  Info,
   MapPin,
   SealCheck,
+  WarningCircle,
 } from '@phosphor-icons/react';
-import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaigns } from '../services/campaignApi.js';
+import { extractErrorMessage } from '../services/api.js';
 import { formatRupiah, hitungPersen, STATUS_META } from '../utils/formatters.js';
 import {
   INDONESIA_CENTER,
@@ -80,7 +81,7 @@ function buildPopupHtml(campaign) {
 export function ProjectMapPage() {
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [usingMock, setUsingMock] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [activeStatus, setActiveStatus] = useState('ALL');
   const [selectedId, setSelectedId] = useState(null);
 
@@ -90,30 +91,25 @@ export function ProjectMapPage() {
   const markerByIdRef = useRef(new Map());
   const cardRefs = useRef(new Map());
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      setLoading(true);
-      try {
-        const list = await fetchCampaigns();
-        if (!cancelled) {
-          setCampaigns(list);
-          setUsingMock(false);
-        }
-      } catch {
-        if (!cancelled) {
-          setCampaigns(MOCK_CAMPAIGNS);
-          setUsingMock(true);
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const loadCampaigns = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const list = await fetchCampaigns();
+      setCampaigns(list);
+    } catch (err) {
+      setCampaigns([]);
+      setLoadError(
+        extractErrorMessage(err, 'Gagal memuat sebaran lokasi program. Periksa koneksi Anda lalu coba lagi')
+      );
+    } finally {
+      setLoading(false);
     }
-    load();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+    loadCampaigns();
+  }, [loadCampaigns]);
 
   const mappableCampaigns = useMemo(
     () => filterMappableCampaigns(campaigns, activeStatus),
@@ -305,12 +301,23 @@ export function ProjectMapPage() {
         </div>
       </section>
 
-      {usingMock && (
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-ink-secondary">
-          <Info size={16} className="shrink-0 text-brand" aria-hidden="true" />
-          <span>
-            Koneksi sedang terganggu. Lokasi peta sementara menampilkan data terakhir yang tersimpan
-          </span>
+      {loadError && !loading && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger-border bg-danger-bg px-5 py-4 text-sm text-danger"
+        >
+          <div className="flex items-start gap-2.5">
+            <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadCampaigns}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface px-4 text-xs font-semibold text-ink ring-1 ring-border hover:bg-surface-subtle transition-colors cursor-pointer"
+          >
+            <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
+            Muat Ulang
+          </button>
         </div>
       )}
 

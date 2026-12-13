@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowsClockwise,
   ArrowSquareOut,
   Bank,
   Check,
@@ -16,7 +17,6 @@ import {
   WarningCircle,
   WhatsappLogo,
 } from '@phosphor-icons/react';
-import { MOCK_CAMPAIGNS } from '../mocks/mockData.js';
 import { fetchCampaignDetail } from '../services/campaignApi.js';
 import { createDonationCheckout } from '../services/donationApi.js';
 import { fetchCampaignAnalytics } from '../services/transparencyApi.js';
@@ -66,6 +66,7 @@ export function CampaignDetailPage() {
 
   const [campaign, setCampaign] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [activeTab, setActiveTab] = useState('OVERVIEW');
   const [calcMode, setCalcMode] = useState('CUSTOM');
   const [selectedPackageIndex, setSelectedPackageIndex] = useState(0);
@@ -90,45 +91,40 @@ export function CampaignDetailPage() {
     dismissUpdate,
   } = useLiveCampaignUpdates(campaign?.id || null);
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadCampaignDetail = useCallback(async () => {
     setCampaignAnalytics(null);
     setEscrowData(null);
     setSelectedPackageIndex(0);
     setQty(1);
-    async function load() {
-      setLoading(true);
-      try {
-        const data = await fetchCampaignDetail(slug);
-        if (!cancelled) {
-          setCampaign(data);
-          const rem =
-            data.sisa_target !== undefined
-              ? Number(data.sisa_target)
-              : Math.max(0, Number(data.target_amount) - Number(data.collected_amount));
-          setCustomAmount(Math.min(25000, rem) >= getEffectiveMinAmount(rem) ? Math.min(25000, rem) : getEffectiveMinAmount(rem));
-        }
-      } catch (err) {
-        // Fallback mock hanya saat jaringan offline, bukan ketika server menolak 404/403
-        const mock = !err?.response
-          ? MOCK_CAMPAIGNS.find((item) => item.slug === slug || item.id === slug) || null
-          : null;
-        if (!cancelled) {
-          setCampaign(mock);
-          if (mock) {
-            const rem = Number(mock.sisa_target ?? 0);
-            setCustomAmount(Math.min(25000, rem) || MIN_WAKAF_AMOUNT);
-          }
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+    setLoading(true);
+    setLoadError('');
+    try {
+      const data = await fetchCampaignDetail(slug);
+      setCampaign(data);
+      const rem =
+        data.sisa_target !== undefined
+          ? Number(data.sisa_target)
+          : Math.max(0, Number(data.target_amount) - Number(data.collected_amount));
+      setCustomAmount(
+        Math.min(25000, rem) >= getEffectiveMinAmount(rem)
+          ? Math.min(25000, rem)
+          : getEffectiveMinAmount(rem)
+      );
+    } catch (err) {
+      setCampaign(null);
+      if (!err?.response || err.response.status >= 500) {
+        setLoadError(
+          extractErrorMessage(err, 'Gagal memuat detail program wakaf. Periksa koneksi Anda lalu coba lagi')
+        );
       }
+    } finally {
+      setLoading(false);
     }
-    load();
-    return () => {
-      cancelled = true;
-    };
   }, [slug]);
+
+  useEffect(() => {
+    loadCampaignDetail();
+  }, [loadCampaignDetail]);
 
   // Muat analitik spesifik program secara lazy saat tab Analitik Program dibuka
   // dan ikut sinkron ketika live polling menerima pembaruan data baru.
@@ -191,14 +187,33 @@ export function CampaignDetailPage() {
   if (!campaign) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-ink">Program Wakaf Tidak Ditemukan</h1>
-        <Link
-          to="/"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
-        >
-          <ArrowLeft size={16} />
-          Kembali ke Daftar Program
-        </Link>
+        <h1 className="text-2xl font-bold text-ink">
+          {loadError ? 'Gagal Memuat Program Wakaf' : 'Program Wakaf Tidak Ditemukan'}
+        </h1>
+        {loadError && <p className="mt-2 text-sm text-ink-secondary">{loadError}</p>}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {loadError && (
+            <button
+              type="button"
+              onClick={loadCampaignDetail}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover cursor-pointer"
+            >
+              <ArrowsClockwise size={16} weight="bold" aria-hidden="true" />
+              Coba Lagi
+            </button>
+          )}
+          <Link
+            to="/"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
+              loadError
+                ? 'border border-border bg-surface text-ink hover:bg-surface-subtle'
+                : 'bg-brand text-white hover:bg-brand-hover'
+            }`}
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            Kembali ke Daftar Program
+          </Link>
+        </div>
       </main>
     );
   }

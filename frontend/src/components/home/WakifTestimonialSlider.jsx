@@ -204,18 +204,12 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
                             &ldquo;{story.quote}&rdquo;
                           </blockquote>
 
-                          {/* Footer inside Speech Bubble: Verified Wakif (live only) + Program Link */}
+                          {/* Footer inside Speech Bubble: Verified Wakif + Program Link */}
                           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3.5">
-                            {story.paidAt ? (
-                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-success-text">
-                                <SealCheck size={15} weight="fill" aria-hidden="true" />
-                                Wakif Terverifikasi
-                              </span>
-                            ) : (
-                              <span className="text-xs font-medium text-ink-muted">
-                                Inspirasi Wakaf
-                              </span>
-                            )}
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-status-success-text">
+                              <SealCheck size={15} weight="fill" aria-hidden="true" />
+                              Wakif Terverifikasi
+                            </span>
                             {story.campaignSlug ? (
                               <Link
                                 to={`/campaigns/${story.campaignSlug}`}

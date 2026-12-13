@@ -1,6 +1,6 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from '@phosphor-icons/react';
-import { HERO_MOMENT_SLOTS } from '../../data/heroMoments.js';
 
 const COLUMN_CONFIG = [
   { col: 1, ghostClass: 'h-12 lg:h-14', offsetClass: 'pt-0', accentGuide: false },
@@ -16,7 +16,44 @@ const COLUMN_CONFIG = [
   { col: 11, ghostClass: 'h-12 lg:h-14', offsetClass: 'pt-0', accentGuide: false },
 ];
 
-function MomentTile({ tile, tiltRight = false }) {
+// Konfigurasi layout 15 ubin foto pada 11 kolom — gambar & tautan diisi dinamis dari database
+const ARCH_SLOT_LAYOUT = [
+  { id: 'slot-1', column: 1, imagePosition: 'object-left' },
+  { id: 'slot-2', column: 1, imagePosition: 'object-right' },
+  { id: 'slot-3', column: 2, imagePosition: 'object-center' },
+  { id: 'slot-4', column: 2, imagePosition: 'object-left' },
+  { id: 'slot-5', column: 3, imagePosition: 'object-center' },
+  { id: 'slot-6', column: 4, imagePosition: 'object-left' },
+  { id: 'slot-7', column: 5, imagePosition: 'object-left' },
+  { id: 'slot-8', column: 6, imagePosition: 'object-center' },
+  { id: 'slot-9', column: 7, imagePosition: 'object-right' },
+  { id: 'slot-10', column: 8, imagePosition: 'object-right' },
+  { id: 'slot-11', column: 9, imagePosition: 'object-center' },
+  { id: 'slot-12', column: 10, imagePosition: 'object-right' },
+  { id: 'slot-13', column: 10, imagePosition: 'object-left', featuredTilt: true },
+  { id: 'slot-14', column: 11, imagePosition: 'object-left' },
+  { id: 'slot-15', column: 11, imagePosition: 'object-right' },
+];
+
+function MomentTile({ tile, tiltRight = false, loading = false }) {
+  if (loading) {
+    return (
+      <div
+        aria-hidden="true"
+        className="aspect-[7/8] w-full animate-pulse rounded-xl bg-surface-muted/85"
+      />
+    );
+  }
+
+  if (!tile?.imageUrl || !tile?.campaignSlug) {
+    return (
+      <div
+        aria-hidden="true"
+        className="aspect-[7/8] w-full rounded-xl bg-surface-subtle/85 ring-1 ring-border/40"
+      />
+    );
+  }
+
   const hoverTransform = tile.featuredTilt
     ? 'hover:-translate-y-1.5 hover:scale-[1.06] hover:-rotate-2'
     : tiltRight
@@ -50,22 +87,31 @@ function MomentTile({ tile, tiltRight = false }) {
   );
 }
 
-export function HeroMomentArch() {
-  const slotsByCol = new Map();
-  for (const slot of HERO_MOMENT_SLOTS) {
-    if (!slotsByCol.has(slot.column)) slotsByCol.set(slot.column, []);
-    slotsByCol.get(slot.column).push(slot);
-  }
+export function HeroMomentArch({ campaigns = [], loading = false }) {
+  const slots = useMemo(() => {
+    const withBanners = campaigns.filter((c) => Boolean(c?.banner_url && c?.slug));
+    return ARCH_SLOT_LAYOUT.map((layout, idx) => {
+      const camp = withBanners.length > 0 ? withBanners[idx % withBanners.length] : null;
+      return {
+        ...layout,
+        imageUrl: camp?.banner_url || null,
+        label: camp?.title || '',
+        campaignSlug: camp?.slug || null,
+      };
+    });
+  }, [campaigns]);
+
+  const slotsByCol = useMemo(() => {
+    const grouped = new Map();
+    for (const slot of slots) {
+      if (!grouped.has(slot.column)) grouped.set(slot.column, []);
+      grouped.get(slot.column).push(slot);
+    }
+    return grouped;
+  }, [slots]);
 
   // 6 distinct tiles for compact mobile arch
-  const mobileTiles = [
-    HERO_MOMENT_SLOTS[0],
-    HERO_MOMENT_SLOTS[2],
-    HERO_MOMENT_SLOTS[4],
-    HERO_MOMENT_SLOTS[6],
-    HERO_MOMENT_SLOTS[3],
-    HERO_MOMENT_SLOTS[5],
-  ];
+  const mobileTiles = [slots[0], slots[2], slots[4], slots[6], slots[3], slots[5]];
 
   return (
     <section className="relative overflow-hidden bg-surface pt-0 pb-12 sm:pb-14">
@@ -102,7 +148,12 @@ export function HeroMomentArch() {
                   />
                 )}
                 {colTiles.map((tile, idx) => (
-                  <MomentTile key={tile.id} tile={tile} tiltRight={(colIdx + idx) % 2 === 1} />
+                  <MomentTile
+                    key={tile.id}
+                    tile={tile}
+                    tiltRight={(colIdx + idx) % 2 === 1}
+                    loading={loading}
+                  />
                 ))}
               </div>
             );
@@ -112,16 +163,16 @@ export function HeroMomentArch() {
         {/* Mobile Compact Staggered Mosaic (6 portrait tiles) */}
         <div className="relative z-10 grid grid-cols-3 gap-2.5 pt-3 md:hidden">
           <div className="flex flex-col gap-2.5 pt-5">
-            <MomentTile tile={mobileTiles[0]} />
-            <MomentTile tile={mobileTiles[1]} tiltRight />
+            <MomentTile tile={mobileTiles[0]} loading={loading} />
+            <MomentTile tile={mobileTiles[1]} tiltRight loading={loading} />
           </div>
           <div className="flex flex-col gap-2.5 pt-0">
-            <MomentTile tile={mobileTiles[2]} tiltRight />
-            <MomentTile tile={mobileTiles[3]} />
+            <MomentTile tile={mobileTiles[2]} tiltRight loading={loading} />
+            <MomentTile tile={mobileTiles[3]} loading={loading} />
           </div>
           <div className="flex flex-col gap-2.5 pt-5">
-            <MomentTile tile={mobileTiles[4]} />
-            <MomentTile tile={mobileTiles[5]} tiltRight />
+            <MomentTile tile={mobileTiles[4]} loading={loading} />
+            <MomentTile tile={mobileTiles[5]} tiltRight loading={loading} />
           </div>
         </div>
 
