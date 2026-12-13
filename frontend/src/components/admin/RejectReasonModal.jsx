@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WarningCircle, X } from '@phosphor-icons/react';
+import { ModalShell } from '../common/ModalShell.jsx';
 
 export function RejectReasonModal({
   open,
@@ -22,17 +23,6 @@ export function RejectReasonModal({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const handleKey = (e) => {
-      if (e.key === 'Escape' && !loading) onCancel?.();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [open, loading, onCancel]);
-
-  if (!open) return null;
-
   const handleSubmit = (e) => {
     e.preventDefault();
     const trimmed = reason.trim();
@@ -45,40 +35,41 @@ export function RejectReasonModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="reject-modal-title"
+    <ModalShell
+      open={open}
+      onClose={onCancel}
+      busy={loading}
+      maxWidthClass="max-w-lg"
+      labelledBy="reject-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-xl">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger">
-              <WarningCircle size={22} weight="fill" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="reject-modal-title" className="text-base font-bold text-ink">
-                {title}
-              </h2>
-              {description && (
-                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{description}</p>
-              )}
-            </div>
+      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-6 py-4">
+        <div className="flex items-start gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger">
+            <WarningCircle size={22} weight="fill" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id="reject-modal-title" className="text-base font-bold text-ink">
+              {title}
+            </h2>
+            {description && (
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{description}</p>
+            )}
           </div>
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onCancel}
-            aria-label="Tutup modal"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={onCancel}
+          aria-label="Tutup modal"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink cursor-pointer"
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           <div>
             <label htmlFor="reject-reason-input" className="block text-xs font-semibold text-ink">
               Alasan Penolakan / Catatan Revisi
@@ -107,26 +98,26 @@ export function RejectReasonModal({
               {localError || error}
             </div>
           )}
+        </div>
 
-          <div className="flex flex-wrap justify-end gap-2 pt-1">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={onCancel}
-              className="min-h-10 rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="min-h-10 rounded-lg bg-danger px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
-            >
-              {loading ? 'Memproses...' : confirmLabel}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border bg-surface px-6 py-4">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onCancel}
+            className="min-h-10 rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-subtle cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="min-h-10 rounded-lg bg-danger px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? 'Memproses...' : confirmLabel}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }

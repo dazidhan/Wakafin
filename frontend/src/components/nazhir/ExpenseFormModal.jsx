@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, WarningCircle } from '@phosphor-icons/react';
+import { ModalShell } from '../common/ModalShell.jsx';
 
 const MAX_BYTES = 3 * 1024 * 1024;
 
@@ -47,28 +48,30 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
   const displayError = localError || error;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="expense-modal-title"
+    <ModalShell
+      open={isOpen}
+      onClose={onClose}
+      busy={submitting}
+      maxWidthClass="max-w-lg"
+      labelledBy="expense-modal-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-border bg-surface shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 id="expense-modal-title" className="text-base font-bold text-ink">
-            Catat Pengeluaran Buku Kas
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup form pengeluaran"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
-          >
-            <X size={20} />
-          </button>
-        </div>
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
+        <h2 id="expense-modal-title" className="text-base font-bold text-ink">
+          Catat Pengeluaran Buku Kas
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={submitting}
+          aria-label="Tutup form pengeluaran"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           <p className="text-xs text-ink-secondary">
             Program: <strong className="text-ink">{campaign.title}</strong>
           </p>
@@ -126,25 +129,26 @@ export function ExpenseFormModal({ isOpen, onClose, campaign, onSubmit, submitti
               className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-md file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink"
             />
           </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
-            >
-              {submitting ? 'Menyimpan...' : 'Simpan Pengeluaran'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+          >
+            {submitting ? 'Menyimpan...' : 'Simpan Pengeluaran'}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }

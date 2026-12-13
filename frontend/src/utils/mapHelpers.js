@@ -62,6 +62,13 @@ export function escapeHtml(raw) {
     .replace(/'/g, '&#39;');
 }
 
+export function buildGoogleMapsUrl(latitude, longitude) {
+  if (!hasValidCoordinates({ latitude, longitude })) return null;
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  return `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
 export function buildPinSvg(color = '#9A6B16', isSelected = false) {
   const size = isSelected ? 38 : 32;
   const stroke = isSelected ? '#1C1917' : '#FFFFFF';

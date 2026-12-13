@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, WarningCircle } from '@phosphor-icons/react';
+import { ModalShell } from '../common/ModalShell.jsx';
 
 const MAX_BYTES = 3 * 1024 * 1024;
 
@@ -121,28 +122,30 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
   const displayError = localError || error;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="campaign-modal-title"
+    <ModalShell
+      open={isOpen}
+      onClose={onClose}
+      busy={submitting}
+      maxWidthClass="max-w-2xl"
+      labelledBy="campaign-modal-title"
     >
-      <div className="my-8 w-full max-w-xl rounded-lg border border-border bg-surface shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 id="campaign-modal-title" className="text-base font-bold text-ink">
-            {initialData ? 'Edit Program Wakaf' : 'Buat Program Wakaf Baru'}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup form kampanye"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
-          >
-            <X size={20} />
-          </button>
-        </div>
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
+        <h2 id="campaign-modal-title" className="text-base font-bold text-ink">
+          {initialData ? 'Edit Program Wakaf' : 'Buat Program Wakaf Baru'}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={submitting}
+          aria-label="Tutup form kampanye"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {displayError && (
             <div
               role="alert"
@@ -326,25 +329,26 @@ export function CampaignFormModal({ isOpen, onClose, initialData, onSubmit, subm
               className="block w-full text-sm text-ink-secondary file:mr-3 file:min-h-10 file:rounded-md file:border file:border-border file:bg-surface-subtle file:px-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-muted"
             />
           </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
-            >
-              {submitting ? 'Menyimpan...' : initialData ? 'Simpan Perubahan' : 'Buat Program'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:opacity-50 cursor-pointer"
+          >
+            {submitting ? 'Menyimpan...' : initialData ? 'Simpan Perubahan' : 'Buat Program'}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }

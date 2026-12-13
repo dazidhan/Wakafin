@@ -12,6 +12,7 @@ import { changeMyPassword, updateMyDomicile } from '../../services/authApi.js';
 import { extractErrorMessage } from '../../services/api.js';
 import { ROLE_LABEL } from '../../utils/formatters.js';
 import { INDONESIA_PROVINCES } from '../../utils/provinces.js';
+import { ModalShell } from '../common/ModalShell.jsx';
 
 const TABS = [
   { key: 'DOMICILE', label: 'Domisili Akun', icon: MapPin },
@@ -34,21 +35,13 @@ export function ProfileSettingsModal({ open, onClose }) {
   const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) return;
     setProvince(user?.province || 'DKI Jakarta');
     setCity(user?.city || '');
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
     setFeedback(null);
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !domicileSubmitting && !passwordSubmitting) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, user?.province, user?.city]);
 
   if (!open || !user) return null;
@@ -132,75 +125,72 @@ export function ProfileSettingsModal({ open, onClose }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="profile-settings-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !isBusy) onClose();
-      }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      busy={isBusy}
+      maxWidthClass="max-w-lg"
+      labelledBy="profile-settings-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-border bg-surface shadow-xl">
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-brand">
-              <UserCircle size={24} weight="duotone" aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="profile-settings-title" className="text-base font-bold text-ink">
-                Pengaturan Akun
-              </h2>
-              <p className="text-xs text-ink-secondary">
-                {user.name} · {user.email} · {ROLE_LABEL[user.role] || user.role}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isBusy}
-            aria-label="Tutup pengaturan akun"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-secondary hover:bg-surface-subtle hover:text-ink cursor-pointer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="px-6 pt-4">
-          <div
-            className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
-            role="tablist"
-            aria-label="Menu Pengaturan Akun"
-          >
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => {
-                    setActiveTab(tab.key);
-                    setFeedback(null);
-                  }}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
-                    isActive
-                      ? 'bg-brand text-white'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  <Icon size={15} weight={isActive ? 'bold' : 'regular'} aria-hidden="true" />
-                  {tab.label}
-                </button>
-              );
-            })}
+      <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft text-brand">
+            <UserCircle size={24} weight="duotone" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 id="profile-settings-title" className="text-base font-bold text-ink">
+              Pengaturan Akun
+            </h2>
+            <p className="text-xs text-ink-secondary">
+              {user.name} · {user.email} · {ROLE_LABEL[user.role] || user.role}
+            </p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isBusy}
+          aria-label="Tutup pengaturan akun"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-secondary hover:bg-surface-subtle hover:text-ink cursor-pointer"
+        >
+          <X size={18} />
+        </button>
+      </div>
 
-        <div className="p-6">
+      <div className="shrink-0 px-6 pt-4">
+        <div
+          className="inline-flex rounded-lg border border-border bg-surface-subtle p-1"
+          role="tablist"
+          aria-label="Menu Pengaturan Akun"
+        >
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  setFeedback(null);
+                }}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-brand text-white'
+                    : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                <Icon size={15} weight={isActive ? 'bold' : 'regular'} aria-hidden="true" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-6">
           {feedback && (
             <div
               role={feedback.type === 'error' ? 'alert' : 'status'}
@@ -348,8 +338,7 @@ export function ProfileSettingsModal({ open, onClose }) {
               </div>
             </form>
           )}
-        </div>
       </div>
-    </div>
+    </ModalShell>
   );
 }

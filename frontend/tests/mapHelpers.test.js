@@ -3,6 +3,7 @@ import {
   hasValidCoordinates,
   filterMappableCampaigns,
   escapeHtml,
+  buildGoogleMapsUrl,
   STATUS_PIN_META,
 } from '../src/utils/mapHelpers.js';
 
@@ -37,5 +38,13 @@ describe('Peta Project mapHelpers', () => {
       'AKTIF',
       'DITUTUP',
     ]);
+  });
+
+  it('builds sanitized Google Maps links only for valid coordinates', () => {
+    expect(buildGoogleMapsUrl(-0.4642, 100.588)).toBe(
+      'https://www.google.com/maps?q=-0.4642%2C100.588'
+    );
+    expect(buildGoogleMapsUrl(null, 100.588)).toBeNull();
+    expect(buildGoogleMapsUrl(999, 100.588)).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  ArrowSquareOut,
   Check,
   Copy,
   MapPin,
@@ -36,6 +37,7 @@ import {
   formatWakafPortion,
   getEffectiveMinAmount,
 } from '../utils/calculator.js';
+import { buildGoogleMapsUrl } from '../utils/mapHelpers.js';
 
 const CampaignAnalyticsTab = lazy(() =>
   import('../components/campaign/CampaignAnalyticsTab.jsx').then((m) => ({
@@ -259,12 +261,25 @@ export function CampaignDetailPage() {
               >
                 {statusInfo.label}
               </span>
-              {campaign.location_name && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
-                  <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
-                  {campaign.location_name}
-                </span>
-              )}
+              {campaign.location_name &&
+                (buildGoogleMapsUrl(campaign.latitude, campaign.longitude) ? (
+                  <a
+                    href={buildGoogleMapsUrl(campaign.latitude, campaign.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Buka lokasi di Google Maps"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary hover:border-brand-border hover:text-brand transition-colors"
+                  >
+                    <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
+                    <span>{campaign.location_name}</span>
+                    <ArrowSquareOut size={12} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-secondary">
+                    <MapPin size={13} weight="fill" className="text-brand" aria-hidden="true" />
+                    {campaign.location_name}
+                  </span>
+                ))}
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               {campaign.title}

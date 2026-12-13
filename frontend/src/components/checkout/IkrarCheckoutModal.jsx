@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
 import { formatRupiah } from '../../utils/formatters.js';
 import { formatWakafPortion } from '../../utils/calculator.js';
+import { ModalShell } from '../common/ModalShell.jsx';
 
 export function IkrarCheckoutModal({
   isOpen,
@@ -49,31 +50,33 @@ export function IkrarCheckoutModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="ikrar-modal-title"
+    <ModalShell
+      open={isOpen}
+      onClose={onClose}
+      busy={submitting}
+      maxWidthClass="max-w-lg"
+      labelledBy="ikrar-modal-title"
     >
-      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface shadow-xl">
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <div className="flex items-center gap-2">
-            <ShieldCheck size={20} weight="bold" className="text-brand" aria-hidden="true" />
-            <h2 id="ikrar-modal-title" className="text-base font-bold text-ink">
-              Akad &amp; Ikrar Wakaf Digital
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup dialog ikrar wakaf"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink cursor-pointer"
-          >
-            <X size={20} />
-          </button>
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck size={20} weight="bold" className="text-brand" aria-hidden="true" />
+          <h2 id="ikrar-modal-title" className="text-base font-bold text-ink">
+            Akad &amp; Ikrar Wakaf Digital
+          </h2>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={submitting}
+          aria-label="Tutup dialog ikrar wakaf"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink cursor-pointer"
+        >
+          <X size={20} />
+        </button>
+      </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
           <div className="rounded-md border border-border bg-surface-subtle p-4 text-sm">
             <p className="font-semibold text-ink">{campaign.title}</p>
             <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-border pt-2">
@@ -159,25 +162,26 @@ export function IkrarCheckoutModal({
               </p>
             </div>
           </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={!ikrarAccepted || submitting}
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
-            >
-              {submitting ? 'Menyiapkan Pembayaran...' : 'Lanjutkan Pembayaran'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-border bg-surface px-6 py-4 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-medium text-ink-secondary hover:bg-surface-subtle cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={!ikrarAccepted || submitting}
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 transition-all cursor-pointer"
+          >
+            {submitting ? 'Menyiapkan Pembayaran...' : 'Lanjutkan Pembayaran'}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }

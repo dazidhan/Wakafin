@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ArrowRight,
+  ArrowSquareOut,
   Crosshair,
   Info,
   MapPin,
@@ -17,6 +18,7 @@ import {
   INDONESIA_CENTER,
   INDONESIA_DEFAULT_ZOOM,
   STATUS_PIN_META,
+  buildGoogleMapsUrl,
   buildPinSvg,
   escapeHtml,
   filterMappableCampaigns,
@@ -39,9 +41,10 @@ function buildPopupHtml(campaign) {
   const safeNazhir = escapeHtml(campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara');
   const safeBanner = escapeHtml(campaign.banner_url || '');
   const safeSlug = encodeURIComponent(campaign.slug);
+  const googleMapsUrl = buildGoogleMapsUrl(campaign.latitude, campaign.longitude);
 
   return `
-    <div style="width:236px;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917;">
+    <div style="width:240px;font-family:'DM Sans',system-ui,sans-serif;color:#1C1917;">
       ${
         safeBanner
           ? `<img src="${safeBanner}" alt="${safeTitle}" style="width:100%;height:108px;object-fit:cover;border-radius:8px;margin-bottom:8px;border:1px solid #E6DFD1;" />`
@@ -61,9 +64,16 @@ function buildPopupHtml(campaign) {
       <div style="height:6px;width:100%;background:#F2ECE0;border-radius:9999px;overflow:hidden;margin-bottom:10px;">
         <div style="height:100%;width:${persen}%;background:${pinColor};border-radius:9999px;"></div>
       </div>
-      <a href="/campaigns/${safeSlug}" style="display:block;text-align:center;background:#9A6B16;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 10px;border-radius:8px;text-decoration:none;">
-        Lihat Program &amp; Wakaf
-      </a>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <a href="/campaigns/${safeSlug}" style="display:block;text-align:center;background:#9A6B16;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 10px;border-radius:8px;text-decoration:none;">
+          Lihat Program &amp; Wakaf
+        </a>
+        ${
+          googleMapsUrl
+            ? `<a href="${escapeHtml(googleMapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;background:#FAF7F0;color:#1C1917;border:1px solid #E6DFD1;font-size:11px;font-weight:600;padding:6px 10px;border-radius:8px;text-decoration:none;">Buka di Google Maps ↗</a>`
+            : ''
+        }
+      </div>
     </div>
   `;
 }
@@ -119,13 +129,14 @@ export function ProjectMapPage() {
       center: INDONESIA_CENTER,
       zoom: INDONESIA_DEFAULT_ZOOM,
       minZoom: 4,
-      maxZoom: 16,
+      maxZoom: 19,
       scrollWheelZoom: true,
     });
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 18,
+      maxZoom: 19,
+      maxNativeZoom: 19,
     }).addTo(map);
 
     const layerGroup = L.layerGroup().addTo(map);
@@ -198,21 +209,21 @@ export function ProjectMapPage() {
 
     if (mappableCampaigns.length === 1) {
       const only = mappableCampaigns[0];
-      map.flyTo([Number(only.latitude), Number(only.longitude)], 8, { duration: 0.65 });
+      map.flyTo([Number(only.latitude), Number(only.longitude)], 14, { duration: 0.65 });
       return;
     }
 
     const bounds = L.latLngBounds(
       mappableCampaigns.map((c) => [Number(c.latitude), Number(c.longitude)])
     );
-    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 8 });
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
   }, [mappableCampaigns]);
 
   const handleFocusCampaign = (campaign) => {
     setSelectedId(campaign.id);
     const map = mapInstanceRef.current;
     if (map) {
-      map.flyTo([Number(campaign.latitude), Number(campaign.longitude)], 8, {
+      map.flyTo([Number(campaign.latitude), Number(campaign.longitude)], 14, {
         duration: 0.75,
       });
     }
@@ -408,14 +419,26 @@ export function ProjectMapPage() {
                       </p>
                     </button>
 
-                    <div className="mt-3 border-t border-border/80 pt-2.5">
+                    <div className="mt-3 flex items-center gap-2 border-t border-border/80 pt-2.5">
                       <Link
                         to={`/campaigns/${item.slug}`}
-                        className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
+                        className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand-hover transition-colors"
                       >
-                        Lihat Program &amp; Wakaf
+                        Lihat Program
                         <ArrowRight size={14} weight="bold" aria-hidden="true" />
                       </Link>
+                      {buildGoogleMapsUrl(item.latitude, item.longitude) && (
+                        <a
+                          href={buildGoogleMapsUrl(item.latitude, item.longitude)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Buka titik lokasi di Google Maps"
+                          className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-ink hover:border-brand-border hover:text-brand transition-colors"
+                        >
+                          <span>Google Maps</span>
+                          <ArrowSquareOut size={14} aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   </li>
                 );
