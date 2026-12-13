@@ -243,6 +243,21 @@ export function createDonationService({
         );
       }
 
+      // Midtrans Dashboard "Test notification URL" mengirim order_id sintetis payment_notif_test_*
+      // yang ditandatangani sah dengan Server Key tetapi tidak ada di tabel donations.
+      if (
+        typeof payload?.order_id === 'string' &&
+        payload.order_id.startsWith('payment_notif_test_')
+      ) {
+        return {
+          order_id: payload.order_id,
+          payment_status: 'TEST_ACKNOWLEDGED',
+          already_settled: false,
+          campaign_status: null,
+          certificate: null,
+        };
+      }
+
       const targetStatus = mapMidtransStatus(payload.transaction_status, payload.fraud_status);
       const result = await donationRepository.runSettlementTransaction({
         orderId: payload.order_id,

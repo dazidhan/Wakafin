@@ -217,4 +217,34 @@ describe('Sprint 2 Fase 2C — ACID Settlement, Idempotency (T4), Auto-Lock (T5)
     expect(ledger.description).not.toContain('null');
     expect(ledger.description).not.toContain('0 paket');
   });
+
+  it('Midtrans Dashboard Test Notification: returns 200 TEST_ACKNOWLEDGED for signed payment_notif_test_* and 401 when forged', async () => {
+    const testPayload = {
+      order_id: 'payment_notif_test_G123456_001',
+      status_code: '200',
+      gross_amount: '10000.00',
+      transaction_status: 'settlement',
+    };
+    const forgedRes = await request(app)
+      .post('/api/payments/midtrans-webhook')
+      .send({ ...testPayload, signature_key: 'invalid-test-signature' });
+    expect(forgedRes.status).toBe(401);
+
+    testPayload.signature_key = computeMidtransSignature(testPayload, TEST_SERVER_KEY);
+
+    const primaryRes = await request(app)
+      .post('/api/payments/midtrans-webhook')
+      .send(testPayload);
+    expect(primaryRes.status).toBe(200);
+    expect(primaryRes.body.data.payment_status).toBe('TEST_ACKNOWLEDGED');
+
+    const aliasRes = await request(app)
+      .post('/api/payments/midtrans/notification')
+      .send(testPayload);
+    expect(aliasRes.status).toBe(200);
+    expect(aliasRes.body.data.payment_status).toBe('TEST_ACKNOWLEDGED');
+
+    expect(repos.stores.certificates.size).toBe(0);
+    expect(repos.stores.ledgerEntries.size).toBe(0);
+  });
 });

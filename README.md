@@ -197,7 +197,7 @@ npm run dev
 ## Pengujian Otomatis & Build Verification
 
 ```bash
-# Backend tests (11 file, 59 test — menggunakan in-memory store, tidak butuh koneksi DB)
+# Backend tests (11 file, 60 test — menggunakan in-memory store, tidak butuh koneksi DB)
 cd backend
 npm test
 
@@ -220,7 +220,7 @@ npm run build
    - Isi `VITE_API_BASE_URL=https://<domain-backend>.vercel.app/api`, `VITE_MIDTRANS_CLIENT_KEY`, dan `VITE_MIDTRANS_SNAP_URL=https://app.sandbox.midtrans.com/snap/snap.js`.
 3. **Sinkronisasi CORS & Midtrans Webhook:**
    - Perbarui `FRONTEND_URL` di Project Backend Vercel sesuai domain Frontend aktual, lalu klik **Redeploy**.
-   - Di **Midtrans Dashboard Sandbox → Settings → Payment Notification URL**, isi `https://<domain-backend>.vercel.app/api/payments/midtrans/notification`.
+   - Di **Midtrans Dashboard Sandbox → Settings → Payment Notification URL**, isi `https://<domain-backend>.vercel.app/api/payments/midtrans-webhook`.
 4. **Rollback:** Jika terjadi kendala setelah rilis, buka tab **Deployments** pada project terkait di Vercel lalu pilih **Instant Rollback** ke rilis stabil sebelumnya.
 
 ---
