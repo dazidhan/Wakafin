@@ -26,7 +26,7 @@ function getPrimaryPanelMeta(role) {
   if (role === 'NAZHIR') {
     return { to: '/nazhir', label: 'Panel Nazhir', icon: ShieldCheck };
   }
-  return { to: '/dashboard', label: 'Dashboard', icon: SquaresFour };
+  return { to: '/dashboard', label: 'Wakaf Saya', icon: SquaresFour };
 }
 
 export function Navbar() {
@@ -171,7 +171,7 @@ export function Navbar() {
                             className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-subtle transition-colors"
                           >
                             <Crown size={16} className="text-brand shrink-0" aria-hidden="true" />
-                            <span>Panel Super Admin</span>
+                            <span>Panel Admin</span>
                           </Link>
                         )}
 
@@ -187,7 +187,7 @@ export function Navbar() {
                               className="text-brand shrink-0"
                               aria-hidden="true"
                             />
-                            <span>Panel Pengelola Nazhir</span>
+                            <span>Panel Nazhir</span>
                           </Link>
                         )}
 
@@ -202,7 +202,7 @@ export function Navbar() {
                             className="text-brand shrink-0"
                             aria-hidden="true"
                           />
-                          <span>Dashboard Wakif</span>
+                          <span>Wakaf Saya</span>
                         </Link>
 
                         {user?.role === 'WAKIF' && (
@@ -217,7 +217,7 @@ export function Navbar() {
                               className="text-brand shrink-0"
                               aria-hidden="true"
                             />
-                            <span>Ajukan Jadi Nazhir</span>
+                            <span>Daftar Jadi Nazhir</span>
                           </Link>
                         )}
 
@@ -262,7 +262,7 @@ export function Navbar() {
                   to="/register"
                   className="inline-flex min-h-10 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover active:scale-[0.98] transition-all whitespace-nowrap shadow-xs"
                 >
-                  Daftar Wakif
+                  Daftar Akun
                 </Link>
               </>
             )}
@@ -320,7 +320,7 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                     >
-                      Panel Super Admin
+                      Panel Admin
                     </NavLink>
                   )}
                   {(user?.role === 'NAZHIR' || user?.role === 'SUPER_ADMIN') && (
@@ -329,7 +329,7 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                     >
-                      Panel Pengelola Nazhir
+                      Panel Nazhir
                     </NavLink>
                   )}
                   <NavLink
@@ -337,7 +337,7 @@ export function Navbar() {
                     onClick={() => setMenuOpen(false)}
                     className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-ink hover:bg-surface-subtle"
                   >
-                    Dashboard Wakif
+                    Wakaf Saya
                   </NavLink>
                   {user?.role === 'WAKIF' && (
                     <NavLink
@@ -345,7 +345,7 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-brand hover:bg-brand-soft/50"
                     >
-                      Ajukan Jadi Nazhir
+                      Daftar Jadi Nazhir
                     </NavLink>
                   )}
                 </div>
@@ -388,7 +388,7 @@ export function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className="flex min-h-11 w-full items-center justify-center rounded-md bg-brand text-sm font-semibold text-white"
                     >
-                      Daftar Wakif
+                      Daftar Akun
                     </Link>
                   </>
                 )}

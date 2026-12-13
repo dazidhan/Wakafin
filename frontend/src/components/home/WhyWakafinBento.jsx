@@ -15,8 +15,8 @@ export function WhyWakafinBento() {
             <span className="block text-brand">amanah dari akad hingga manfaat</span>
           </h2>
           <p className="mx-auto mt-3.5 max-w-xl text-[15px] sm:text-base leading-relaxed text-ink-secondary">
-            Dirancang hangat dan mudah dipahami siapa saja, sambil menjaga ketertiban akad serta
-            keterbukaan dana hingga aset dimanfaatkan masyarakat
+            Mudah diikuti siapa saja, jelas akadnya, dan terbuka laporannya hingga manfaat
+            fasilitas dirasakan langsung oleh warga
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export function WhyWakafinBento() {
               </h3>
               <p className="mt-2.5 text-[15px] leading-relaxed text-ink-secondary">
                 Setiap niat wakaf diawali lafaz ikrar sah dan langsung tercatat dalam sertifikat
-                digital ber-QR yang bisa diverifikasi siapa saja
+                digital dilengkapi QR Code yang dapat diverifikasi siapa saja
               </p>
             </div>
           </article>
@@ -51,8 +51,8 @@ export function WhyWakafinBento() {
                 Patungan Ringan Mulai Rp 10.000
               </h3>
               <p className="mt-2.5 text-[15px] leading-relaxed text-ink-secondary">
-                Siapa pun bisa ikut membangun aset kebaikan tanpa menunggu dana besar, cukup
-                sesuaikan nominal dengan kemampuan hari ini
+                Siapa pun bisa ikut berwakaf tanpa menunggu dana besar. Cukup sesuaikan nominal
+                dengan kemampuan Anda hari ini
               </p>
             </div>
 
@@ -73,8 +73,8 @@ export function WhyWakafinBento() {
                 Kabar Lapangan Terbuka
               </h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-ink-secondary">
-                Pemasukan, kuitansi belanja, hingga foto progres aset di lapangan dapat dipantau
-                langsung
+                Catatan dana masuk, bukti belanja, hingga foto perkembangan di lapangan dapat Anda
+                pantau langsung
               </p>
             </div>
 
@@ -95,8 +95,8 @@ export function WhyWakafinBento() {
                 Manfaat Aset Berkelanjutan
               </h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-ink-secondary">
-                Program terus dikawal setelah target tercapai hingga aset beroperasi dan dirawat
-                bagi masyarakat
+                Setelah target terpenuhi, pembangunan hingga perawatan fasilitas terus dilaporkan
+                agar manfaatnya dirasakan warga
               </p>
             </div>
 
@@ -117,14 +117,14 @@ export function WhyWakafinBento() {
                 Prinsip Pengelolaan Amanah
               </h3>
               <p className="mt-2.5 text-[15px] leading-relaxed text-ink-secondary">
-                Selaras kaidah Wakaf Melalui Uang (UU No. 41 Tahun 2004), dana yang Anda titipkan
-                diwujudkan menjadi aset fisik kekal dengan dokumentasi terbuka
+                Mengacu pada UU Wakaf No. 41 Tahun 2004, setiap dana wakaf diwujudkan menjadi
+                fasilitas bermanfaat jangka panjang dengan laporan yang terbuka
               </p>
               <Link
                 to="/tentang-kami"
                 className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
               >
-                Pelajari tata kelola kami
+                Pelajari cara kerja kami
                 <ArrowRight size={15} weight="bold" aria-hidden="true" />
               </Link>
             </div>
@@ -143,10 +143,11 @@ export function WhyWakafinBento() {
           <article className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] bg-surface p-6 shadow-[var(--shadow-soft)] ring-1 ring-border/45 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-hover)] md:col-span-4">
             <div className="relative z-10">
               <h3 className="text-[21px] sm:text-[22px] font-bold leading-[1.2] text-ink">
-                Terhubung Lintas Nusantara
+                Jangkauan Berbagai Daerah
               </h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-ink-secondary">
-                Pantau langsung sebaran titik program wakaf aktif di berbagai wilayah Indonesia
+                Lihat langsung lokasi program wakaf yang sedang berjalan di berbagai daerah
+                Indonesia
               </p>
               <Link
                 to="/peta-program"

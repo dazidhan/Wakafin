@@ -54,7 +54,7 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
 
   if (loading) {
     return (
-      <div className="space-y-4" aria-label="Memuat analitik program wakaf">
+      <div className="space-y-4" aria-label="Memuat statistik program wakaf">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-muted" />
@@ -90,12 +90,12 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
   const fundBreakdown = analytics?.fund_breakdown || [];
 
   return (
-    <div className="space-y-5" aria-label="Analitik Program Wakaf">
+    <div className="space-y-5" aria-label="Statistik Program Wakaf">
       {/* 4 Kartu KPI Program (Grid 2x2) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Dana Terhimpun</span>
+            <span className="text-xs font-medium text-ink-muted">Dana Masuk</span>
             <Wallet size={17} className="text-brand shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-1.5 font-display text-xl font-bold text-ink tabular-nums">
@@ -108,14 +108,14 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
 
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-ink-muted">Tersalurkan ke Aset</span>
+            <span className="text-xs font-medium text-ink-muted">Dana Tersalurkan</span>
             <ArrowsLeftRight size={17} className="text-teal-700 shrink-0" aria-hidden="true" />
           </div>
           <p className="mt-1.5 font-display text-xl font-bold text-ink tabular-nums">
             {formatRupiah(kpi.total_disbursed_amount)}
           </p>
           <p className="mt-0.5 text-xs text-ink-secondary">
-            {disburseRatio}% dari dana masuk berdasar nota kas
+            {disburseRatio}% dari total dana masuk sesuai bukti belanja
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
           <p className="mt-1.5 font-display text-xl font-bold text-brand tabular-nums">
             {formatRupiah(kpi.cash_balance)}
           </p>
-          <p className="mt-0.5 text-xs text-ink-secondary">Dana siap salur pada Buku Kas</p>
+          <p className="mt-0.5 text-xs text-ink-secondary">Dana tersedia untuk pengadaan aset</p>
         </div>
 
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
@@ -139,18 +139,18 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
             {formatRupiah(kpi.average_donation_amount)}
           </p>
           <p className="mt-0.5 text-xs text-ink-secondary">
-            {kpi.unique_wakif_count} wakif unik berpartisipasi
+            Dari {kpi.unique_wakif_count} pewakif yang berpartisipasi
           </p>
         </div>
       </div>
 
-      {/* Chart 1 (Utama): Kesehatan & Realisasi Dana Program */}
+      {/* Chart 1 (Utama): Ringkasan Penggunaan Dana */}
       {fundBreakdown.length > 0 && (
         <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div>
-            <h2 className="text-base font-bold text-ink">Ringkasan Kesehatan &amp; Realisasi Dana</h2>
+            <h2 className="text-base font-bold text-ink">Ringkasan Penggunaan Dana</h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Perbandingan target kebutuhan, dana terkumpul, belanja aset, dan sisa kas program
+              Perbandingan target, dana terkumpul, belanja aset, dan sisa kas program
             </p>
           </div>
 
@@ -183,16 +183,16 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
       <section className="rounded-2xl bg-surface p-5 sm:p-6 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-ink">Sebaran Daerah Wakif</h2>
+            <h2 className="text-base font-bold text-ink">Asal Daerah Pewakif</h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Agregasi domisili partisipan program tanpa menampilkan data pribadi
+              Ringkasan asal daerah pewakif yang berpartisipasi tanpa menampilkan identitas pribadi
             </p>
           </div>
 
           <div
             className="inline-flex rounded-full border border-border/80 bg-surface-subtle p-1 self-start"
             role="tablist"
-            aria-label="Dimensi wilayah wakif program"
+            aria-label="Tampilkan sebaran berdasarkan provinsi atau kota"
           >
             <button
               type="button"
@@ -225,7 +225,7 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
 
         {activeRegions.length === 0 ? (
           <div className="mt-5 flex h-56 items-center justify-center rounded-xl border border-dashed border-border bg-surface-subtle px-4 text-center text-xs text-ink-muted">
-            Belum ada data sebaran daerah Wakif pada program ini
+            Belum ada data asal daerah pewakif untuk program ini
           </div>
         ) : (
           <div className="mt-5 h-60 w-full">

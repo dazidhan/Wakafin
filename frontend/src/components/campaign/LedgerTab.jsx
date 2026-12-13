@@ -46,13 +46,13 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
           </p>
         </div>
         <div className="rounded-md border border-border bg-surface-subtle p-4">
-          <p className="text-xs text-ink-muted">Total Pengeluaran Aset</p>
+          <p className="text-xs text-ink-muted">Total Belanja Aset</p>
           <p className="mt-1 font-mono text-base font-bold text-ink tabular-nums">
             {formatRupiah(summary.total_keluar)}
           </p>
         </div>
         <div className="rounded-md border border-border bg-surface-subtle p-4">
-          <p className="text-xs text-ink-muted">Saldo Kas Tersisa</p>
+          <p className="text-xs text-ink-muted">Saldo Kas Program</p>
           <p className="mt-1 font-mono text-base font-bold text-ink tabular-nums">
             {formatRupiah(summary.saldo_tersisa)}
           </p>
@@ -61,8 +61,8 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-secondary">
-          Pemasukan tercatat otomatis begitu pembayaran terverifikasi lunas; setiap pengeluaran wajib
-          dilampiri bukti nota resmi pengelola
+          Setiap wakaf masuk tercatat otomatis setelah pembayaran berhasil. Setiap belanja
+          pengadaan wajib disertai bukti nota resmi
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1.5" role="tablist" aria-label="Filter Buku Kas">
@@ -90,7 +90,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
             className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-ink hover:border-brand-border hover:bg-brand-soft/40 disabled:opacity-40 cursor-pointer"
           >
             <DownloadSimple size={15} className="text-brand" aria-hidden="true" />
-            Unduh CSV
+            Unduh Laporan (CSV)
           </button>
         </div>
       </div>
@@ -98,7 +98,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
       {filteredEntries.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-surface-subtle p-8 text-center">
           <Receipt size={28} className="mx-auto text-ink-muted" aria-hidden="true" />
-          <p className="mt-2 text-sm font-semibold text-ink">Belum ada catatan pada filter ini</p>
+          <p className="mt-2 text-sm font-semibold text-ink">Belum ada transaksi pada kategori ini</p>
         </div>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
@@ -133,7 +133,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
                         className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline cursor-pointer"
                       >
                         <Receipt size={14} aria-hidden="true" />
-                        Lihat Foto Nota / Kuitansi
+                        Lihat Bukti Belanja
                       </button>
                     )}
                   </div>
@@ -157,15 +157,15 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Preview Nota Pengeluaran"
+          aria-label="Pratinjau Bukti Belanja"
         >
           <div className="w-full max-w-2xl rounded-lg border border-border bg-surface p-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <p className="text-sm font-bold text-ink">Bukti Nota / Kuitansi Pengeluaran</p>
+              <p className="text-sm font-bold text-ink">Bukti Belanja Pengadaan</p>
               <button
                 type="button"
                 onClick={() => setPreviewUrl(null)}
-                aria-label="Tutup preview nota"
+                aria-label="Tutup pratinjau bukti belanja"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle cursor-pointer"
               >
                 <X size={18} />

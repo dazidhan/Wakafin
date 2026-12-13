@@ -25,7 +25,7 @@ import {
 } from '../utils/mapHelpers.js';
 
 const MAP_FILTERS = [
-  { key: 'ALL', label: 'Semua Wilayah' },
+  { key: 'ALL', label: 'Semua Program' },
   { key: 'PENGGALANGAN', label: 'Sedang Berjalan' },
   { key: 'TERDANAI', label: 'Tahap Pengadaan' },
   { key: 'AKTIF', label: 'Aset Beroperasi' },
@@ -66,7 +66,7 @@ function buildPopupHtml(campaign) {
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
         <a href="/campaigns/${safeSlug}" style="display:block;text-align:center;background:#9A6B16;color:#FFFFFF;font-size:12px;font-weight:700;padding:8px 10px;border-radius:8px;text-decoration:none;">
-          Lihat Program &amp; Wakaf
+          Lihat Detail Program
         </a>
         ${
           googleMapsUrl
@@ -256,8 +256,8 @@ export function ProjectMapPage() {
               Peta Sebaran Program Wakaf
             </h1>
             <p className="mt-1.5 text-sm text-ink-secondary">
-              Jelajahi titik lokasi aset wakaf di seluruh Indonesia, klik pin atau daftar lokasi
-              untuk melihat progres dan mulai berpartisipasi
+              Jelajahi lokasi program wakaf di seluruh Indonesia. Pilih penanda di peta atau daftar
+              di samping untuk melihat perkembangan dan ikut berwakaf
             </p>
           </div>
 
@@ -267,7 +267,7 @@ export function ProjectMapPage() {
             className="inline-flex min-h-11 items-center gap-2 self-start rounded-lg border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-surface-muted/60 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Crosshair size={16} className="text-brand" aria-hidden="true" />
-            Tampilkan Seluruh Indonesia
+            Lihat Seluruh Indonesia
           </button>
         </div>
 
@@ -314,7 +314,7 @@ export function ProjectMapPage() {
         <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-subtle px-4 py-2.5 text-xs text-ink-secondary">
           <Info size={16} className="shrink-0 text-brand" aria-hidden="true" />
           <span>
-            Koneksi ke server sedang terganggu, menampilkan titik peta dari arsip program sementara
+            Koneksi sedang terganggu. Lokasi peta sementara menampilkan data terakhir yang tersimpan
           </span>
         </div>
       )}
@@ -345,7 +345,7 @@ export function ProjectMapPage() {
             </div>
           ) : mappableCampaigns.length === 0 ? (
             <div className="mt-5 rounded-xl border border-dashed border-border bg-surface-subtle p-6 text-center text-xs text-ink-muted">
-              Belum ada titik lokasi program untuk kategori status ini
+              Belum ada lokasi program dengan status ini
             </div>
           ) : (
             <ul className="mt-4 max-h-[440px] space-y-3 overflow-y-auto pr-1">

@@ -25,6 +25,7 @@ export function IkrarCheckoutModal({
   if (!isOpen) return null;
 
   const resolvedUnitLabel = packageLabel || campaign.unit_name;
+  const nazhirName = campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara';
   const portionSummary =
     mode === 'PACKAGE' && packageQty
       ? `${packageQty} × ${resolvedUnitLabel}`
@@ -95,20 +96,20 @@ export function IkrarCheckoutModal({
               Lafaz Ikrar Wakaf Melalui Uang
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
-              &ldquo;Bismillahirrahmanirrahim, saya <strong>{wakifName}</strong> dengan sadar dan
-              ikhlas menyerahkan uang sebesar{' '}
+              &ldquo;Bismillahirrahmanirrahim, saya <strong>{wakifName}</strong> dengan ikhlas
+              menyerahkan dana Wakaf Melalui Uang sebesar{' '}
               <strong className="font-mono tabular-nums">{formatRupiah(totalAmount)}</strong>{' '}
-              melalui Nazhir untuk pengadaan aset fisik kekal pada program{' '}
-              <strong>{campaign.title}</strong> sebagai Wakaf Melalui Uang karena Allah SWT&rdquo;
+              melalui Nazhir <strong>{nazhirName}</strong> untuk pengadaan aset pada program{' '}
+              <strong>{campaign.title}</strong> karena Allah SWT&rdquo;
             </p>
           </div>
 
           <div className="flex items-start gap-2.5 rounded-md border border-border bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-secondary">
             <Bank size={17} weight="fill" className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
             <span>
-              Dana wakaf ditampung aman di <strong>Rekening Penampung (Escrow) Wakafin</strong> dan
-              hanya dicairkan ke rekening resmi lembaga Nazhir setelah verifikasi pengadaan oleh
-              tim pusat
+              Dana wakaf disimpan aman di <strong>Rekening Penampung Resmi Wakafin</strong> dan
+              hanya dicairkan ke rekening lembaga Nazhir setelah rencana pengadaan diverifikasi Tim
+              Wakafin
             </span>
           </div>
 
@@ -131,8 +132,8 @@ export function IkrarCheckoutModal({
                 className="mt-0.5 h-5 w-5 shrink-0 accent-brand"
               />
               <span className="text-sm leading-snug text-ink">
-                Saya menyetujui <strong>Lafaz Ikrar Wakaf Digital</strong> di atas secara sadar
-                sebagai akad wakaf (bukan sedekah/infaq biasa)
+                Saya memahami dan menyetujui <strong>Lafaz Ikrar Wakaf Digital</strong> di atas
+                sebagai akad wakaf (bukan sedekah atau infak biasa)
               </span>
             </label>
 
@@ -145,8 +146,8 @@ export function IkrarCheckoutModal({
               />
               <span className="text-xs leading-relaxed text-ink-secondary">
                 Sembunyikan nama saya di daftar publik (tampilkan sebagai{' '}
-                <strong>Hamba Allah</strong>), sedangkan nama asli tetap tercetak sah pada Sertifikat Digital
-                milik Anda
+                <strong>Hamba Allah</strong>). Nama asli tetap tercetak pada Sertifikat Ikrar Wakaf
+                Digital saya
               </span>
             </label>
 
@@ -169,8 +170,7 @@ export function IkrarCheckoutModal({
                 className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
               />
               <p className="text-[11px] text-ink-muted">
-                Doa yang dituliskan akan tampil di halaman program dan beranda setelah pembayaran
-                terverifikasi lunas
+                Doa Anda akan tampil di halaman program dan beranda setelah pembayaran berhasil
               </p>
             </div>
           </div>

@@ -13,12 +13,12 @@ export function Footer() {
   const { user, isAuthenticated } = useAuth();
 
   const accountLink = !isAuthenticated
-    ? { to: '/register', label: 'Daftar Akun Wakif' }
+    ? { to: '/register', label: 'Daftar Akun' }
     : user?.role === 'SUPER_ADMIN'
-      ? { to: '/admin', label: 'Panel Super Admin' }
+      ? { to: '/admin', label: 'Panel Admin' }
       : user?.role === 'NAZHIR'
-        ? { to: '/nazhir', label: 'Panel Pengelola Nazhir' }
-        : { to: '/dashboard', label: 'Dashboard Wakif' };
+        ? { to: '/nazhir', label: 'Panel Nazhir' }
+        : { to: '/dashboard', label: 'Wakaf Saya' };
 
   return (
     <footer className="no-print border-t border-border/60 bg-surface-subtle">
@@ -33,8 +33,8 @@ export function Footer() {
               <span className="font-display text-xl font-bold tracking-tight">Wakafin</span>
             </Link>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-ink-secondary">
-              Platform penyaluran dan pelaporan siklus hidup Wakaf Melalui Uang untuk pengadaan
-              aset fisik kekal yang dikelola secara amanah, terukur, dan terbuka
+              Platform Wakaf Melalui Uang yang amanah dan terbuka—dari akad ikrar hingga manfaat
+              fasilitas dirasakan langsung oleh masyarakat
             </p>
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary ring-1 ring-border/70">
               <Scales size={15} className="text-brand shrink-0" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/peta-program" className="hover:text-brand transition-colors">
-                  Peta Program Nusantara
+                  Peta Program
                 </Link>
               </li>
               <li>
@@ -71,11 +71,11 @@ export function Footer() {
 
           {/* Kolom 3: Transparansi & Tata Kelola */}
           <div className="lg:col-span-3">
-            <h2 className="text-sm font-bold text-ink">Transparansi &amp; Tata Kelola</h2>
+            <h2 className="text-sm font-bold text-ink">Transparansi &amp; Amanah</h2>
             <ul className="mt-3.5 space-y-2.5 text-sm text-ink-secondary">
               <li>
                 <Link to="/verify" className="hover:text-brand transition-colors">
-                  Verifikasi Sertifikat Ikrar
+                  Verifikasi Sertifikat
                 </Link>
               </li>
               <li>
@@ -90,7 +90,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/tentang-kami" className="hover:text-brand transition-colors">
-                  Tata Kelola Dana Amanah
+                  Cara Kami Menjaga Amanah
                 </Link>
               </li>
             </ul>
@@ -98,7 +98,7 @@ export function Footer() {
 
           {/* Kolom 4: Layanan & Kontak Resmi */}
           <div className="lg:col-span-3">
-            <h2 className="text-sm font-bold text-ink">Layanan &amp; Kontak Nazhir</h2>
+            <h2 className="text-sm font-bold text-ink">Hubungi Kami</h2>
             <ul className="mt-3.5 space-y-2.5 text-sm text-ink-secondary">
               <li className="flex items-start gap-2.5">
                 <EnvelopeSimple size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
@@ -124,9 +124,9 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} Wakafin — Seluruh hak cipta dilindungi</p>
+          <p>&copy; {new Date().getFullYear()} Wakafin · Hak cipta dilindungi</p>
           <p>
-            Pembayaran terverifikasi:{' '}
+            Metode pembayaran:{' '}
             <span className="font-medium text-ink-secondary">
               QRIS · Virtual Account · e-Wallet
             </span>

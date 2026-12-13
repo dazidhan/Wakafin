@@ -132,13 +132,13 @@ export function HeroMomentArch() {
           </span>
 
           <h1 className="mt-3.5 text-3xl font-semibold tracking-tight leading-[1.15] sm:text-[34px] lg:text-[38px]">
-            <span className="block text-ink">Wujudkan aset kebaikan</span>
+            <span className="block text-ink">Wujudkan wakaf nyata</span>
             <span className="block text-[#9B958C]">yang manfaatnya abadi</span>
           </h1>
 
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-            Titipkan wakaf mulai Rp 10.000 untuk air bersih, ruang ibadah, dan pendidikan yang
-            dapat dipantau langsung
+            Berwakaf mulai Rp 10.000 untuk air bersih, ruang ibadah, dan pendidikan—dengan laporan
+            perkembangan yang dapat Anda pantau langsung
           </p>
 
           <div className="mt-6 flex justify-center">

@@ -52,10 +52,10 @@ const CampaignAnalyticsTab = lazy(() =>
 );
 
 const DETAIL_TABS = [
-  { key: 'OVERVIEW', label: 'Ringkasan & Wakif' },
-  { key: 'LEDGER', label: 'Buku Kas Transparansi' },
-  { key: 'MILESTONES', label: 'Timeline Siklus Aset' },
-  { key: 'ANALYTICS', label: 'Analitik Program' },
+  { key: 'OVERVIEW', label: 'Ringkasan' },
+  { key: 'LEDGER', label: 'Laporan Kas' },
+  { key: 'MILESTONES', label: 'Perkembangan Aset' },
+  { key: 'ANALYTICS', label: 'Statistik Program' },
 ];
 
 export function CampaignDetailPage() {
@@ -193,7 +193,7 @@ export function CampaignDetailPage() {
           className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
         >
           <ArrowLeft size={16} />
-          Kembali ke Katalog
+          Kembali ke Daftar Program
         </Link>
       </main>
     );
@@ -274,7 +274,7 @@ export function CampaignDetailPage() {
         navigate('/dashboard');
       }
     } catch (err) {
-      setCheckoutError(extractErrorMessage(err, 'Gagal memproses checkout wakaf'));
+      setCheckoutError(extractErrorMessage(err, 'Gagal menyiapkan pembayaran wakaf. Silakan coba lagi'));
     } finally {
       setCheckoutSubmitting(false);
     }
@@ -289,9 +289,9 @@ export function CampaignDetailPage() {
         <ArrowLeft size={16} aria-hidden="true" />
         {isDraftPreview
           ? user?.role === 'SUPER_ADMIN'
-            ? 'Kembali ke Panel Super Admin'
+            ? 'Kembali ke Panel Admin'
             : 'Kembali ke Panel Nazhir'
-          : 'Kembali ke Program Wakaf'}
+          : 'Kembali ke Daftar Program'}
       </Link>
 
       {isDraftPreview && (
@@ -311,14 +311,14 @@ export function CampaignDetailPage() {
           <div className="space-y-1">
             <p className="font-bold">
               {effectiveStatus === 'DITOLAK'
-                ? 'Mode Pratinjau Draf — Program Memerlukan Revisi'
-                : 'Mode Pratinjau Draf — Menunggu Persetujuan Super Admin'}
+                ? 'Pratinjau Program — Perlu Revisi'
+                : 'Pratinjau Program — Menunggu Persetujuan Tim Wakafin'}
             </p>
             <p className="text-xs leading-relaxed text-ink-secondary">
               {effectiveStatus === 'DITOLAK'
                 ? campaign.review_note ||
-                  'Program belum tampil di katalog publik, silakan perbaiki detail program di Panel Nazhir lalu ajukan ulang'
-                : 'Halaman ini hanya terlihat oleh pemilik lembaga Nazhir dan Super Admin pusat sebelum resmi ditayangkan ke publik'}
+                  'Program belum tayang di halaman publik. Perbaiki detail program di Panel Nazhir lalu ajukan ulang'
+                : 'Halaman ini hanya dapat dilihat oleh lembaga Nazhir pemilik program dan Tim Wakafin sebelum resmi ditayangkan ke publik'}
             </p>
           </div>
         </div>
@@ -435,8 +435,7 @@ export function CampaignDetailPage() {
                   </span>
                 </div>
                 <p className="text-xs text-ink-muted">
-                  Pengelola Nazhir resmi yang telah melalui verifikasi legalitas lembaga oleh pusat
-                  Wakafin
+                  Nazhir resmi yang legalitas lembaganya telah diverifikasi oleh Tim Wakafin
                 </p>
                 <p className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-ink">
                   <Phone size={15} className="text-brand shrink-0" aria-hidden="true" />
@@ -455,7 +454,7 @@ export function CampaignDetailPage() {
                     />
                     <div>
                       <h2 className="text-sm font-bold text-ink">
-                        Penyimpanan Aman &amp; Pencairan Dana (Escrow)
+                        Keamanan &amp; Penyaluran Dana Wakaf
                       </h2>
                       <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                         Seluruh dana wakaf disimpan terpisah di Rekening Penampung Resmi Wakafin dan
@@ -463,7 +462,7 @@ export function CampaignDetailPage() {
                         <strong>
                           {campaign.nazhir?.organization_name || 'Nazhir Amanah Nusantara'}
                         </strong>{' '}
-                        setelah pengajuan pengadaan disetujui Super Admin pusat
+                        setelah rencana pengadaan diverifikasi Tim Wakafin
                       </p>
                     </div>
                   </div>
@@ -471,7 +470,7 @@ export function CampaignDetailPage() {
                   {escrowData?.summary && (
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       <div className="rounded-lg border border-border bg-surface-subtle px-3.5 py-2.5">
-                        <p className="text-[11px] text-ink-muted">Terkumpul di Escrow</p>
+                        <p className="text-[11px] text-ink-muted">Dana Terkumpul</p>
                         <p className="mt-0.5 font-mono text-sm font-bold text-ink tabular-nums">
                           {formatRupiah(escrowData.summary.collected_amount)}
                         </p>
@@ -483,7 +482,7 @@ export function CampaignDetailPage() {
                         </p>
                       </div>
                       <div className="rounded-lg border border-brand-border bg-brand-soft/40 px-3.5 py-2.5">
-                        <p className="text-[11px] text-brand">Saldo Tersimpan di Escrow</p>
+                        <p className="text-[11px] text-brand">Saldo Tersimpan Aman</p>
                         <p className="mt-0.5 font-mono text-sm font-bold text-brand tabular-nums">
                           {formatRupiah(escrowData.summary.available_escrow)}
                         </p>
@@ -613,7 +612,7 @@ export function CampaignDetailPage() {
                 Sisa kebutuhan:{' '}
                 <strong className="font-mono tabular-nums">{formatRupiah(sisaTarget)}</strong>
               </span>
-              <span>Batas: {formatDateID(campaign.deadline)}</span>
+              <span>Berakhir: {formatDateID(campaign.deadline)}</span>
             </div>
 
             <div className="mt-4 border-t border-border pt-4">

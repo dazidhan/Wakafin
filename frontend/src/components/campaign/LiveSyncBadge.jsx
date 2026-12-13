@@ -7,7 +7,7 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
         minute: '2-digit',
         second: '2-digit',
       }).format(lastSyncedAt)
-    : 'Menyinkronkan...';
+    : 'Memperbarui data...';
 
   return (
     <div className="space-y-2.5">
@@ -17,10 +17,10 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
             className="inline-block h-2 w-2 rounded-full bg-status-success-text"
             aria-hidden="true"
           />
-          <span className="font-semibold text-ink">Pembaruan Otomatis Aktif</span>
+          <span className="font-semibold text-ink">Data Diperbarui Otomatis</span>
           <span className="text-ink-muted">·</span>
           <span className="font-mono text-ink-muted tabular-nums">
-            Sinkron terakhir: {timeLabel}
+            Terakhir diperbarui: {timeLabel}
           </span>
         </div>
 
@@ -35,7 +35,7 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
             className={isSyncing ? 'animate-spin' : ''}
             aria-hidden="true"
           />
-          {isSyncing ? 'Memuat...' : 'Segarkan'}
+          {isSyncing ? 'Memuat...' : 'Perbarui'}
         </button>
       </div>
 
@@ -46,7 +46,7 @@ export function LiveSyncBadge({ lastSyncedAt, isSyncing, hasNewUpdate, onRefresh
         >
           <span className="inline-flex items-center gap-2 font-semibold">
             <BellRinging size={16} weight="fill" aria-hidden="true" />
-            Pembaruan terbaru dari pengelola telah ditampilkan
+            Data terbaru dari Nazhir telah ditampilkan
           </span>
           <button
             type="button"

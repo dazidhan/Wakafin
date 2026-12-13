@@ -115,17 +115,17 @@ export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl leading-tight">
-            Sorotan program yang sedang berjalan
+            Sorotan Program Pilihan
           </h2>
           <p className="mt-1.5 text-sm text-ink-secondary">
-            Geser bebas atau arahkan kursor untuk berhenti sejenak dan melihat detail program
+            Program wakaf prioritas yang sedang membutuhkan dukungan kebaikan Anda
           </p>
         </div>
         <a
           href="#program"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline whitespace-nowrap"
         >
-          Lihat seluruh katalog
+          Lihat Semua Program
           <ArrowRight size={15} weight="bold" aria-hidden="true" />
         </a>
       </div>
@@ -211,7 +211,9 @@ export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
                           to={`/campaigns/${slide.slug}`}
                           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent-honey px-5 text-sm font-bold text-ink hover:bg-[#f7d577] active:scale-[0.98] transition-all whitespace-nowrap shadow-sm"
                         >
-                          Wakaf Mulai Rp 10.000
+                          {slide.status === 'PENGGALANGAN'
+                            ? 'Wakaf Mulai Rp 10.000'
+                            : 'Lihat Progres Program'}
                           <ArrowRight size={16} weight="bold" aria-hidden="true" />
                         </Link>
                       </div>
@@ -239,7 +241,7 @@ export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
             <button
               type="button"
               onClick={scrollPrev}
-              aria-label="Slide program sebelumnya"
+              aria-label="Program sebelumnya"
               className="hidden md:inline-flex absolute left-4 lg:left-7 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ink shadow-md ring-1 ring-border/70 opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-surface hover:text-brand transition-all cursor-pointer"
             >
               <CaretLeft size={19} weight="bold" aria-hidden="true" />
@@ -247,7 +249,7 @@ export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
             <button
               type="button"
               onClick={scrollNext}
-              aria-label="Slide program berikutnya"
+              aria-label="Program berikutnya"
               className="hidden md:inline-flex absolute right-4 lg:right-7 top-1/2 -translate-y-1/2 z-20 h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ink shadow-md ring-1 ring-border/70 opacity-0 group-hover/hero:opacity-100 focus-visible:opacity-100 hover:bg-surface hover:text-brand transition-all cursor-pointer"
             >
               <CaretRight size={19} weight="bold" aria-hidden="true" />
@@ -261,7 +263,7 @@ export function HeroSpotlightSlider({ campaigns = [], loading = false }) {
         <div
           className="mt-4 flex items-center justify-center gap-2.5"
           role="tablist"
-          aria-label="Pilih slide program pilihan"
+          aria-label="Pilih sorotan program"
         >
           {slides.map((item, idx) => {
             const active = idx === selectedIndex;

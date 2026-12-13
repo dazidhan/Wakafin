@@ -34,7 +34,7 @@ const WAKIF_STORIES = [
     city: 'Bandung, Jawa Barat',
     program: 'Wakaf Sumur Bor Air Bersih',
     quote:
-      'Semoga setiap tetes air bersih yang mengalir untuk warga desa menjadi amal jariyah yang tidak terputus bagi orang tua kami, senang sekali sekarang bisa ikut berwakaf mulai sepuluh ribu dan langsung melihat perkembangan pembangunannya',
+      'Semoga setiap tetes air bersih untuk warga desa menjadi amal jariyah yang tidak terputus bagi orang tua kami. Senang sekali bisa ikut berwakaf mulai sepuluh ribu dan langsung memantau pembangunannya',
     featured: true,
   },
   {
@@ -43,7 +43,7 @@ const WAKIF_STORIES = [
     city: 'Tangerang Selatan, Banten',
     program: 'Wakaf Karpet Musholla Al-Falah',
     quote:
-      'Prosesnya menenangkan karena ada lafaz ikrar sebelum bayar dan bisa memilih tampil sebagai Hamba Allah sementara sertifikat aslinya tetap tersimpan rapi',
+      'Prosesnya menenangkan karena ada lafaz ikrar sebelum membayar. Nama juga bisa tampil sebagai Hamba Allah sementara sertifikat aslinya tetap tersimpan rapi',
   },
   {
     initials: 'NH',
@@ -51,7 +51,7 @@ const WAKIF_STORIES = [
     city: 'Surabaya, Jawa Timur',
     program: 'Wakaf Perpustakaan Madrasah',
     quote:
-      'Melihat foto santri mulai membaca di perpustakaan yang ikut kami bangun membuat hati tenang, bukti belanja dan laporannya sangat mudah dipahami',
+      'Melihat foto santri mulai membaca di perpustakaan yang ikut kami bangun membuat hati tenang. Bukti belanja dan laporannya pun sangat mudah dipahami',
   },
   {
     initials: 'RP',
@@ -59,7 +59,7 @@ const WAKIF_STORIES = [
     city: 'Sleman, DI Yogyakarta',
     program: 'Wakaf Sumur Bor Air Bersih',
     quote:
-      'Bismillah, semoga fasilitas yang terbangun membawa keberkahan bagi jamaah dan terjaga manfaatnya sampai bertahun-tahun ke depan',
+      'Bismillah, semoga fasilitas ini membawa keberkahan bagi jamaah dan manfaatnya terus terjaga hingga bertahun-tahun ke depan',
   },
 ];
 
@@ -186,7 +186,7 @@ export function HomePage() {
             <div className="lg:pr-6">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                 <Coins size={17} weight="duotone" className="text-brand" aria-hidden="true" />
-                <span>Dana Wakaf Terhimpun</span>
+                <span>Total Dana Wakaf</span>
               </div>
               <p className="mt-2 font-display text-2xl font-bold text-brand tabular-nums sm:text-[28px]">
                 {formatRupiah(totalTerkumpul)}
@@ -196,7 +196,7 @@ export function HomePage() {
             <div className="lg:px-6">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                 <Sparkle size={17} weight="duotone" className="text-brand" aria-hidden="true" />
-                <span>Program Aset Fisik</span>
+                <span>Program Wakaf Aktif</span>
               </div>
               <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums sm:text-[28px]">
                 {campaigns.length} Program
@@ -206,7 +206,7 @@ export function HomePage() {
             <div className="lg:px-6">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                 <MapPin size={17} weight="duotone" className="text-brand" aria-hidden="true" />
-                <span>Sebaran Wilayah</span>
+                <span>Jangkauan Wilayah</span>
               </div>
               <p className="mt-2 font-display text-2xl font-bold text-ink tabular-nums sm:text-[28px]">
                 {uniqueRegionsCount} Wilayah
@@ -216,7 +216,7 @@ export function HomePage() {
             <div className="lg:pl-6">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
                 <ShieldCheck size={17} weight="duotone" className="text-status-success-text" aria-hidden="true" />
-                <span>Komitmen Laporan</span>
+                <span>Transparansi Laporan</span>
               </div>
               <p className="mt-2 font-display text-2xl font-bold text-status-success-text tabular-nums sm:text-[28px]">
                 100% Terbuka
@@ -238,8 +238,8 @@ export function HomePage() {
                 Program Pilihan untuk Anda
               </h2>
               <p className="mt-2 max-w-[54ch] text-base text-ink-secondary">
-                Pilih kebaikan yang ingin Anda titipkan hari ini, ringan mulai Rp 10.000 atau pilih
-                paket aset yang tersedia
+                Pilih program wakaf yang ingin Anda dukung hari ini. Mulai dari Rp 10.000 atau
+                pilih paket wakaf yang tersedia
               </p>
             </div>
 
@@ -298,8 +298,8 @@ export function HomePage() {
             <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs text-ink-secondary">
               <Info size={16} className="shrink-0 text-brand" aria-hidden="true" />
               <span>
-                Koneksi ke server sedang terganggu, menampilkan arsip program sementara hingga
-                koneksi kembali pulih
+                Koneksi sedang terganggu. Data program sementara ditampilkan hingga jaringan
+                kembali normal
               </span>
             </div>
           )}
@@ -316,10 +316,10 @@ export function HomePage() {
               <p className="mt-3 text-base font-semibold text-ink">
                 {searchQuery.trim()
                   ? `Tidak ada program yang cocok dengan "${searchQuery.trim()}"`
-                  : 'Belum ada program pada kategori ini'}
+                  : 'Belum ada program dengan status ini'}
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                Silakan ubah kata kunci atau pilih kategori lain untuk melihat seluruh program wakaf
+                Ubah kata kunci atau pilih tab status lain untuk melihat seluruh program wakaf
               </p>
               {(searchQuery.trim() || activeStatus !== 'ALL') && (
                 <button
@@ -359,8 +359,8 @@ export function HomePage() {
                 Kebaikan besar selalu berawal dari satu langkah ringan
               </h2>
               <p className="mt-3 text-base leading-relaxed text-ink-secondary">
-                Mulai patungan wakaf dari Rp 10.000, terima sertifikat resmi secara instan, dan
-                ikuti perkembangan manfaat asetnya bersama ribuan saudara kita
+                Mulai berwakaf dari Rp 10.000, terima sertifikat digital seketika, dan pantau
+                langsung manfaatnya bersama ribuan pewakif lainnya
               </p>
             </div>
 

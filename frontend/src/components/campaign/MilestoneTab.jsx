@@ -1,5 +1,5 @@
 import { FlagCheckered, Info } from '@phosphor-icons/react';
-import { formatDateID } from '../../utils/formatters.js';
+import { formatDateID, MILESTONE_PHASE_LABEL } from '../../utils/formatters.js';
 
 const PHASE_BADGE = {
   PENGADAAN: 'bg-status-amber-bg text-status-amber-text border border-amber-200',
@@ -18,7 +18,7 @@ export function MilestoneTab({ milestonesData }) {
         <div className="rounded-lg border border-amber-200 bg-status-amber-bg p-4 text-sm text-status-amber-text">
           <p className="flex items-center gap-2 font-bold">
             <Info size={18} weight="fill" aria-hidden="true" />
-            Catatan Penyesuaian Aset / Pengalihan Wakaf
+            Catatan Penyesuaian Program Wakaf
           </p>
           <p className="mt-1.5 leading-relaxed">{closureNote}</p>
         </div>
@@ -27,9 +27,9 @@ export function MilestoneTab({ milestonesData }) {
       {milestones.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-surface-subtle p-8 text-center">
           <FlagCheckered size={28} className="mx-auto text-ink-muted" aria-hidden="true" />
-          <p className="mt-2 text-sm font-semibold text-ink">Belum ada laporan progres fisik</p>
+          <p className="mt-2 text-sm font-semibold text-ink">Belum ada kabar perkembangan</p>
           <p className="mt-1 text-xs text-ink-muted">
-            Nazhir akan mempublikasikan foto pengadaan dan operasional aset pada tab ini
+            Nazhir akan membagikan foto pembangunan dan pemanfaatan fasilitas di sini
           </p>
         </div>
       ) : (
@@ -46,7 +46,7 @@ export function MilestoneTab({ milestonesData }) {
                     PHASE_BADGE[item.phase] || PHASE_BADGE.PENGADAAN
                   }`}
                 >
-                  Fase: {item.phase}
+                  {MILESTONE_PHASE_LABEL[item.phase] || item.phase}
                 </span>
                 <time className="text-xs text-ink-muted">{formatDateID(item.created_at)}</time>
               </div>

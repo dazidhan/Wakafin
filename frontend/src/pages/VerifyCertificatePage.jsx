@@ -54,10 +54,10 @@ export function VerifyCertificatePage() {
             />
             <div>
               <span className="inline-flex rounded-full bg-status-success-bg px-3 py-0.5 text-xs font-semibold text-status-success-text border border-status-success-border">
-                Sertifikat Sah &amp; Terverifikasi
+                Sertifikat Terverifikasi
               </span>
               <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">
-                Keabsahan Ikrar Wakaf Terkonfirmasi
+                Sertifikat Ikrar Wakaf Asli &amp; Tercatat
               </h1>
             </div>
           </div>
@@ -92,7 +92,7 @@ export function VerifyCertificatePage() {
               </dd>
             </div>
             <div className="flex flex-col justify-between gap-1 py-3 sm:flex-row">
-              <dt className="text-ink-muted">Nominal &amp; Porsi</dt>
+              <dt className="text-ink-muted">Nominal &amp; Paket Wakaf</dt>
               <dd className="font-mono font-bold text-brand tabular-nums sm:text-right">
                 {formatRupiah(data.amount)} (
                 {formatWakafPortion({
@@ -116,7 +116,7 @@ export function VerifyCertificatePage() {
               to={`/campaigns/${data.campaign.slug}`}
               className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
             >
-              Pantau Buku Kas &amp; Progres Aset
+              Pantau Laporan &amp; Perkembangan Program
               <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </Link>
           )}
@@ -127,25 +127,33 @@ export function VerifyCertificatePage() {
             <XCircle size={28} weight="fill" className="shrink-0 text-danger" aria-hidden="true" />
             <div>
               <span className="inline-flex rounded-full bg-danger-bg px-3 py-0.5 text-xs font-semibold text-danger">
-                Sertifikat Tidak Valid
+                Sertifikat Tidak Terdaftar
               </span>
               <h1 className="mt-2 text-xl font-bold tracking-tight text-ink">
-                Kode Sertifikat Tidak Ditemukan
+                Nomor Sertifikat Tidak Ditemukan
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
                 Nomor <code className="font-mono font-semibold text-ink">{code}</code> tidak
-                tercatat pada sistem Wakafin, pastikan Anda memindai QR Code resmi dari Sertifikat
-                Ikrar Wakaf Digital
+                ditemukan di Wakafin. Pastikan nomor sudah benar atau pindai langsung QR Code pada
+                Sertifikat Ikrar Wakaf Digital
               </p>
             </div>
           </div>
 
-          <Link
-            to="/"
-            className="mt-6 inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-subtle"
-          >
-            Kembali ke Beranda Wakafin
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              to="/verify"
+              className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover"
+            >
+              Cek Nomor Lain
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-ink hover:bg-surface-subtle"
+            >
+              Kembali ke Beranda
+            </Link>
+          </div>
         </section>
       )}
     </main>

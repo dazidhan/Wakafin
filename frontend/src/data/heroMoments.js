@@ -64,7 +64,7 @@ export const HERO_MOMENT_SLOTS = [
     column: 4,
     imageUrl: `${DEMO_ASSET_BASE}/banner-masjid-courtyard.jpg`,
     imagePosition: 'object-left',
-    label: 'Halaman Masjid Umat',
+    label: 'Pelataran Masjid Al-Ikhlas',
     campaignSlug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
   },
 
@@ -104,7 +104,7 @@ export const HERO_MOMENT_SLOTS = [
     column: 8,
     imageUrl: `${DEMO_ASSET_BASE}/banner-wudhu-alikhlas.jpg`,
     imagePosition: 'object-right',
-    label: 'Sanitasi Ramah Lansia',
+    label: 'Tempat Wudhu Ramah Lansia',
     campaignSlug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
   },
 
@@ -124,7 +124,7 @@ export const HERO_MOMENT_SLOTS = [
     column: 10,
     imageUrl: `${DEMO_ASSET_BASE}/banner-masjid-courtyard.jpg`,
     imagePosition: 'object-right',
-    label: 'Fasilitas Ibadah Terawat',
+    label: 'Masjid Al-Ikhlas yang Terawat',
     campaignSlug: 'wakaf-tempat-wudhu-masjid-al-ikhlas',
   },
   {
@@ -132,7 +132,7 @@ export const HERO_MOMENT_SLOTS = [
     column: 10,
     imageUrl: `${DEMO_ASSET_BASE}/banner-musholla-alfalah.jpg`,
     imagePosition: 'object-left',
-    label: 'Saf Nyaman Jamaah',
+    label: 'Saf Shalat yang Nyaman',
     campaignSlug: 'wakaf-karpet-musholla-al-falah',
     featuredTilt: true,
   },
@@ -151,7 +151,7 @@ export const HERO_MOMENT_SLOTS = [
     column: 11,
     imageUrl: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
     imagePosition: 'object-right',
-    label: 'Sumber Air Tanah Datar',
+    label: 'Sumur Air Desa Sukamaju',
     campaignSlug: 'wakaf-sumur-bor-desa-sukamaju',
   },
 ];

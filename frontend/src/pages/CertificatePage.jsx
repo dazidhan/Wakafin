@@ -20,7 +20,14 @@ export function CertificatePage() {
         const data = await verifyCertificateByCode(code);
         if (!cancelled) setCert(data);
       } catch (err) {
-        if (!cancelled) setError(extractErrorMessage(err, 'Sertifikat tidak ditemukan'));
+        if (!cancelled) {
+          setError(
+            extractErrorMessage(
+              err,
+              'Sertifikat tidak dapat dimuat. Pastikan nomor sertifikat benar atau coba beberapa saat lagi'
+            )
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -38,7 +45,7 @@ export function CertificatePage() {
         className="no-print inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
       >
         <ArrowLeft size={16} aria-hidden="true" />
-        Kembali ke Dashboard
+        Kembali ke Wakaf Saya
       </Link>
 
       <div className="mt-5">

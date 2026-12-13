@@ -9,14 +9,14 @@ export function NotFoundPage() {
       </div>
 
       <p className="mt-5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-brand">
-        Galat 404
+        404 · Halaman Tidak Ditemukan
       </p>
       <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
         Halaman yang Anda cari tidak ditemukan
       </h1>
       <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-ink-secondary">
-        Tautan yang Anda tuju mungkin sudah dipindahkan atau alamatnya kurang tepat, silakan kembali
-        ke beranda atau jelajahi program wakaf yang sedang berjalan
+        Tautan yang Anda buka mungkin sudah berpindah atau alamatnya keliru. Silakan kembali ke
+        beranda atau jelajahi program wakaf lainnya
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

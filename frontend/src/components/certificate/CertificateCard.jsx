@@ -40,7 +40,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
           </div>
 
           <div className="sm:text-right">
-            <p className="text-xs text-ink-muted">Nomor Registrasi Sertifikat</p>
+            <p className="text-xs text-ink-muted">Nomor Sertifikat</p>
             <p className="mt-0.5 font-mono text-sm font-bold text-ink">
               {certificate.certificate_code}
             </p>
@@ -48,7 +48,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
         </div>
 
         <div className="py-8">
-          <p className="text-xs font-medium text-ink-muted">Diberikan secara sah kepada Wakif:</p>
+          <p className="text-xs font-medium text-ink-muted">Diberikan kepada:</p>
           <p className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             {certificate.wakif_name}
           </p>
@@ -61,7 +61,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
               </p>
             </div>
             <div>
-              <p className="text-xs text-ink-muted">Porsi Unit Aset</p>
+              <p className="text-xs text-ink-muted">Paket / Peruntukan</p>
               <p className="mt-1 text-sm font-bold text-ink">
                 {formatWakafPortion({
                   amount: certificate.amount,
@@ -72,7 +72,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
               </p>
             </div>
             <div>
-              <p className="text-xs text-ink-muted">Tanggal Ikrar Sah</p>
+              <p className="text-xs text-ink-muted">Tanggal Ikrar</p>
               <p className="mt-1 text-sm font-semibold text-ink">
                 {formatDateID(certificate.issued_at)}
               </p>
@@ -85,14 +85,13 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink">
               &ldquo;Bismillahirrahmanirrahim, saya <strong>{certificate.wakif_name}</strong>{' '}
-              dengan sadar dan ikhlas telah menyerahkan dana wakaf melalui uang sebesar{' '}
+              dengan ikhlas telah menyerahkan dana Wakaf Melalui Uang sebesar{' '}
               <strong className="font-mono tabular-nums">
                 {formatRupiah(certificate.amount)}
               </strong>{' '}
-              melalui Nazhir terverifikasi <strong>{nazhirName}</strong> untuk pengadaan aset fisik
-              kekal pada program{' '}
-              <strong>{certificate.campaign?.title || 'Program Wakaf Wakafin'}</strong> karena Allah
-              SWT&rdquo;
+              melalui Nazhir terverifikasi <strong>{nazhirName}</strong> untuk pengadaan aset pada
+              program <strong>{certificate.campaign?.title || 'Program Wakaf Wakafin'}</strong>{' '}
+              karena Allah SWT&rdquo;
             </p>
             <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
               <SealCheck
@@ -108,10 +107,10 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
 
         <div className="flex flex-col gap-6 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs leading-relaxed text-ink-secondary max-w-md">
-            <p className="font-semibold text-ink">Verifikasi Keabsahan Publik</p>
+            <p className="font-semibold text-ink">Verifikasi Keaslian Sertifikat</p>
             <p className="mt-1">
-              Pindai QR Code di samping atau buka tautan verifikasi untuk memeriksa keaslian
-              sertifikat ini secara langsung tanpa perlu login
+              Pindai QR Code di samping atau buka tautan berikut untuk memeriksa keaslian
+              sertifikat ini tanpa perlu masuk akun
             </p>
             <p className="mt-1.5 font-mono text-[11px] text-ink-muted break-all">{verifyUrl}</p>
           </div>
@@ -119,7 +118,7 @@ export function CertificateCard({ certificate, showPrintButton = true }) {
           <div className="flex shrink-0 flex-col items-center rounded-md border border-border bg-surface p-3">
             <QRCodeSVG value={verifyUrl} size={112} level="M" />
             <span className="mt-2 font-mono text-[10px] font-semibold text-ink-muted">
-              SCAN VERIFIKASI
+              PINDAI KODE QR
             </span>
           </div>
         </div>

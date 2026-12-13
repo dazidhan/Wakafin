@@ -98,9 +98,9 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
         {/* Centered Editorial Header (Reference Image 2) */}
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[42px] leading-[1.12]">
-            Cerita &amp; doa tulus,
+            Cerita &amp; doa tulus
             <br />
-            berwakaf dengan tenang
+            dari para pewakif Wakafin
           </h2>
           <p className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 text-sm text-ink-secondary">
             <span className="inline-flex items-center gap-1.5 font-semibold text-status-success-text">
@@ -112,8 +112,8 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
             </span>
             <span>
               {totalWakifCount > 0
-                ? `Berdasarkan ${totalWakifCount} partisipasi wakaf amanah lintas wilayah Indonesia`
-                : 'Berdasarkan doa dan partisipasi wakif amanah di seluruh Indonesia'}
+                ? `Dari ${totalWakifCount} pewakif yang berpartisipasi di berbagai daerah Indonesia`
+                : 'Dari doa dan kebaikan para pewakif di seluruh Indonesia'}
             </span>
           </p>
         </div>
@@ -139,10 +139,10 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
               </svg>
 
               <h3 className="mt-4 text-2xl font-bold leading-[1.2] text-ink sm:text-[28px]">
-                Apa kata para wakif kami
+                Suara &amp; Doa Para Wakif
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-                Doa dan kesan yang dituliskan langsung saat menunaikan ikrar wakaf
+                Doa dan pesan kebaikan yang dituliskan langsung saat berwakaf
               </p>
             </div>
 
@@ -152,7 +152,7 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
                 <button
                   type="button"
                   onClick={scrollPrev}
-                  aria-label="Testimoni sebelumnya"
+                  aria-label="Cerita wakif sebelumnya"
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-brand transition-colors cursor-pointer"
                 >
                   <ArrowLeft size={19} weight="bold" aria-hidden="true" />
@@ -174,7 +174,7 @@ export function WakifTestimonialSlider({ stories = [], totalWakifCount = 0 }) {
                 <button
                   type="button"
                   onClick={scrollNext}
-                  aria-label="Testimoni berikutnya"
+                  aria-label="Cerita wakif berikutnya"
                   className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-brand transition-colors cursor-pointer"
                 >
                   <ArrowRight size={19} weight="bold" aria-hidden="true" />

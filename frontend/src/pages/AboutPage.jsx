@@ -14,18 +14,18 @@ import {
 const GOVERNANCE_PILLARS = [
   {
     code: '01',
-    title: '100% Terarah ke Aset Fisik Kekal',
-    desc: 'Dana yang terhimpun pada setiap program dialokasikan khusus untuk mewujudkan fasilitas fisik bagi masyarakat sesuai akad wakaf yang disetujui Wakif',
+    title: '100% untuk Fasilitas Umat',
+    desc: 'Seluruh dana wakaf digunakan untuk mewujudkan fasilitas bermanfaat sesuai akad yang Anda setujui',
   },
   {
     code: '02',
-    title: 'Pencatatan Masuk Otomatis & Nota Belanja Terbuka',
-    desc: 'Pemasukan tercatat otomatis begitu pembayaran terverifikasi lunas dan setiap pengeluaran pengadaan wajib menyertakan foto kuitansi resmi',
+    title: 'Catatan Dana & Bukti Belanja Terbuka',
+    desc: 'Setiap wakaf masuk tercatat otomatis setelah pembayaran berhasil. Setiap belanja pengadaan wajib disertai foto kuitansi resmi',
   },
   {
     code: '03',
     title: 'Tanggung Jawab Penuh Jika Target Belum Tercapai',
-    desc: 'Apabila tenggat waktu berakhir sebelum 100%, pengelola wajib mengumumkan catatan penyesuaian atau pengalihan ke aset sejenis secara terbuka',
+    desc: 'Jika hingga batas waktu target belum tercapai, Nazhir wajib menyampaikan laporan penyesuaian atau pengalihan ke program sejenis secara terbuka',
   },
 ];
 
@@ -33,22 +33,22 @@ const EASY_STEPS = [
   {
     step: '01',
     title: 'Pilih Program & Nominal',
-    desc: 'Tentukan program kebaikan yang Anda tuju, lalu isi nominal bebas mulai Rp 10.000 atau pilih kelipatan paket aset',
+    desc: 'Pilih program wakaf yang ingin Anda dukung, lalu isi nominal bebas mulai Rp 10.000 atau pilih paket wakaf yang tersedia',
   },
   {
     step: '02',
     title: 'Setujui Ikrar & Bayar',
-    desc: 'Baca dan setujui lafaz ikrar wakaf dengan sadar, lalu selesaikan pembayaran melalui QRIS, Virtual Account, atau e-Wallet',
+    desc: 'Baca dan setujui lafaz ikrar wakaf, lalu selesaikan pembayaran via QRIS, Virtual Account, atau e-Wallet',
   },
   {
     step: '03',
     title: 'Terima Sertifikat Resmi',
-    desc: 'Sertifikat Ikrar Wakaf Digital langsung terbit lengkap dengan QR Code yang dapat diverifikasi siapa saja tanpa perlu masuk akun',
+    desc: 'Sertifikat Ikrar Wakaf Digital langsung terbit dilengkapi QR Code yang dapat diverifikasi siapa saja tanpa perlu masuk akun',
   },
   {
     step: '04',
     title: 'Ikuti Kabar Manfaat Aset',
-    desc: 'Pantau realisasi pembangunan, foto lapangan, dan laporan pemeliharaan aset langsung dari halaman program terkait',
+    desc: 'Pantau perkembangan pembangunan, foto lapangan, hingga perawatan fasilitas langsung di halaman program',
   },
 ];
 
@@ -67,9 +67,9 @@ export function AboutPage() {
               Amanah menjaga kebaikan agar manfaatnya mengalir lintas generasi
             </h1>
             <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-ink-secondary">
-              Wakafin adalah platform penghimpunan dan pelaporan Wakaf Melalui Uang yang
-              menghubungkan niat baik Wakif dengan Nazhir lokal untuk mewujudkan fasilitas ibadah,
-              air bersih, pendidikan, dan layanan sosial yang terbuka bagi masyarakat
+              Wakafin adalah platform Wakaf Melalui Uang yang mempertemukan kebaikan Anda dengan
+              Nazhir lokal terverifikasi. Bersama, kita wujudkan fasilitas ibadah, air bersih,
+              pendidikan, dan layanan sosial yang terbuka laporannya
             </p>
           </div>
 
@@ -86,7 +86,7 @@ export function AboutPage() {
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-5 text-sm font-semibold text-ink hover:bg-surface-muted/50 transition-colors"
             >
               <QrCode size={17} className="text-brand" aria-hidden="true" />
-              Verifikasi Sertifikat Ikrar
+              Verifikasi Sertifikat
             </Link>
             <Link
               to="/ajukan-nazhir"
@@ -106,7 +106,7 @@ export function AboutPage() {
             <div className="rounded-2xl border border-brand-border bg-brand-soft p-6 sm:p-8 lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Visi Kami</p>
               <h2 className="mt-2 text-xl font-extrabold tracking-tight text-ink sm:text-2xl leading-snug">
-                Menjadikan wakaf aset fisik mudah dijangkau, jelas akadnya, dan terpercaya bagi
+                Menjadikan wakaf fasilitas umat mudah dijangkau, jelas akadnya, dan tepercaya bagi
                 seluruh lapisan masyarakat
               </h2>
               <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-brand-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink-secondary">
@@ -116,7 +116,7 @@ export function AboutPage() {
             </div>
 
             <div className="rounded-2xl border border-border bg-surface-subtle p-6 sm:p-8 lg:col-span-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Misi Pengelolaan</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Misi Kami</p>
               <ul className="mt-4 space-y-4 text-sm leading-relaxed text-ink-secondary">
                 <li className="flex items-start gap-3">
                   <CheckCircle
@@ -126,8 +126,8 @@ export function AboutPage() {
                     aria-hidden="true"
                   />
                   <span>
-                    Membuka akses patungan wakaf yang ringan mulai Rp 10.000 agar mahasiswa,
-                    keluarga, dan masyarakat luas dapat berpartisipasi kapan saja
+                    Membuka akses patungan wakaf mulai Rp 10.000 agar mahasiswa, keluarga, dan
+                    masyarakat luas dapat berpartisipasi kapan saja
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -138,8 +138,8 @@ export function AboutPage() {
                     aria-hidden="true"
                   />
                   <span>
-                    Menyediakan bukti akad resmi berupa sertifikat digital ber-QR Code dan catatan
-                    keuangan yang selalu dapat diperiksa publik tanpa batas
+                    Menyediakan bukti akad resmi berupa sertifikat digital dilengkapi QR Code serta
+                    laporan keuangan yang terbuka bagi publik
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
@@ -150,8 +150,8 @@ export function AboutPage() {
                     aria-hidden="true"
                   />
                   <span>
-                    Mendampingi Nazhir lokal dalam mendokumentasikan pengadaan hingga perawatan aset
-                    agar manfaatnya benar-benar dirasakan penerima manfaat
+                    Mendampingi Nazhir lokal melaporkan pembangunan hingga perawatan fasilitas agar
+                    manfaatnya nyata dirasakan warga
                   </span>
                 </li>
               </ul>
@@ -165,10 +165,10 @@ export function AboutPage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-              Tata Kelola Dana
+              Amanah Pengelolaan
             </p>
             <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Bagaimana dana wakaf Anda dikelola secara amanah
+              Bagaimana dana wakaf Anda dijaga dan disalurkan?
             </h2>
           </div>
 
@@ -221,14 +221,14 @@ export function AboutPage() {
           <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
             <div className="lg:col-span-6">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">
-                Layanan &amp; Kanal Keberatan
+                Layanan &amp; Bantuan
               </p>
               <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-ink">
-                Hubungi Pengelola Nazhir Wakafin
+                Hubungi Tim Wakafin
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                Punya pertanyaan seputar akad wakaf, laporan penggunaan dana, atau ingin mengajukan
-                konfirmasi? Tim layanan kami siap membantu pada jam operasional resmi
+                Ada pertanyaan seputar akad wakaf, laporan penggunaan dana, atau kendala transaksi?
+                Tim kami siap membantu pada jam layanan
               </p>
             </div>
 

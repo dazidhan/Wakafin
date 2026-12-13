@@ -82,7 +82,7 @@ export function CampaignCard({ campaign }) {
             aria-valuenow={persen}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Progres pendanaan ${campaign.title}`}
+            aria-label={`Progres penggalangan wakaf ${campaign.title}`}
           >
             <div
               className="h-full rounded-full bg-brand transition-all duration-500"
@@ -103,7 +103,11 @@ export function CampaignCard({ campaign }) {
               )}
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <CalendarBlank size={14} aria-hidden="true" />
-                {campaign.status === 'PENGGALANGAN' ? `${sisaHari} hari` : 'Selesai'}
+                {campaign.status === 'PENGGALANGAN'
+                  ? `${sisaHari} hari`
+                  : campaign.status === 'DITUTUP'
+                    ? 'Berakhir'
+                    : 'Target tercapai'}
               </span>
             </span>
           </div>

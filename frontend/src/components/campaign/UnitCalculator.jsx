@@ -94,7 +94,7 @@ export function UnitCalculator({
   return (
     <div className="rounded-lg border border-border bg-surface p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-ink">Kalkulator Wakaf</h2>
+        <h2 className="text-base font-bold text-ink">Tentukan Nominal Wakaf</h2>
         {isOpen && (
           <span className="font-mono text-xs font-medium text-ink-muted tabular-nums">
             {mode === 'PACKAGE'
@@ -107,11 +107,11 @@ export function UnitCalculator({
       <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
         {packages.length > 1 ? (
           <>
-            Tersedia <strong>{packages.length} opsi paket aset</strong> mulai{' '}
+            Pilih dari <strong>{packages.length} paket wakaf</strong> mulai{' '}
             <strong className="font-mono text-brand tabular-nums">
               {formatRupiah(lowestPackagePrice)}
             </strong>{' '}
-            — atau patungan mulai{' '}
+            atau patungan mulai{' '}
             <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
           </>
         ) : (
@@ -120,7 +120,7 @@ export function UnitCalculator({
             <strong className="font-mono text-brand tabular-nums">
               {formatRupiah(unitPrice)}
             </strong>{' '}
-            setara <strong>{activeUnitName}</strong> — patungan mulai{' '}
+            ({activeUnitName}) atau patungan mulai{' '}
             <strong className="font-mono tabular-nums">{formatRupiah(effectiveMin || 10000)}</strong>
           </>
         )}
@@ -130,8 +130,8 @@ export function UnitCalculator({
         <div className="mt-4 flex items-start gap-2.5 rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary">
           <LockSimple size={16} className="mt-0.5 shrink-0 text-ink-muted" aria-hidden="true" />
           <span>
-            Penggalangan dana telah ditutup ({STATUS_META[campaign.status]?.label || campaign.status}),
-            transaksi baru tidak dibuka untuk menjaga ketepatan target aset
+            Penggalangan wakaf untuk program ini telah ditutup ({STATUS_META[campaign.status]?.label || campaign.status}).
+            Transaksi baru tidak lagi dibuka karena kebutuhan dana sudah terpenuhi atau disesuaikan
           </span>
         </div>
       ) : (
@@ -176,7 +176,7 @@ export function UnitCalculator({
             <div className="mt-4 space-y-3">
               {availableChips.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold text-ink">Pilih Nominal Cepat</p>
+                  <p className="text-xs font-semibold text-ink">Nominal Pilihan</p>
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {availableChips.map((preset) => {
                       const isSelected = Number(customAmount) === preset;
@@ -205,7 +205,7 @@ export function UnitCalculator({
                             : 'border-brand-border bg-brand-soft/40 text-brand hover:bg-brand-soft'
                         }`}
                       >
-                        Genapkan Sisa Target ({formatRupiah(sisaTarget)})
+                        Penuhi Sisa Target ({formatRupiah(sisaTarget)})
                       </button>
                     )}
                   </div>
@@ -244,7 +244,7 @@ export function UnitCalculator({
                   </p>
                 ) : (
                   <p id="wakaf-custom-help" className="mt-1.5 text-[11px] text-ink-muted">
-                    Rentang tersedia: {formatRupiah(effectiveMin)} – {formatRupiah(sisaTarget)}
+                    Minimal {formatRupiah(effectiveMin)}, maksimal {formatRupiah(sisaTarget)}
                   </p>
                 )}
               </div>
@@ -253,8 +253,8 @@ export function UnitCalculator({
             <div className="mt-4 space-y-4">
               {packages.length > 1 && (
                 <div>
-                  <p className="text-xs font-semibold text-ink">Pilih Opsi Paket Aset</p>
-                  <div className="mt-2 space-y-2" role="radiogroup" aria-label="Opsi Paket Aset">
+                  <p className="text-xs font-semibold text-ink">Pilih Paket Wakaf</p>
+                  <div className="mt-2 space-y-2" role="radiogroup" aria-label="Pilihan Paket Wakaf">
                     {packages.map((pkg, idx) => {
                       const isSelected = idx === safePackageIndex;
                       const pkgMax = calculateMaxPackages(sisaTarget, pkg.price);
@@ -300,8 +300,8 @@ export function UnitCalculator({
               {maxPackages <= 0 ? (
                 <div className="rounded-md border border-border bg-surface-subtle p-3.5 text-xs text-ink-secondary space-y-2.5">
                   <p>
-                    Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) saat ini di bawah harga 1 paket{' '}
-                    <strong>{activeUnitName}</strong> ({formatRupiah(unitPrice)})
+                    Sisa kebutuhan dana ({formatRupiah(sisaTarget)}) kini lebih kecil dari harga 1
+                    paket <strong>{activeUnitName}</strong> ({formatRupiah(unitPrice)})
                   </p>
                   <button
                     type="button"
@@ -311,7 +311,7 @@ export function UnitCalculator({
                     }}
                     className="inline-flex min-h-10 items-center justify-center rounded-md border border-brand bg-surface px-3 text-xs font-semibold text-brand hover:bg-brand-soft cursor-pointer"
                   >
-                    Gunakan Mode Nominal Bebas
+                    Isi Nominal Bebas
                   </button>
                 </div>
               ) : (
