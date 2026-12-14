@@ -546,6 +546,26 @@ export const DEMO_DONATIONS = [
 ];
 
 export const DEMO_EXPENSES = [
+  // Campaign 1 (Sumur Bor Desa Sukamaju — Masuk 10.225.000, Escrow Cair 3.500.000, Keluar 3.500.000 -> Sisa 6.725.000)
+  {
+    id: '50000000-0000-4000-8000-000000000007',
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    amount: 1250000,
+    description:
+      'Biaya survei geolistrik, uji titik akuifer & perizinan pengeboran Desa Sukamaju (CV Tirta Geosains)',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-geolistrik-sumurbor.svg`,
+    createdAt: '2026-12-03T13:30:00.000Z',
+  },
+  {
+    id: '50000000-0000-4000-8000-000000000008',
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    amount: 2250000,
+    description:
+      'Uang muka pembelian pipa casing PVC 4 inci & mobilisasi mesin rig bor tahap 1 (TB Sumber Makmur)',
+    receiptUrl: `${DEMO_ASSET_BASE}/receipt-pipa-sumurbor.svg`,
+    createdAt: '2026-12-07T11:15:00.000Z',
+  },
+
   // Campaign 3 (Masjid Al-Ikhlas — Masuk 10M, Keluar 5.5M -> Sisa 4.5M siap demo Short Polling)
   {
     id: '50000000-0000-4000-8000-000000000001',
@@ -613,6 +633,16 @@ export const DEMO_MILESTONES = [
       'Tim teknis bersama tokoh masyarakat Desa Sukamaju telah menetapkan titik sumber air bersih pada kedalaman estimasi 60 meter di samping musholla desa.',
     photoUrl: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
     createdAt: '2026-12-03T09:00:00.000Z',
+  },
+  {
+    id: '60000000-0000-4000-8000-000000000011',
+    campaignId: DEMO_CAMPAIGNS[0].id,
+    phase: 'PENGADAAN',
+    title: 'Pengiriman Pipa Casing PVC & Persiapan Mobilisasi Rig Bor',
+    description:
+      'Dana termin pertama sebesar Rp 3.500.000 telah dicairkan dan dibelanjakan untuk survei geolistrik serta uang muka pipa casing PVC 4 inci dan mobilisasi mesin rig bor menuju lokasi pengeboran Desa Sukamaju.',
+    photoUrl: `${DEMO_ASSET_BASE}/banner-sumur-bor.jpg`,
+    createdAt: '2026-12-07T14:00:00.000Z',
   },
   // Campaign 2 (Musholla Al-Falah)
   {
@@ -743,6 +773,28 @@ export const DEMO_AUDIT_LOGS = [
       'Mencatat pengeluaran Rp 2.300.000 pada Wakaf Renovasi Tempat Wudhu & Sanitasi Masjid Al-Ikhlas beserta bukti nota.',
     createdAt: '2026-12-05T15:30:00.000Z',
   },
+  {
+    id: '70000000-0000-4000-8000-000000000004',
+    actorId: DEMO_USERS[8].id,
+    actorRole: 'SUPER_ADMIN',
+    action: 'APPROVE_DISBURSEMENT',
+    targetType: 'DISBURSEMENT',
+    targetId: '90000000-0000-4000-8000-000000000003',
+    summary:
+      'Menyetujui & mentransfer pencairan Escrow termin 1 Rp 3.500.000 untuk Wakaf Sumur Bor Air Bersih Desa Sukamaju ke rekening BSI resmi lembaga.',
+    createdAt: '2026-12-03T11:00:00.000Z',
+  },
+  {
+    id: '70000000-0000-4000-8000-000000000005',
+    actorId: DEMO_USERS[0].id,
+    actorRole: 'NAZHIR',
+    action: 'RECORD_EXPENSE',
+    targetType: 'LEDGER',
+    targetId: DEMO_CAMPAIGNS[0].id,
+    summary:
+      'Mencatat pengeluaran Rp 2.250.000 (DP pipa casing PVC 4 inci & mobilisasi rig bor) pada Wakaf Sumur Bor Air Bersih Desa Sukamaju beserta bukti nota.',
+    createdAt: '2026-12-07T11:15:00.000Z',
+  },
 ];
 
 export const DEMO_NAZHIR_APPLICATIONS = [
@@ -829,5 +881,59 @@ export const DEMO_DISBURSEMENTS = [
     reviewedById: null,
     reviewedAt: null,
     createdAt: '2026-12-10T09:00:00.000Z',
+  },
+  {
+    id: '90000000-0000-4000-8000-000000000003',
+    campaignId: DEMO_CAMPAIGNS[0].id, // Sumur Bor Desa Sukamaju (collected 10.225.000)
+    requestedById: DEMO_USERS[0].id,
+    amount: 3500000,
+    purpose:
+      'Pencairan termin ke-1 untuk survei geolistrik, uji titik akuifer, perizinan pengeboran, serta uang muka pembelian pipa casing PVC 4 inci dan mobilisasi rig bor Desa Sukamaju.',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
+    status: 'DISBURSED',
+    transferProofUrl: `${DEMO_ASSET_BASE}/transfer-sumurbor-bsi.svg`,
+    reviewNote:
+      'Rencana pengadaan termin 1 telah diverifikasi dan dana Rp 3.500.000 telah ditransfer dari Rekening Penampung Wakafin ke rekening BSI resmi lembaga.',
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-12-03T11:00:00.000Z',
+    createdAt: '2026-12-03T08:30:00.000Z',
+  },
+  {
+    id: '90000000-0000-4000-8000-000000000004',
+    campaignId: DEMO_CAMPAIGNS[2].id, // Tempat Wudhu Masjid Al-Ikhlas (termin 1 = 5.500.000, klop dengan 2 nota belanja)
+    requestedById: DEMO_USERS[0].id,
+    amount: 5500000,
+    purpose:
+      'Pencairan termin ke-1 untuk pembelian 40 sak semen, keramik anti-slip, 16 keran kuningan, serta upah tukang tahap 1 renovasi tempat wudhu Masjid Al-Ikhlas.',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
+    status: 'DISBURSED',
+    transferProofUrl: `${DEMO_ASSET_BASE}/transfer-alikhlas-bsi.svg`,
+    reviewNote:
+      'RAB renovasi tahap 1 telah diverifikasi dan dana Rp 5.500.000 telah ditransfer dari Rekening Penampung Wakafin ke rekening BSI resmi lembaga.',
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-12-02T08:30:00.000Z',
+    createdAt: '2026-12-01T19:00:00.000Z',
+  },
+  {
+    id: '90000000-0000-4000-8000-000000000005',
+    campaignId: DEMO_CAMPAIGNS[4].id, // Ambulans Cipayung DITUTUP (collected 6.000.000 -> pengalihan aset medis)
+    requestedById: DEMO_USERS[0].id,
+    amount: 6000000,
+    purpose:
+      'Pencairan penuh pengalihan aset sejenis sesuai musyawarah Nazhir: pengadaan 2 tandu lipat, 2 tabung oksigen portabel, dan kit P3K permanen untuk Pos Kesehatan Warga Cipayung.',
+    bankName: 'Bank Syariah Indonesia (BSI)',
+    bankAccountNumber: '7189004412',
+    bankAccountHolder: 'Yayasan Nazhir Amanah Nusantara',
+    status: 'DISBURSED',
+    transferProofUrl: `${DEMO_ASSET_BASE}/transfer-cipayung-bsi.svg`,
+    reviewNote:
+      'Pengalihan aset medis sejenis sesuai catatan penutupan telah disetujui dan dana Rp 6.000.000 telah ditransfer penuh ke rekening BSI resmi lembaga.',
+    reviewedById: DEMO_USERS[8].id,
+    reviewedAt: '2026-12-03T09:15:00.000Z',
+    createdAt: '2026-12-02T14:00:00.000Z',
   },
 ];

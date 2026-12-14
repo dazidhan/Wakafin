@@ -117,6 +117,29 @@ describe('Demo Seed Dataset — Accounting & Referential Integrity', () => {
         (d) => d.campaignId === c.id && (d.status === 'PENDING' || d.status === 'DISBURSED')
       ).reduce((sum, d) => sum + d.amount, 0);
       expect(reserved).toBeLessThanOrEqual(c.collectedAmount);
+
+      const disbursed = DEMO_DISBURSEMENTS.filter(
+        (d) => d.campaignId === c.id && d.status === 'DISBURSED'
+      ).reduce((sum, d) => sum + d.amount, 0);
+      const expenses = DEMO_EXPENSES.filter((e) => e.campaignId === c.id).reduce(
+        (sum, e) => sum + e.amount,
+        0
+      );
+      expect(expenses).toBeLessThanOrEqual(disbursed);
+      expect(disbursed).toBeLessThanOrEqual(c.collectedAmount);
     }
+
+    // Program #1 (Sumur Bor) must showcase both INCOME & EXPENSE while remaining open for new endowments
+    const sumurBor = DEMO_CAMPAIGNS[0];
+    const sumurBorExpenses = DEMO_EXPENSES.filter((e) => e.campaignId === sumurBor.id).reduce(
+      (sum, e) => sum + e.amount,
+      0
+    );
+    const sumurBorDisbursed = DEMO_DISBURSEMENTS.filter(
+      (d) => d.campaignId === sumurBor.id && d.status === 'DISBURSED'
+    ).reduce((sum, d) => sum + d.amount, 0);
+    expect(sumurBorExpenses).toBe(3500000);
+    expect(sumurBorDisbursed).toBe(3500000);
+    expect(sumurBor.collectedAmount - sumurBorExpenses).toBeGreaterThan(0);
   });
 });
