@@ -40,7 +40,7 @@ function MomentTile({ tile, tiltRight = false, loading = false }) {
     return (
       <div
         aria-hidden="true"
-        className="aspect-[7/8] w-full animate-pulse rounded-xl bg-surface-muted/85"
+        className="aspect-[4/5] w-full animate-pulse rounded-xl bg-surface-muted/85"
       />
     );
   }
@@ -49,7 +49,7 @@ function MomentTile({ tile, tiltRight = false, loading = false }) {
     return (
       <div
         aria-hidden="true"
-        className="aspect-[7/8] w-full rounded-xl bg-surface-subtle/85 ring-1 ring-border/40"
+        className="aspect-[4/5] w-full rounded-xl bg-surface-subtle/85 ring-1 ring-border/40"
       />
     );
   }
@@ -64,7 +64,7 @@ function MomentTile({ tile, tiltRight = false, loading = false }) {
     <Link
       to={`/campaigns/${tile.campaignSlug}`}
       aria-label={`Lihat program ${tile.label}`}
-      className={`group relative block aspect-[7/8] w-full overflow-hidden rounded-xl bg-surface-muted ring-1 ring-black/5 shadow-[0_8px_22px_-10px_rgba(28,25,23,0.18)] transition-all duration-300 ease-out hover:z-30 hover:shadow-[0_20px_36px_-12px_rgba(28,25,23,0.28)] hover:ring-brand-border ${tile.featuredTilt
+      className={`group relative block aspect-[4/5] w-full overflow-hidden rounded-xl bg-surface-muted ring-1 ring-black/5 shadow-[0_8px_22px_-10px_rgba(28,25,23,0.18)] transition-all duration-300 ease-out hover:z-30 hover:shadow-[0_20px_36px_-12px_rgba(28,25,23,0.28)] hover:ring-brand-border ${tile.featuredTilt
         ? 'shadow-[0_14px_30px_-12px_rgba(28,25,23,0.24)] [transform:perspective(600px)_rotateY(-7deg)] hover:[transform:perspective(600px)_rotateY(0deg)_translateY(-6px)_scale(1.06)]'
         : hoverTransform
         }`}
@@ -114,7 +114,7 @@ export function HeroMomentArch({ campaigns = [], loading = false }) {
   const mobileTiles = [slots[0], slots[2], slots[4], slots[6], slots[3], slots[5]];
 
   return (
-    <section className="relative overflow-hidden bg-surface pt-0 pb-12 sm:pb-14">
+    <section className="relative overflow-hidden bg-surface pt-0 pb-8 sm:pb-10">
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Whisper-thin vertical architectural guide lines (11 columns aligned to max-w-6xl) */}
         <div
@@ -177,26 +177,26 @@ export function HeroMomentArch({ campaigns = [], loading = false }) {
         </div>
 
         {/* Centered Airy Editorial Copy & Single Pill CTA Nestled Inside the Arch */}
-        <div className="relative z-20 mx-auto mt-7 md:mt-5 lg:-mt-[100px] max-w-lg text-center">
-          <p className="text-xs font-semibold text-brand">Jejak Kebaikan Nusantara</p>
+        <div className="relative z-20 mx-auto mt-7 md:mt-5 lg:-mt-[92px] max-w-xl text-center">
+          <p className="text-[13px] font-semibold text-brand">Jejak Kebaikan Nusantara</p>
 
-          <h1 className="mt-2.5 text-3xl font-bold tracking-tight leading-[1.15] sm:text-[34px] lg:text-[38px]">
-            <span className="block text-ink">Wujudkan wakaf nyata</span>
+          <h1 className="mt-2.5 text-3xl font-bold tracking-tight leading-[1.12] sm:text-4xl lg:text-[46px]">
+            <span className="block text-ink">Hadirkan kebaikan</span>
             <span className="block text-ink-secondary">yang manfaatnya abadi</span>
           </h1>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
-            Berwakaf mulai Rp 10.000 untuk air bersih, ruang ibadah, dan pendidikan—dengan laporan
-            perkembangan yang dapat Anda pantau langsung
+          <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-ink-secondary sm:text-base lg:text-[17px]">
+            Bantu wujudkan air bersih, fasilitas ibadah, dan sarana belajar yang terus memberi
+            manfaat bagi sesama
           </p>
 
-          <div className="mt-6 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <a
               href="#program"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-6 text-sm font-medium text-white hover:bg-brand active:scale-[0.98] transition-all shadow-sm"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-7 text-[15px] font-medium text-white hover:bg-brand active:scale-[0.98] transition-all shadow-sm"
             >
               Mulai Berwakaf
-              <ArrowRight size={15} weight="bold" aria-hidden="true" />
+              <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </a>
           </div>
         </div>
