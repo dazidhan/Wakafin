@@ -42,19 +42,19 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
       <div className="grid grid-cols-1 gap-4 rounded-2xl bg-surface p-5 ring-1 ring-border/60 shadow-[var(--shadow-soft)] sm:grid-cols-3 sm:divide-x sm:divide-border/70">
         <div>
           <p className="text-xs text-ink-muted">Total Dana Masuk</p>
-          <p className="mt-1 font-display text-lg font-bold text-brand tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-status-success-text tabular-nums">
             {formatRupiah(summary.total_masuk)}
           </p>
         </div>
         <div className="pt-3 sm:pt-0 sm:pl-5">
-          <p className="text-xs text-ink-muted">Total Belanja Aset</p>
-          <p className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
+          <p className="text-xs text-ink-muted">Total Dana Keluar (Belanja Aset)</p>
+          <p className="mt-1 font-display text-lg font-bold text-danger tabular-nums">
             {formatRupiah(summary.total_keluar)}
           </p>
         </div>
         <div className="pt-3 sm:pt-0 sm:pl-5">
           <p className="text-xs text-ink-muted">Saldo Kas Program</p>
-          <p className="mt-1 font-display text-lg font-bold text-ink tabular-nums">
+          <p className="mt-1 font-display text-lg font-bold text-brand tabular-nums">
             {formatRupiah(summary.saldo_tersisa)}
           </p>
         </div>
@@ -67,22 +67,30 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1.5" role="tablist" aria-label="Filter Buku Kas">
-            {FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.key}
-                onClick={() => setFilter(f.key)}
-                className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  filter === f.key
-                    ? 'bg-brand text-white shadow-xs'
-                    : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
+            {FILTERS.map((f) => {
+              const activeClass =
+                f.key === 'MASUK'
+                  ? 'bg-status-success-text text-white shadow-xs'
+                  : f.key === 'KELUAR'
+                    ? 'bg-danger text-white shadow-xs'
+                    : 'bg-brand text-white shadow-xs';
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === f.key}
+                  onClick={() => setFilter(f.key)}
+                  className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    filter === f.key
+                      ? activeClass
+                      : 'bg-surface text-ink-secondary ring-1 ring-border/70 hover:text-ink'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
@@ -112,10 +120,10 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
               >
                 <div className="flex items-start gap-3">
                   <span
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
                       isMasuk
-                        ? 'bg-brand-soft text-brand'
-                        : 'bg-status-amber-bg text-status-amber-text'
+                        ? 'bg-status-success-bg text-status-success-text ring-status-success-border'
+                        : 'bg-danger-bg text-danger ring-danger-border'
                     }`}
                   >
                     {isMasuk ? (
@@ -126,7 +134,20 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
                   </span>
                   <div>
                     <p className="text-sm font-semibold text-ink">{entry.description}</p>
-                    <p className="mt-0.5 text-xs text-ink-muted">{formatDateID(entry.created_at)}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                          isMasuk
+                            ? 'bg-status-success-bg text-status-success-text ring-status-success-border'
+                            : 'bg-danger-bg text-danger ring-danger-border'
+                        }`}
+                      >
+                        {isMasuk ? 'Dana Masuk' : 'Dana Keluar'}
+                      </span>
+                      <span className="text-xs text-ink-muted">
+                        {formatDateID(entry.created_at)}
+                      </span>
+                    </div>
                     {(() => {
                       const safeReceiptUrl = getSafeExternalUrl(entry.receipt_url);
                       return safeReceiptUrl ? (
@@ -145,7 +166,7 @@ export function LedgerTab({ ledger, campaignTitle = 'program-wakaf' }) {
 
                 <span
                   className={`font-display text-sm font-bold tabular-nums sm:text-right ${
-                    isMasuk ? 'text-brand' : 'text-status-amber-text'
+                    isMasuk ? 'text-status-success-text' : 'text-danger'
                   }`}
                 >
                   {isMasuk ? '+' : '-'} {formatRupiah(entry.amount)}

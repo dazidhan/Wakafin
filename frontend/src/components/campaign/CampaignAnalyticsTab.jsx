@@ -12,7 +12,7 @@ import {
 import { Wallet, ArrowsLeftRight, Coins, UsersThree } from '@phosphor-icons/react';
 import { formatRupiah, formatRupiahCompact } from '../../utils/formatters.js';
 
-const BREAKDOWN_COLORS = ['#78716c', '#9a6b16', '#0f4c5c', '#166534'];
+const BREAKDOWN_COLORS = ['#78716c', '#166534', '#b91c1c', '#9a6b16'];
 
 function truncateLabel(text, maxLen = 18) {
   const str = String(text || '');
@@ -39,10 +39,18 @@ function RegionTooltip({ active, payload }) {
 function BreakdownTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const item = payload[0]?.payload;
+  const label = String(item?.label || '').toLowerCase();
+  const valueClass = label.includes('terkumpul')
+    ? 'text-status-success-text'
+    : label.includes('tersalurkan')
+      ? 'text-danger'
+      : label.includes('saldo')
+        ? 'text-brand'
+        : 'text-ink';
   return (
     <div className="rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-md text-xs">
       <p className="font-semibold text-ink">{item?.label}</p>
-      <p className="mt-1 font-display text-sm font-bold text-brand tabular-nums">
+      <p className={`mt-1 font-display text-sm font-bold tabular-nums ${valueClass}`}>
         {formatRupiah(item?.amount || 0)}
       </p>
     </div>
@@ -96,9 +104,9 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Dana Masuk</span>
-            <Wallet size={17} className="text-brand shrink-0" aria-hidden="true" />
+            <Wallet size={17} className="text-status-success-text shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-1.5 font-display text-xl font-bold text-ink tabular-nums">
+          <p className="mt-1.5 font-display text-xl font-bold text-status-success-text tabular-nums">
             {formatRupiah(kpi.total_settled_amount)}
           </p>
           <p className="mt-0.5 text-xs text-ink-secondary">
@@ -109,9 +117,9 @@ export function CampaignAnalyticsTab({ analytics, loading = false }) {
         <div className="rounded-2xl bg-surface p-4.5 ring-1 ring-border/70 shadow-[var(--shadow-soft)]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Dana Tersalurkan</span>
-            <ArrowsLeftRight size={17} className="text-status-teal-text shrink-0" aria-hidden="true" />
+            <ArrowsLeftRight size={17} className="text-danger shrink-0" aria-hidden="true" />
           </div>
-          <p className="mt-1.5 font-display text-xl font-bold text-ink tabular-nums">
+          <p className="mt-1.5 font-display text-xl font-bold text-danger tabular-nums">
             {formatRupiah(kpi.total_disbursed_amount)}
           </p>
           <p className="mt-0.5 text-xs text-ink-secondary">
