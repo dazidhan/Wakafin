@@ -35,6 +35,8 @@
   --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-cert-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --font-cert-script: "Alex Brush", cursive;
 
   /* Warm Organic Elevation Tokens */
   --shadow-soft: 0 10px 30px -12px rgba(28, 25, 23, 0.08);
@@ -83,12 +85,58 @@
   }
 }
 
+/* Sertifikat Ikrar Wakaf Digital — Tipografi & Gradasi Emas Sirkular */
+.font-cert-serif {
+  font-family: var(--font-cert-serif);
+}
+
+.font-cert-script {
+  font-family: var(--font-cert-script);
+}
+
+.cert-gold-script {
+  background-image: radial-gradient(circle at 50% 50%, #f7d558 0%, #e1b348 52%, #cb9037 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.wakafin-cert-sheet {
+  container-type: inline-size;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
 @media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
   .no-print {
     display: none !important;
   }
+
+  html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #1c1917 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .wakafin-cert-sheet {
+    width: 297mm !important;
+    height: 210mm !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    page-break-inside: avoid;
   }
 }

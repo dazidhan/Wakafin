@@ -42,7 +42,7 @@ export function CertificatePage() {
   }, [code]);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 print:m-0 print:max-w-none print:p-0">
       <Link
         to={getHomeRouteForRole(user?.role)}
         className="no-print inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
@@ -51,7 +51,7 @@ export function CertificatePage() {
         {getHomeLabelForRole(user?.role)}
       </Link>
 
-      <div className="mt-5">
+      <div className="mt-5 print:mt-0">
         {loading ? (
           <div className="h-96 animate-pulse rounded-2xl bg-surface-muted" />
         ) : error ? (
